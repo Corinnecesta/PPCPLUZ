@@ -1069,6 +1069,25 @@
         }
     }
 
+    function extraireTimestampMatch(data) {
+        const raw = data.timestamp || data.createdAt || data.dateAjout;
+        if (raw) {
+            if (raw.toMillis) return raw.toMillis();
+            if (raw.toDate) return raw.toDate().getTime();
+            const parsed = new Date(raw).getTime();
+            if (!isNaN(parsed)) return parsed;
+        }
+        if (data.date && typeof data.date === 'string') {
+            const clean = data.date.replace(/-/g, '/').split('/');
+            if (clean.length === 3 && clean[2].length === 4) {
+                return new Date(Number(clean[2]), Number(clean[1]) - 1, Number(clean[0]), 23, 59, 59).getTime();
+            }
+            const d = new Date(data.date).getTime();
+            if (!isNaN(d)) return d;
+        }
+        return 0;
+    }
+
     function initialiserBadgesTempsReel() {
         const currentUser = localStorage.getItem('cesta_username') || localStorage.getItem('cesta_user_email') || "Membre";
 
@@ -1135,28 +1154,32 @@
             });
         } catch (e) {}
 
+        let docsMatchsCache = [];
+        let docsPartiesRapidesCache = [];
+
         try {
             db.collection("matchs").onSnapshot((snapshot) => {
-                verifierNouveauxMatchs(snapshot);
+                docsMatchsCache = snapshot.docs;
+                verifierNouveauxMatchsCombines(docsMatchsCache, docsPartiesRapidesCache);
             });
             db.collection("parties_rapides").onSnapshot((snapshot) => {
-                verifierNouveauxMatchs(snapshot);
+                docsPartiesRapidesCache = snapshot.docs;
+                verifierNouveauxMatchsCombines(docsMatchsCache, docsPartiesRapidesCache);
             });
         } catch (e) {}
     }
 
-    function verifierNouveauxMatchs(snapshot) {
-        const dernierVisiteMatchs = Number(localStorage.getItem('dernier_clic_matchs') || 0);
+    function verifierNouveauxMatchsCombines(docsMatchs, docsRapides) {
+        if (!localStorage.getItem('dernier_clic_matchs')) {
+            localStorage.setItem('dernier_clic_matchs', Date.now());
+        }
+        const dernierVisiteMatchs = Number(localStorage.getItem('dernier_clic_matchs'));
         let nouveauxMatchs = 0;
 
-        snapshot.forEach(doc => {
-            const data = doc.data();
-            const rawCreated = data.timestamp || data.createdAt || data.date;
-            if (rawCreated) {
-                const matchTime = rawCreated.toDate ? rawCreated.toDate().getTime() : new Date(rawCreated).getTime();
-                if (!isNaN(matchTime) && matchTime > dernierVisiteMatchs) {
-                    nouveauxMatchs++;
-                }
+        [...docsMatchs, ...docsRapides].forEach(doc => {
+            const matchTime = extraireTimestampMatch(doc.data());
+            if (matchTime > dernierVisiteMatchs) {
+                nouveauxMatchs++;
             }
         });
 

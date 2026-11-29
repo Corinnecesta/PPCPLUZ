@@ -341,7 +341,7 @@
             restrictedElements.forEach(el => el.style.display = 'flex');
         }
 
-        // Charger le comptage des parties et les pastilles par compétition
+        // Charger le comptage des parties et les pastilles par compétition en temps réel
         chargerCompteursMatchs();
     });
 
@@ -366,8 +366,36 @@
     }
     const db = firebase.firestore();
 
-    // Fonction pour compter les parties et afficher les pastilles par compétition
-    async function chargerCompteursMatchs() {
+    function extraireTimestampMatch(data) {
+        const raw = data.timestamp || data.createdAt || data.dateAjout;
+        if (raw) {
+            if (raw.toMillis) return raw.toMillis();
+            if (raw.toDate) return raw.toDate().getTime();
+            const parsed = new Date(raw).getTime();
+            if (!isNaN(parsed)) return parsed;
+        }
+        if (data.date && typeof data.date === 'string') {
+            const clean = data.date.replace(/-/g, '/').split('/');
+            if (clean.length === 3 && clean[2].length === 4) {
+                return new Date(Number(clean[2]), Number(clean[1]) - 1, Number(clean[0]), 23, 59, 59).getTime();
+            }
+            const d = new Date(data.date).getTime();
+            if (!isNaN(d)) return d;
+        }
+        return 0;
+    }
+
+    function normaliserNomCompetition(nom) {
+        return String(nom || '')
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/['’]/g, "")
+            .trim();
+    }
+
+    // Fonction pour compter les parties et afficher les pastilles rouges par compétition
+    function chargerCompteursMatchs() {
         const competitionsMap = {
             "Winter Series": { countId: "count-winter-series", dotId: "dot-Winter Series" },
             "Gant d'Or de Biarritz": { countId: "count-gant-dor", dotId: "dot-Gant d'Or de Biarritz" },
@@ -382,39 +410,39 @@
             "Mondial": { countId: "count-mondial", dotId: "dot-Mondial" }
         };
 
-        let compteurs = {};
-        let dernieresDatesComp = {};
-
-        Object.keys(competitionsMap).forEach(comp => { 
-            compteurs[comp] = 0; 
-            dernieresDatesComp[comp] = 0;
+        // Initialiser la date de référence lors de la toute première visite
+        Object.keys(competitionsMap).forEach(comp => {
+            if (!localStorage.getItem('dernier_clic_comp_' + comp)) {
+                localStorage.setItem('dernier_clic_comp_' + comp, Date.now());
+            }
         });
 
-        try {
-            const snapshotMatchs = await db.collection("matchs").get();
-            snapshotMatchs.forEach(doc => {
-                const data = doc.data();
-                if (data.competition && compteurs[data.competition] !== undefined) {
-                    compteurs[data.competition]++;
-                    if (data.timestamp) {
-                        const timeVal = data.timestamp.toMillis ? data.timestamp.toMillis() : new Date(data.timestamp).getTime();
-                        if (timeVal > dernieresDatesComp[data.competition]) {
-                            dernieresDatesComp[data.competition] = timeVal;
-                        }
-                    }
-                }
+        let docsMatchs = [];
+        let docsRapides = [];
+
+        function recalculerUI() {
+            let compteurs = {};
+            let dernieresDatesComp = {};
+
+            Object.keys(competitionsMap).forEach(comp => {
+                compteurs[comp] = 0;
+                dernieresDatesComp[comp] = 0;
             });
 
-            const snapshotRapides = await db.collection("parties_rapides").get();
-            snapshotRapides.forEach(doc => {
+            [...docsMatchs, ...docsRapides].forEach(doc => {
                 const data = doc.data();
-                if (data.competition && compteurs[data.competition] !== undefined) {
-                    compteurs[data.competition]++;
-                    if (data.timestamp) {
-                        const timeVal = data.timestamp.toMillis ? data.timestamp.toMillis() : new Date(data.timestamp).getTime();
-                        if (timeVal > dernieresDatesComp[data.competition]) {
-                            dernieresDatesComp[data.competition] = timeVal;
-                        }
+                if (!data.competition) return;
+
+                const compNorm = normaliserNomCompetition(data.competition);
+                const compCle = Object.keys(competitionsMap).find(
+                    c => normaliserNomCompetition(c) === compNorm
+                );
+
+                if (compCle) {
+                    compteurs[compCle]++;
+                    const timeVal = extraireTimestampMatch(data);
+                    if (timeVal > dernieresDatesComp[compCle]) {
+                        dernieresDatesComp[compCle] = timeVal;
                     }
                 }
             });
@@ -427,7 +455,7 @@
 
                 const dotEl = document.getElementById(config.dotId);
                 if (dotEl) {
-                    const dernierClic = parseInt(localStorage.getItem('dernier_clic_comp_' + comp) || '0');
+                    const dernierClic = Number(localStorage.getItem('dernier_clic_comp_' + comp) || 0);
                     if (dernieresDatesComp[comp] > dernierClic) {
                         dotEl.classList.add('active');
                     } else {
@@ -435,9 +463,17 @@
                     }
                 }
             }
-        } catch (error) {
-            console.error("Erreur lors du comptage des parties :", error);
         }
+
+        db.collection("matchs").onSnapshot((snap) => {
+            docsMatchs = snap.docs;
+            recalculerUI();
+        }, (err) => console.error("Erreur matchs :", err));
+
+        db.collection("parties_rapides").onSnapshot((snap) => {
+            docsRapides = snap.docs;
+            recalculerUI();
+        }, (err) => console.error("Erreur parties_rapides :", err));
     }
 
     // Enregistrer une partie rapide liée à la compétition sélectionnée dans Firebase avec le titre
@@ -485,7 +521,6 @@
             document.getElementById('qScore').value = '';
             document.getElementById('qVideo').value = '';
             toggleQuickForm();
-            chargerCompteursMatchs();
         } catch (error) {
             console.error("Erreur lors de l'ajout : ", error);
             alert("Erreur lors de l'enregistrement.");
