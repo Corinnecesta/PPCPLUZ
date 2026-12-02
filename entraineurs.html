@@ -269,6 +269,12 @@
             if (!querySnapshot.empty) {
                 querySnapshot.forEach((docSnap) => {
                     const data = docSnap.data();
+
+                    // Ignorer les entraînements annulés pour ne pas fausser les stats
+                    if (data.annule === true) {
+                        return;
+                    }
+
                     const typeSeance = String(data.type || "").trim().toLowerCase();
 
                     if (typeSeance === "info" || typeSeance.includes("info")) {
