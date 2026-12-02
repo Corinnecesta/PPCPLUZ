@@ -146,6 +146,94 @@
 
         .card-item { background: var(--card-bg); border: 2px solid var(--card-border); border-radius: 16px; padding: 14px; margin-bottom: 10px; box-shadow: 0 4px 12px rgba(23, 184, 144, 0.2); }
         .card-item.card-info { border-color: #ef4444; }
+        .card-item.card-annule {
+            border-color: #ef4444;
+            background: linear-gradient(135deg, rgba(127, 29, 29, 0.35) 0%, var(--card-bg) 55%);
+        }
+
+        .cancelled-banner-large {
+            background: #dc2626;
+            color: #ffffff;
+            border: 2px solid #fca5a5;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            font-size: 1rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            text-align: center;
+            line-height: 1.25;
+            box-shadow: 0 4px 14px rgba(220, 38, 38, 0.45);
+        }
+
+        .cancelled-motif-sub {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: none;
+            letter-spacing: 0;
+            margin-top: 3px;
+            color: #fee2e2;
+        }
+
+        .cancelled-actions-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn-edit-reason {
+            flex: 1;
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid #facc15;
+            background: rgba(250, 204, 21, 0.16);
+            color: #fde047;
+            transition: all 0.2s;
+        }
+
+        .btn-edit-reason:hover {
+            background: rgba(250, 204, 21, 0.28);
+        }
+
+        .btn-cancel-event {
+            margin-top: 10px;
+            width: 100%;
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid #f87171;
+            background: rgba(239, 68, 68, 0.18);
+            color: #fca5a5;
+            transition: all 0.2s;
+        }
+
+        .btn-cancel-event:hover {
+            background: rgba(239, 68, 68, 0.32);
+        }
+
+        .btn-cancel-event-inline {
+            flex: 1;
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid #34d399;
+            background: rgba(52, 211, 153, 0.18);
+            color: #6ee7b7;
+            transition: all 0.2s;
+        }
+
+        .btn-cancel-event-inline:hover {
+            background: rgba(52, 211, 153, 0.3);
+        }
 
         .item-title { font-weight: bold; font-size: 0.85rem; color: var(--container-text); margin-bottom: 2px; }
         .item-sub { font-size: 0.72rem; color: var(--text-muted); }
@@ -299,7 +387,7 @@
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, collection, getDocs, addDoc, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getFirestore, collection, getDocs, addDoc, doc, getDoc, updateDoc, deleteField } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyBTujsGZneEGx1_V27zgRNf9-qM9zFFHQA",
@@ -363,17 +451,25 @@
             .toLowerCase()
             .normalize("NFD")
             .replace(/[\u0300-\u036f]/g, "")
+            .replace(/\+/g, 'plus')
             .replace(/[\s_-]+/g, "")
             .trim();
     }
 
-    function mettreAJourVisibiliteActionsAdmin() {
+    function estAdminOuEntraineur() {
         const roleNorm = normaliserRole(localStorage.getItem('cesta_user_role'));
-        const adminSection = document.getElementById('adminActionSection');
-        const autorise = ['admin', 'administrateur', 'entraineur', 'entraineurplus'].includes(roleNorm);
+        return ['admin', 'administrateur', 'entraineur', 'entraineurplus'].includes(roleNorm);
+    }
 
+    function estEntrainementPhysiqueOuTechnique(event) {
+        const typeEvent = getTypeOfEvent(event);
+        return ['physique', 'physique-co', 'technique'].includes(typeEvent);
+    }
+
+    function mettreAJourVisibiliteActionsAdmin() {
+        const adminSection = document.getElementById('adminActionSection');
         if (adminSection) {
-            adminSection.style.display = autorise ? 'block' : 'none';
+            adminSection.style.display = estAdminOuEntraineur() ? 'block' : 'none';
         }
     }
 
@@ -440,6 +536,105 @@
                (userEmail && cNom === userEmail) || 
                (emailPrefix && cNom === emailPrefix);
     }
+
+    window.modifierMotifAnnulation = async function(entrainementId, motifActuel = "") {
+        if (!estAdminOuEntraineur()) {
+            alert("Action réservée à l'administrateur, aux entraîneurs et aux entraîneurs+.");
+            return;
+        }
+
+        if (!entrainementId) {
+            alert("Erreur : ID de l'entraînement manquant.");
+            return;
+        }
+
+        const eventCible = calendrierCloudEvents.find(e => e.id === entrainementId);
+        if (eventCible && !estEntrainementPhysiqueOuTechnique(eventCible)) {
+            alert("La modification du motif est réservée aux entraînements physiques et techniques.");
+            return;
+        }
+
+        const nouveauMotif = prompt(
+            "Modifier la raison de l'annulation (ex: météo, blessure, manque de présents...) :",
+            motifActuel || ""
+        );
+        if (nouveauMotif === null) return;
+
+        try {
+            const docRef = doc(db, "entrainements", entrainementId);
+            const motifNettoye = nouveauMotif.trim();
+
+            await updateDoc(docRef, {
+                annule: true,
+                motifAnnulation: motifNettoye ? motifNettoye : deleteField()
+            });
+
+            alert("Raison de l'annulation mise à jour.");
+            await chargerCalendrierFirebase();
+        } catch (error) {
+            console.error("Erreur lors de la modification du motif :", error);
+            alert("Erreur lors de l'enregistrement : " + error.message);
+        }
+    };
+
+    window.basculerAnnulationEntrainement = async function(entrainementId, annuleActuel) {
+        if (!estAdminOuEntraineur()) {
+            alert("Action réservée à l'administrateur, aux entraîneurs et aux entraîneurs+.");
+            return;
+        }
+
+        if (!entrainementId) {
+            alert("Erreur : ID de l'entraînement manquant.");
+            return;
+        }
+
+        const eventCible = calendrierCloudEvents.find(e => e.id === entrainementId);
+        if (eventCible && !estEntrainementPhysiqueOuTechnique(eventCible)) {
+            alert("L'annulation est réservée aux entraînements physiques et techniques.");
+            return;
+        }
+
+        try {
+            const docRef = doc(db, "entrainements", entrainementId);
+
+            if (!annuleActuel) {
+                const motifSaisi = prompt(
+                    "Raison de l'annulation (optionnel — ex: météo, blessure, manque de présents) :",
+                    ""
+                );
+                if (motifSaisi === null) return;
+
+                const motifNettoye = motifSaisi.trim();
+                const payload = {
+                    annule: true,
+                    annuleLe: new Date().toISOString()
+                };
+                if (motifNettoye) {
+                    payload.motifAnnulation = motifNettoye;
+                } else {
+                    payload.motifAnnulation = deleteField();
+                }
+
+                await updateDoc(docRef, payload);
+                alert("L'entraînement a été marqué comme ANNULÉ.");
+            } else {
+                const confirmer = confirm("Voulez-vous rétablir cet entraînement ?");
+                if (!confirmer) return;
+
+                await updateDoc(docRef, {
+                    annule: false,
+                    motifAnnulation: deleteField(),
+                    annuleLe: deleteField()
+                });
+                alert("L'entraînement a été rétabli.");
+            }
+
+            await chargerCalendrierFirebase();
+        } catch (error) {
+            console.error("Erreur lors de la mise à jour de l'annulation :", error);
+            alert("Erreur lors de l'enregistrement : " + error.message);
+        }
+    };
 
     // FONCTION DE RÉPONSE : GÈRE LA PRÉSENCE OU L'ABSENCE AVEC MOTIF OBLIGATOIRE SANS DUPLIQUER
     window.repondreEntrainement = async function(entrainementId, statutChoisi) {
@@ -681,6 +876,7 @@
             let htmlText = "";
             matchingEvents.forEach(ev => {
                 const isInfo = ev.type === 'info' || getTypeOfEvent(ev) === 'info';
+                const estPhysOuTech = estEntrainementPhysiqueOuTechnique(ev);
                 const titreTexte = ev.titre || ev.title || "";
                 const lieuTxt = ev.lieu ? ` • 📍 ${ev.lieu}` : '';
                 const heureTxt = ev.heureDebut ? `🕒 ${ev.heureDebut}` : '';
@@ -764,25 +960,46 @@
                     convoquesHtml += `</div>`;
                 }
 
-                if (isInfo) {
-                    htmlText += `
-                        <div class="card-item card-info">
-                            <div class="item-title">📌 ${titreTexte}</div>
-                            ${descTxt}
-                            <div class="item-sub">${infoBasTxt}</div>
-                            ${convoquesHtml}
-                        </div>
-                    `;
-                } else {
-                    htmlText += `
-                        <div class="card-item">
-                            <div class="item-title">${titreTexte}</div>
-                            ${descTxt}
-                            <div class="item-sub">${infoBasTxt}</div>
-                            ${convoquesHtml}
-                        </div>
-                    `;
+                const estAnnule = estPhysOuTech && Boolean(ev.annule);
+                const motifAnnulationTxt = (ev.motifAnnulation || "").trim();
+                const motifEchappe = motifAnnulationTxt.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+
+                const bannerAnnuleHtml = estAnnule
+                    ? `<div class="cancelled-banner-large">🚫 ENTRAÎNEMENT ANNULÉ${motifAnnulationTxt ? `<span class="cancelled-motif-sub">Motif : ${motifAnnulationTxt}</span>` : ""}</div>`
+                    : "";
+
+                let boutonStaffHtml = "";
+                if (estPhysOuTech && estAdminOuEntraineur()) {
+                    if (estAnnule) {
+                        boutonStaffHtml = `
+                            <div class="cancelled-actions-row">
+                                <button type="button" class="btn-edit-reason" onclick="modifierMotifAnnulation('${ev.id}', '${motifEchappe}')">✏️ Modifier le motif</button>
+                                <button type="button" class="btn-cancel-event-inline" onclick="basculerAnnulationEntrainement('${ev.id}', true)">♻️ Rétablir</button>
+                            </div>
+                        `;
+                    } else {
+                        boutonStaffHtml = `
+                            <button type="button" class="btn-cancel-event" onclick="basculerAnnulationEntrainement('${ev.id}', false)">🚫 Annuler l'entraînement</button>
+                        `;
+                    }
                 }
+
+                const classesCarte = [
+                    "card-item",
+                    isInfo ? "card-info" : "",
+                    estAnnule ? "card-annule" : ""
+                ].filter(Boolean).join(" ");
+
+                htmlText += `
+                    <div class="${classesCarte}">
+                        ${bannerAnnuleHtml}
+                        <div class="item-title">${isInfo ? '📌 ' : ''}${titreTexte}</div>
+                        ${descTxt}
+                        <div class="item-sub">${infoBasTxt}</div>
+                        ${convoquesHtml}
+                        ${boutonStaffHtml}
+                    </div>
+                `;
             });
             previewContent.innerHTML = htmlText;
             previewBox.classList.add('active');
