@@ -26,47 +26,6 @@
 
         .section-title { font-size: 0.82rem; color: var(--accent-color); text-transform: uppercase; font-weight: 700; margin-bottom: 8px; letter-spacing: 0.5px; }
 
-        /* Écran de restriction d'accès */
-        .access-guard-card {
-            background: var(--card-bg);
-            border: 2px solid var(--card-border);
-            border-radius: 16px;
-            padding: 24px 16px;
-            text-align: center;
-            margin-top: 20px;
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 10px;
-        }
-        .access-guard-icon {
-            font-size: 1.8rem;
-            color: var(--accent-color);
-        }
-        .access-guard-title {
-            font-size: 0.92rem;
-            font-weight: 700;
-            color: var(--container-text);
-        }
-        .access-guard-desc {
-            font-size: 0.76rem;
-            color: var(--text-muted);
-            line-height: 1.35;
-            max-width: 320px;
-        }
-        .access-guard-btn {
-            margin-top: 4px;
-            display: inline-block;
-            padding: 8px 14px;
-            border-radius: 10px;
-            background: var(--accent-color);
-            color: #000;
-            font-weight: 700;
-            font-size: 0.76rem;
-            text-decoration: none;
-        }
-
         /* Conteneur de filtres sur 2 lignes */
         .filters-wrapper {
             display: flex;
@@ -708,8 +667,7 @@
             .separator,
             .filters-wrapper,
             .pdf-export-bar,
-            .no-print,
-            .access-guard-card {
+            .no-print {
                 display: none !important;
             }
             .mobile-container {
@@ -914,16 +872,8 @@
     <!-- Trait de séparation -->
     <hr class="separator no-print">
 
-    <!-- Message affiché si l'utilisateur n'a pas le rôle requis -->
-    <section id="accessGuardSection" class="access-guard-card">
-        <div class="access-guard-icon"><i class="fa-solid fa-lock"></i></div>
-        <div id="accessGuardTitle" class="access-guard-title">Vérification des droits d'accès...</div>
-        <div id="accessGuardDesc" class="access-guard-desc">Cette page est réservée aux comptes ayant le rôle entraîneur+ ou administrateur.</div>
-        <a href="accueil.html" id="accessGuardBackBtn" class="access-guard-btn" style="display: none;">Retour à l'accueil</a>
-    </section>
-
-    <!-- Contenu réservé aux rôles admin et entraineurplus -->
-    <div id="protectedPageContent" style="display: none;">
+    <!-- Contenu accessible à tous les utilisateurs -->
+    <div id="protectedPageContent">
         <div class="section-title" style="text-align: center;">Cartes des Joueurs — Moyennes / 1 Partie</div>
 
         <!-- Bouton d'export PDF -->
@@ -1013,7 +963,6 @@
     window.joueursFirebaseCharges = [];
     window.tousLesJoueursFusionnes = [];
     window.filtreActif = 'all';
-    let donneesDejaChargees = false;
 
     const savedTheme = localStorage.getItem('cesta_theme') || 'dark';
     const htmlElement = document.documentElement;
@@ -1037,81 +986,17 @@
         }
     }
 
-    function normaliserRole(role) {
-        return String(role || '')
-            .toLowerCase()
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .replace(/[\s_-]+/g, '')
-            .trim();
-    }
-
-    function estRoleAutorise(role) {
-        const r = normaliserRole(role);
-        return r === 'admin' || r === 'administrateur' || r === 'entraineurplus';
-    }
-
-    function afficherEtatAcces(autorise, messageTitre = '', messageDesc = '') {
-        const guardSection = document.getElementById('accessGuardSection');
-        const guardTitle = document.getElementById('accessGuardTitle');
-        const guardDesc = document.getElementById('accessGuardDesc');
-        const guardBackBtn = document.getElementById('accessGuardBackBtn');
-        const protectedContent = document.getElementById('protectedPageContent');
-
-        if (autorise) {
-            if (guardSection) guardSection.style.display = 'none';
-            if (protectedContent) protectedContent.style.display = 'block';
-            if (!donneesDejaChargees) {
-                donneesDejaChargees = true;
-                chargerDonneesEtCalculer();
-            }
-        } else {
-            if (protectedContent) protectedContent.style.display = 'none';
-            if (guardSection) guardSection.style.display = 'flex';
-            if (guardTitle) guardTitle.textContent = messageTitre || 'Accès réservé';
-            if (guardDesc) guardDesc.textContent = messageDesc || 'Cette page est réservée aux comptes ayant le rôle entraîneur+ ou administrateur.';
-            if (guardBackBtn) guardBackBtn.style.display = 'inline-block';
-        }
-    }
-
-    const roleLocalInitial = localStorage.getItem('cesta_user_role') || '';
-    if (estRoleAutorise(roleLocalInitial)) {
-        afficherEtatAcces(true);
-    }
+    chargerDonneesEtCalculer();
 
     onAuthStateChanged(auth, async (user) => {
-        if (!user) {
-            const roleCourant = localStorage.getItem('cesta_user_role') || '';
-            if (!estRoleAutorise(roleCourant)) {
-                afficherEtatAcces(
-                    false,
-                    'Accès réservé',
-                    'Veuillez vous connecter avec un compte entraîneur+ ou administrateur pour consulter les cartes.'
-                );
-            }
-            return;
-        }
-
-        let roleFirestore = '';
+        if (!user) return;
         try {
             const userSnap = await getDoc(doc(db, "users", user.uid));
             if (userSnap.exists() && userSnap.data().role) {
-                roleFirestore = userSnap.data().role;
-                localStorage.setItem('cesta_user_role', roleFirestore);
+                localStorage.setItem('cesta_user_role', userSnap.data().role);
             }
         } catch (err) {
             console.error("Erreur lecture rôle utilisateur :", err);
-        }
-
-        const roleEffectif = roleFirestore || localStorage.getItem('cesta_user_role') || '';
-        if (estRoleAutorise(roleEffectif)) {
-            afficherEtatAcces(true);
-        } else {
-            afficherEtatAcces(
-                false,
-                'Accès non autorisé',
-                'Seuls les comptes ayant le rôle entraîneur+ ou administrateur peuvent accéder aux cartes des joueurs.'
-            );
         }
     });
 
