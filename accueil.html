@@ -127,13 +127,6 @@
             transform: translateY(-2px);
         }
 
-        .profile-img-avatar {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            border-radius: 50%;
-        }
-
         .separator { border: none; height: 1px; background-color: var(--card-border); margin: 2px 0; width: 100%; }
 
         .full-width-block {
@@ -816,28 +809,8 @@
 
     function chargerPhotoProfilLocale() {
         const profileBtnContainer = document.getElementById('profileBtnContainer');
-        const userEmail = localStorage.getItem('cesta_user_email');
-
-        if (!userEmail) return;
-
-        let avatarUrl = null;
-
-        if (typeof joueursData !== 'undefined') {
-            const joueurTrouve = joueursData.find(j => j.email && j.email.toLowerCase() === userEmail.toLowerCase());
-            if (joueurTrouve && joueurTrouve.photo) {
-                avatarUrl = joueurTrouve.photo;
-            }
-        }
-
-        if (!avatarUrl && typeof staffData !== 'undefined') {
-            const staffTrouve = staffData.find(s => s.email && s.email.toLowerCase() === userEmail.toLowerCase());
-            if (staffTrouve && staffTrouve.photo) {
-                avatarUrl = staffTrouve.photo;
-            }
-        }
-
-        if (avatarUrl) {
-            profileBtnContainer.innerHTML = `<img src="${avatarUrl}" alt="Photo de profil" class="profile-img-avatar">`;
+        if (profileBtnContainer) {
+            profileBtnContainer.innerHTML = '<span id="profileIconDefault">👤</span>';
         }
     }
 
