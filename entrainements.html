@@ -13,8 +13,8 @@
     <style>
         .section-title { font-size: 0.85rem; color: var(--accent-color); text-transform: uppercase; font-weight: 700; margin-bottom: 12px; letter-spacing: 0.5px; }
         
-        .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
-        .logo-img { height: 50px; width: auto; object-fit: contain; }
+        .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .logo-img { height: 50px; max-height: 50px; width: auto; object-fit: contain; flex-shrink: 0; }
         .header-actions { display: flex; gap: 8px; align-items: center; }
         
         .home-btn, .theme-toggle-btn, .profile-btn { 
@@ -308,7 +308,7 @@
         </div>
     </div>
 
-    <hr class="separator" style="margin-bottom: 15px;">
+    <hr class="separator" style="margin: 0 0 12px 0;">
 
     <!-- Boutons d'actions réservés aux admins / entraîneurs -->
     <div id="adminActionSection" style="display: none;">
@@ -1039,5 +1039,3 @@
 
 </body>
 </html>
-
-
