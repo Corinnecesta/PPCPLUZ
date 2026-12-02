@@ -29,6 +29,7 @@
             --card-hover-bg: linear-gradient(135deg, #132238 0%, #125c6e 100%);
             --accent-color: #00f2fe;
             --text-muted: #94a3b8;
+            --badge-border: #0d1b2a;
             --btn-gradient: linear-gradient(135deg, #0f4c5c 0%, #125c6e 100%);
             --btn-hover-gradient: linear-gradient(135deg, #125c6e 0%, #17b890 100%);
         }
@@ -41,7 +42,8 @@
             --card-border: #cbd5e1;
             --card-hover-bg: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
             --accent-color: #0284c7;
-            --text-muted: #64748b;
+            --text-muted: #475569;
+            --badge-border: #ffffff;
             --btn-gradient: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
             --btn-hover-gradient: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
         }
@@ -194,7 +196,7 @@
         }
 
         .top-widgets-grid.has-aia {
-            grid-template-columns: 1fr 1fr 1fr;
+            grid-template-columns: 0.85fr 0.85fr 1.3fr;
         }
 
         .mini-aia-card {
@@ -264,20 +266,20 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.7rem;
+            font-size: 0.72rem;
             flex-shrink: 0;
         }
         .event-label {
-            font-size: 0.58rem;
+            font-size: 0.64rem;
             text-transform: uppercase;
-            letter-spacing: 0.3px;
+            letter-spacing: 0.25px;
             color: var(--accent-color);
             font-weight: 700;
-            line-height: 1.1;
+            line-height: 1.15;
             text-align: left;
         }
         .event-details {
-            font-size: 0.68rem;
+            font-size: 0.72rem;
             font-weight: 600;
             color: var(--container-text);
             text-align: center;
@@ -313,7 +315,7 @@
             position: relative;
         }
         .mini-chat-label {
-            font-size: 0.58rem;
+            font-size: 0.64rem;
             text-transform: uppercase;
             letter-spacing: 0.3px;
             color: var(--accent-color);
@@ -347,7 +349,7 @@
             gap: 2px;
         }
         .stats-all-players-label {
-            font-size: 0.72rem;
+            font-size: 0.74rem;
             text-transform: uppercase;
             letter-spacing: 0.4px;
             color: var(--accent-color);
@@ -475,11 +477,11 @@
             right: -8px;
             background-color: #ef4444;
             color: white;
-            font-size: 0.6rem;
+            font-size: 0.62rem;
             font-weight: 700;
             padding: 1px 5px;
             border-radius: 10px;
-            border: 2px solid #0d1b2a;
+            border: 2px solid var(--badge-border);
             animation: pulse-badge 2s infinite;
             display: none;
             z-index: 5;
@@ -1058,9 +1060,9 @@
 
         if (evenementsFuturs.length > 0) {
             const prochain = evenementsFuturs[0];
-            const options = { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' };
-            let dateFormatee = prochain.dateObj.toLocaleDateString('fr-FR', options);
-            dateFormatee = dateFormatee.charAt(0).toUpperCase() + dateFormatee.slice(1);
+            const jourCourt = prochain.dateObj.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+            const heureCourt = prochain.dateObj.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+            const dateFormatee = `${jourCourt.charAt(0).toUpperCase() + jourCourt.slice(1)} ${heureCourt}`;
 
             const lieu = prochain.lieu || prochain.emplacement || "Fronton";
             detailsContainer.textContent = `${dateFormatee} • ${lieu}`;
