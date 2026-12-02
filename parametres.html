@@ -85,11 +85,19 @@
             font-size: 0.95rem; 
             transition: all 0.25s ease;
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
         }
         .home-btn:hover, .theme-toggle-btn:hover, .profile-btn:hover { 
             border-color: var(--accent-color); 
             background: var(--btn-hover-gradient);
             transform: translateY(-2px);
+        }
+
+        .profile-img-avatar {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
         }
 
         .separator { border: none; height: 1px; background-color: var(--card-border); margin: 2px 0; width: 100%; }
@@ -145,12 +153,17 @@
             background: rgba(23, 184, 144, 0.1);
             border: 1px solid var(--card-border);
             border-radius: 10px;
-            padding: 10px 12px;
+            padding: 12px;
             font-size: 0.85rem;
             font-weight: 500;
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 6px;
+        }
+
+        .detail-line {
+            font-size: 0.84rem;
+            line-height: 1.4;
         }
 
         .action-btn {
@@ -166,12 +179,33 @@
             transition: all 0.25s ease;
             box-shadow: 0 4px 12px rgba(0, 242, 254, 0.15);
             width: 100%;
+            box-sizing: border-box;
         }
 
         .action-btn:hover {
             background: var(--btn-hover-gradient);
             transform: translateY(-2px);
             box-shadow: 0 6px 18px rgba(0, 242, 254, 0.25);
+        }
+
+        .logout-btn {
+            background: linear-gradient(135deg, rgba(153, 27, 27, 0.75) 0%, rgba(220, 38, 38, 0.75) 100%);
+            border: 2px solid #f87171;
+            color: #ffffff;
+            padding: 12px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.25s ease;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .logout-btn:hover {
+            filter: brightness(1.08);
+            transform: translateY(-2px);
         }
 
         /* MASQUÉ PAR DÉFAUT EN CSS PUR */
@@ -189,7 +223,9 @@
         <div class="header-actions">
             <a href="accueil.html" class="home-btn" title="Retour Accueil">🏠</a>
             <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Changer de thème">🌙</button>
-            <a href="parametres.html" class="profile-btn" title="Mon Compte" style="border-color: var(--accent-color);">👤</a>
+            <a href="parametres.html" class="profile-btn" id="headerProfileBtn" title="Mon Compte" style="border-color: var(--accent-color);">
+                <span id="headerProfileIcon">👤</span>
+            </a>
         </div>
     </div>
 
@@ -203,12 +239,13 @@
         </div>
     </div>
 
-    <!-- Bloc Profil / Nom et Prénom Actuel -->
+    <!-- Bloc Profil Connecté -->
     <div class="settings-card">
         <div class="section-title">👤 Profil Connecté</div>
         <div class="status-box" id="statusDisplay">
             Chargement de vos informations...
         </div>
+        <button type="button" class="logout-btn" onclick="seDeconnecter()">🚪 Se déconnecter</button>
     </div>
 
     <!-- Bloc Formulaire de changement de rôle : Caché par défaut via CSS -->
@@ -238,9 +275,26 @@
 
 <!-- Fichiers de données -->
 <script src="joueurs-data.js"></script>
-<script src="staff-data.js"></script>
+<script src="staffe-data.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
 
 <script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyBTujsGZneEGx1_V27zgRNf9-qM9zFFHQA",
+        authDomain: "ppcestapunta64500.firebaseapp.com",
+        projectId: "ppcestapunta64500",
+        storageBucket: "ppcestapunta64500.firebasestorage.app",
+        messagingSenderId: "80945272911",
+        appId: "1:80945272911:web:154437e054b190e7ebb23a",
+        measurementId: "G-SCYGWMW7VF"
+    };
+
+    if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+    }
+
     // --- GESTION DU THÈME CLAIR / SOMBRE ---
     const htmlElement = document.documentElement;
     const themeToggleBtn = document.getElementById('themeToggleBtn');
@@ -263,55 +317,77 @@
         themeToggleBtn.innerHTML = theme === 'light' ? '☀️' : '🌙';
     }
 
-    // --- CHARGEMENT DES INFORMATIONS UTILISATEUR ---
-    window.addEventListener('DOMContentLoaded', () => {
+    function trouverFicheUtilisateur(email) {
+        const emailClean = (email || '').trim().toLowerCase();
+        if (!emailClean) return null;
+
+        if (typeof staffData !== 'undefined') {
+            const staffTrouve = staffData.find(s => s.email && s.email.trim().toLowerCase() === emailClean);
+            if (staffTrouve) return staffTrouve;
+        }
+
+        if (typeof joueursData !== 'undefined') {
+            const joueurTrouve = joueursData.find(j => j.email && j.email.trim().toLowerCase() === emailClean);
+            if (joueurTrouve) return joueurTrouve;
+        }
+
+        return null;
+    }
+
+    function afficherProfilConnecte(authUserOverride = null) {
         const currentRole = localStorage.getItem('cesta_current_role') || 'admin';
-        const currentPlayerId = localStorage.getItem('cesta_current_player_id') || '';
-        
+        const userRoleRaw = localStorage.getItem('cesta_user_role') || currentRole;
+        const authEmail = (authUserOverride && authUserOverride.email) ||
+            (firebase.auth && firebase.auth().currentUser && firebase.auth().currentUser.email) || '';
+        const emailAffichage = (localStorage.getItem('cesta_user_email') || authEmail || '').trim() || 'Non renseigné';
+
         const statusDiv = document.getElementById('statusDisplay');
         const adminSection = document.getElementById('adminRoleSection');
         const pageDescription = document.getElementById('pageDescription');
+        const headerProfileBtn = document.getElementById('headerProfileBtn');
 
-        let nomAffichage = "Utilisateur";
-        let roleLibelle = "Membre";
+        const fiche = trouverFicheUtilisateur(emailAffichage);
+        let roleAffichage = (fiche && fiche.role) ? fiche.role : (userRoleRaw || 'Membre');
 
-        if (currentRole === 'admin') {
-            roleLibelle = "Administrateur";
-            nomAffichage = localStorage.getItem('cesta_user_name') || "Administrateur Principal";
-        } else if (currentRole === 'coach') {
-            roleLibelle = "Entraîneur / Coach";
-            nomAffichage = localStorage.getItem('cesta_user_name') || "Staff / Coach";
-        } else if (currentRole.startsWith('joueur_') || currentPlayerId) {
-            roleLibelle = "Joueur";
-            const searchId = currentPlayerId || currentRole.replace('joueur_', '');
-            
-            let trouve = false;
-            if (typeof joueursData !== 'undefined') {
-                const joueurTrouve = joueursData.find(j => String(j.id) === String(searchId));
-                if (joueurTrouve) {
-                    nomAffichage = `${joueurTrouve.prenom} ${joueurTrouve.nom}`;
-                    trouve = true;
-                }
-            }
-            if (!trouve) {
-                nomAffichage = `Joueur (ID : ${searchId})`;
-            }
+        if (!fiche && roleAffichage === 'admin') {
+            roleAffichage = 'Administrateur';
+        } else if (!fiche && roleAffichage === 'coach') {
+            roleAffichage = 'Entraîneur / Coach';
+        } else if (!fiche && roleAffichage === 'player') {
+            roleAffichage = 'Joueur';
+        }
+
+        if (fiche && fiche.photo && headerProfileBtn) {
+            headerProfileBtn.innerHTML = `<img src="${fiche.photo}" alt="Photo de profil" class="profile-img-avatar">`;
         }
 
         statusDiv.innerHTML = `
-            <div>Nom & Prénom : <strong>${nomAffichage}</strong></div>
-            <div>Rôle : <strong>${roleLibelle}</strong></div>
+            <div class="detail-line">E-mail : <strong>${emailAffichage}</strong></div>
+            <div class="detail-line">Rôle : <strong>${roleAffichage}</strong></div>
         `;
 
         // AFFICHAGE UNIQUEMENT SI ADMIN STRICT
         if (currentRole === 'admin') {
-            adminSection.style.display = 'flex !important'; // On l'affiche explicitement
+            adminSection.style.display = 'flex !important';
             pageDescription.textContent = "Gérez vos paramètres et simulez les différents profils d'accès de l'application.";
             document.getElementById('roleSelect').value = 'admin';
         } else {
-            adminSection.style.display = 'none'; // S'assure qu'il reste masqué
+            adminSection.style.display = 'none';
         }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        afficherProfilConnecte();
     });
+
+    if (firebase.apps.length && firebase.auth) {
+        firebase.auth().onAuthStateChanged((user) => {
+            if (user && user.email && !localStorage.getItem('cesta_user_email')) {
+                localStorage.setItem('cesta_user_email', user.email);
+            }
+            afficherProfilConnecte(user);
+        });
+    }
 
     function gererAffichageIdJoueur() {
         const role = document.getElementById('roleSelect').value;
@@ -341,7 +417,32 @@
         alert("Rôle basculé avec succès : " + finalRole);
         location.reload();
     }
+
+    async function seDeconnecter() {
+        try {
+            if (firebase.apps.length && firebase.auth) {
+                await firebase.auth().signOut();
+            }
+        } catch (e) {
+            console.error("Erreur lors de la déconnexion Firebase :", e);
+        }
+
+        [
+            'cesta_user_email',
+            'cesta_user_name',
+            'cesta_username',
+            'cesta_user_role',
+            'cesta_current_role',
+            'cesta_current_player_id',
+            'cesta_user_uid',
+            'cesta_user_id'
+        ].forEach((cle) => localStorage.removeItem(cle));
+
+        window.location.href = 'index.html';
+    }
 </script>
 
 </body>
 </html>
+
+
