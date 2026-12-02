@@ -321,7 +321,7 @@
             padding: 10px 14px;
             text-decoration: none;
             color: var(--container-text);
-            display: none;
+            display: flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
@@ -566,8 +566,8 @@
         </a>
     </div>
 
-    <!-- BLOC SUR UNE SEULE LIGNE : Statistiques tous joueurs (visible uniquement par admin et entraineurplus) -->
-    <a href="cartes.html" id="statsAllPlayersCard" class="stats-all-players-card full-width-block" aria-label="Statistiques tous joueurs" style="display: none;">
+    <!-- BLOC SUR UNE SEULE LIGNE : Statistiques tous joueurs (visible par tout le monde) -->
+    <a href="cartes.html" id="statsAllPlayersCard" class="stats-all-players-card full-width-block" aria-label="Statistiques tous joueurs">
         <span class="stats-all-players-icon" aria-hidden="true">📊</span>
         <span class="stats-all-players-label">Statistiques tous joueurs</span>
     </a>
@@ -880,7 +880,7 @@
 
         const statsCard = document.getElementById('statsAllPlayersCard');
         if (statsCard) {
-            statsCard.style.display = (isAdmin || isEntraineurPlus) ? 'flex' : 'none';
+            statsCard.style.display = 'flex';
         }
 
         const parisCard = document.getElementById('parisAccessCard');
