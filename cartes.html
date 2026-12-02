@@ -870,6 +870,32 @@
                 padding: 0 0.7mm !important;
             }
         }
+        /* ===== Comparateur de joueurs ===== */
+        .cmp-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 9999; align-items: flex-start; justify-content: center; padding: 12px; overflow-y: auto; }
+        .cmp-box { width: min(520px, 100%); background: var(--card-bg); border: 2px solid var(--card-border); border-radius: 16px; padding: 14px; color: var(--container-text); box-shadow: 0 8px 30px rgba(0,0,0,0.5); }
+        .cmp-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; color: var(--accent-color); font-size: 0.95rem; }
+        .cmp-x { background: none; border: 1px solid var(--card-border); color: var(--container-text); width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 0.9rem; }
+        .cmp-sel { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+        .cmp-sel select { width: 100%; padding: 8px; border-radius: 10px; border: 1px solid var(--card-border); background: var(--card-bg); color: var(--container-text); font: inherit; font-size: 0.75rem; }
+        .cmp-heads { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+        .cmp-player { text-align: center; }
+        .cmp-photo { width: 52px; height: 52px; border-radius: 50%; margin: 0 auto 4px; overflow: hidden; border: 2px solid var(--accent-color); display: grid; place-items: center; font-weight: 700; background: rgba(0,242,254,0.1); }
+        .cmp-photo img { width: 100%; height: 100%; object-fit: cover; }
+        .cmp-pname { font-weight: 700; font-size: 0.85rem; }
+        .cmp-psub { font-size: 0.7rem; color: var(--text-muted); }
+        .cmp-score { text-align: center; font-size: 0.8rem; margin: 6px 0 10px; color: var(--text-muted); }
+        .cmp-score b { color: var(--accent-color); font-size: 1.1rem; }
+        .cmp-row { margin: 9px 0; }
+        .cmp-lab { text-align: center; font-size: 0.7rem; color: var(--text-muted); margin-bottom: 2px; }
+        .cmp-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+        .cmp-bar { height: 24px; border-radius: 7px; background: rgba(148,163,184,0.18); position: relative; overflow: hidden; }
+        .cmp-bar i { position: absolute; top: 0; bottom: 0; background: var(--accent-color); opacity: 0.3; }
+        .cmp-bar.l i { right: 0; } .cmp-bar.r i { left: 0; }
+        .cmp-bar span { position: relative; display: block; padding: 3px 8px; font-weight: 700; font-size: 0.78rem; }
+        .cmp-bar.l span { text-align: right; }
+        .cmp-bar.best { outline: 2px solid #34d399; }
+        .cmp-bar.best i { background: #34d399; opacity: 0.45; }
+        .cmp-note { font-size: 0.7rem; color: var(--text-muted); text-align: center; margin: 8px 0 0; }
     </style>
 </head>
 <body>
@@ -907,6 +933,13 @@
             </button>
         </div>
 
+        <!-- Bouton comparateur -->
+        <div class="pdf-export-bar no-print">
+            <button type="button" id="btnCompare" onclick="ouvrirComparateur()" class="pdf-export-btn">
+                <i class="fa-solid fa-scale-balanced"></i> Comparer deux joueurs
+            </button>
+        </div>
+
         <!-- Filtres d'affichage sur 2 lignes -->
         <div class="filters-wrapper no-print">
             <div class="filter-container">
@@ -939,6 +972,15 @@
         <div>Tous droits réservés.</div>
         <div>Reproduction, copie ou diffusion interdites sans autorisation écrite.</div>
     </footer>
+</div>
+
+<!-- Comparateur de deux joueurs -->
+<div id="cmpOverlay" class="cmp-overlay no-print" style="display:none" onclick="if(event.target===this)fermerComparateur()">
+    <div class="cmp-box" role="dialog" aria-modal="true" aria-label="Comparateur de joueurs">
+        <div class="cmp-head"><b>⚖️ Comparer deux joueurs</b><button type="button" class="cmp-x" onclick="fermerComparateur()" aria-label="Fermer">✕</button></div>
+        <div class="cmp-sel"><select id="cmpA" aria-label="Premier joueur"></select><select id="cmpB" aria-label="Second joueur"></select></div>
+        <div id="cmpBody"></div>
+    </div>
 </div>
 
 <!-- Scripts de données -->
@@ -1709,6 +1751,122 @@
             document.title = ancienTitre;
         }, 500);
     };
+
+    // ===== COMPARATEUR DE DEUX JOUEURS (calculs exacts à partir des données des parties) =====
+    const cmpEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const cmpF1 = x => (Math.round(x * 10) / 10).toString().replace('.', ',');
+    let cmpListe = [];
+
+    function cmpCalculer(L) {
+        const n = L.length;
+        const S = k => L.reduce((t, m) => t + (Number((m.stats || {})[k]) || 0), 0);
+        const moy = a => n > 0 ? a / n : null;
+        const pct = (a, b) => b > 0 ? (a / b) * 100 : null;
+        const butsAv = S('butsSurAvant'), butsArr = S('butsSurArriere');
+        const butsT = S('butsTotal') > 0 ? S('butsTotal') : butsAv + butsArr;
+        const pg = S('ptsGagnes'), am = S('ptsAmenesRecAdvNeg'), amT = S('ptsAmenesRecAdvNegTotal');
+        const recT = S('recTotal'), frT = S('frappesTotal');
+        return {
+            n: n,
+            pctV: pct(L.filter(x => x.resultat === 'V').length, n),
+            pel: moy(S('pelotesJouees')), pelPct: pct(S('pelotesJouees'), S('pelotesTotales')),
+            pg: moy(pg), pgPct: pct(pg, S('ptsGagnesTotaux')),
+            pp: moy(S('ptsPerdus')), ppPct: pct(S('ptsPerdus'), S('ptsPerdusTotaux')),
+            buts: moy(butsT), butsAv: moy(butsAv), butsArr: moy(butsArr),
+            rec: moy(recT), recPct: pct(S('recPositif'), recT), recNeg: moy(S('recNegatif')),
+            fr: moy(frT), frPct: pct(S('frappesPositif'), frT), frNeg: moy(S('frappesNegatif')),
+            cla: moy(S('classiquesTotal')), att: moy(S('attaquesTotal')), attPos: moy(S('attaquesPositif')),
+            am: moy(am), amPct: pct(am, amT > 0 ? amT : pg)
+        };
+    }
+    window.__cmpCalculer = cmpCalculer;
+
+    // [libellé, clé, true = plus haut = mieux / false = plus bas = mieux / null = information seulement, format]
+    const CMP_METRIQUES = [
+        ["Note /100", "note", true, "int"],
+        ["% de victoires", "pctV", true, "pct"],
+        ["Pelotes jouées / partie", "pel", true, "num"],
+        ["% des pelotes de l’équipe", "pelPct", true, "pct"],
+        ["Points gagnés / partie", "pg", true, "num"],
+        ["% des points gagnés", "pgPct", true, "pct"],
+        ["Points perdus / partie", "pp", false, "num"],
+        ["% des points perdus", "ppPct", false, "pct"],
+        ["Buts / partie", "buts", true, "num"],
+        ["Buts sur avant / partie", "butsAv", null, "num"],
+        ["Buts sur arrière / partie", "butsArr", null, "num"],
+        ["Réceptions / partie", "rec", null, "num"],
+        ["% réceptions positives", "recPct", true, "pct"],
+        ["Réceptions négatives / partie", "recNeg", false, "num"],
+        ["Frappes / partie", "fr", null, "num"],
+        ["% frappes positives", "frPct", true, "pct"],
+        ["Frappes négatives / partie", "frNeg", false, "num"],
+        ["Classique / partie", "cla", null, "num"],
+        ["Attaque / partie", "att", null, "num"],
+        ["Attaques positives / partie", "attPos", true, "num"],
+        ["Points amenés (réc. adv. nég.) / partie", "am", true, "num"],
+        ["% des points amenés", "amPct", true, "pct"]
+    ];
+
+    function cmpFormat(v, f) {
+        if (v == null || isNaN(v)) return "—";
+        return f === "int" ? String(Math.round(v)) : cmpF1(v) + (f === "pct" ? " %" : "");
+    }
+
+    function cmpEntete(j, s) {
+        const ini = ((j.prenom || "").charAt(0) + (j.nom || "").charAt(0)).toUpperCase();
+        const photo = j.photo ? `<img src="${cmpEsc(j.photo)}" alt="" onerror="this.onerror=null;this.src='logoce.png';">` : `<span>${cmpEsc(ini)}</span>`;
+        return `<div class="cmp-player"><div class="cmp-photo">${photo}</div><div class="cmp-pname">${cmpEsc(j.prenom)} ${cmpEsc(j.nom)}</div><div class="cmp-psub">${cmpEsc(j.poste || j.specialite || "")} · ${s.n} partie${s.n > 1 ? "s" : ""}</div></div>`;
+    }
+
+    function cmpRendre() {
+        const body = document.getElementById("cmpBody");
+        const a = cmpListe[Number(document.getElementById("cmpA").value)];
+        const b = cmpListe[Number(document.getElementById("cmpB").value)];
+        if (!a || !b) { body.innerHTML = ""; return; }
+        if (a === b) { body.innerHTML = '<p class="cmp-note">Choisissez deux joueurs différents.</p>'; return; }
+        let winA = 0, winB = 0;
+        const rows = CMP_METRIQUES.map(([lab, k, haut, f]) => {
+            const x = a.s[k], y = b.s[k];
+            const ok = x != null && y != null && !isNaN(x) && !isNaN(y);
+            let bestA = false, bestB = false;
+            if (ok && haut !== null && Math.round(x * 10) !== Math.round(y * 10)) {
+                bestA = haut ? x > y : x < y;
+                bestB = !bestA;
+                if (bestA) winA++; else winB++;
+            }
+            const mx = ok ? Math.max(Math.abs(x), Math.abs(y)) || 1 : 1;
+            const w = v => ok ? Math.max(3, Math.abs(v) / mx * 100) : 0;
+            return `<div class="cmp-row"><div class="cmp-lab">${cmpEsc(lab)}</div><div class="cmp-bars">
+                <div class="cmp-bar l${bestA ? " best" : ""}"><i style="width:${w(x)}%"></i><span>${cmpFormat(x, f)}</span></div>
+                <div class="cmp-bar r${bestB ? " best" : ""}"><i style="width:${w(y)}%"></i><span>${cmpFormat(y, f)}</span></div></div></div>`;
+        }).join("");
+        const peu = (a.s.n < 3 || b.s.n < 3) ? '<p class="cmp-note">⚠️ Peu de parties pour au moins un des deux joueurs : à interpréter avec prudence.</p>' : "";
+        body.innerHTML = `<div class="cmp-heads">${cmpEntete(a.j, a.s)}${cmpEntete(b.j, b.s)}</div>
+            <div class="cmp-score"><b>${winA}</b> critères gagnés <span>contre</span> <b>${winB}</b></div>${peu}${rows}
+            <p class="cmp-note">En vert : le meilleur des deux (valeur la plus basse pour les points perdus et les négatifs). Les chiffres « par partie » sont des moyennes exactes, non arrondies.</p>`;
+    }
+
+    window.ouvrirComparateur = function() {
+        const joueurs = window.tousLesJoueursFusionnes || [];
+        cmpListe = joueurs.map(j => {
+            const id = j.id || j.firebaseId || j.docId;
+            const s = cmpCalculer(obtenirMatchsEnrichisPourJoueur(id, j));
+            const noteEl = document.querySelector(`[data-id="${id}"] .note-100`);
+            s.note = noteEl && s.n > 0 ? parseInt(noteEl.textContent, 10) : null;
+            return { j: j, s: s };
+        }).sort((p, q) => `${p.j.nom} ${p.j.prenom}`.localeCompare(`${q.j.nom} ${q.j.prenom}`, "fr", { sensitivity: "base" }));
+        const opts = cmpListe.map((p, i) => `<option value="${i}">${cmpEsc(p.j.prenom)} ${cmpEsc(p.j.nom)} (${p.s.n} partie${p.s.n > 1 ? "s" : ""})</option>`).join("");
+        const sa = document.getElementById("cmpA"), sb = document.getElementById("cmpB");
+        sa.innerHTML = opts; sb.innerHTML = opts;
+        const avecParties = cmpListe.map((p, i) => i).filter(i => cmpListe[i].s.n > 0);
+        sa.value = String(avecParties.length ? avecParties[0] : 0);
+        sb.value = String(avecParties.length > 1 ? avecParties[1] : (cmpListe.length > 1 ? 1 : 0));
+        sa.onchange = cmpRendre; sb.onchange = cmpRendre;
+        document.getElementById("cmpOverlay").style.display = "flex";
+        cmpRendre();
+    };
+    window.fermerComparateur = function() { document.getElementById("cmpOverlay").style.display = "none"; };
+    document.addEventListener("keydown", e => { if (e.key === "Escape") window.fermerComparateur(); });
 
     window.filterPlayers = appliquerFiltreCartes;
 </script>
