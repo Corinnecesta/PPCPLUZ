@@ -52,7 +52,7 @@
             font-weight: 700;
             font-size: 0.85rem;
             cursor: pointer;
-            display: flex;
+            display: none;
             align-items: center;
             justify-content: center;
             gap: 8px;
@@ -60,6 +60,8 @@
             box-shadow: 0 4px 12px rgba(23, 184, 144, 0.3);
             transition: all 0.2s ease;
             text-decoration: none;
+            width: 100%;
+            box-sizing: border-box;
         }
         .action-add-btn:hover {
             transform: translateY(-2px);
@@ -129,13 +131,13 @@
 
     <hr class="separator">
 
-    <!-- Bouton d'ajout rapide (Réservé admin / entraîneur) -->
-    <button class="action-add-btn admin-entraineur-only" id="toggleFormBtn" onclick="toggleQuickForm()">
+    <!-- Bouton d'ajout rapide (Réservé strictement à l'admin) -->
+    <button type="button" class="action-add-btn admin-only" id="toggleFormBtn" onclick="toggleQuickForm()" style="display: none;">
         ➕ Ajouter une partie (Sans stats)
     </button>
 
     <!-- Formulaire d'ajout rapide avec choix de la compétition et titre -->
-    <div class="quick-form-card" id="quickFormCard">
+    <div class="quick-form-card admin-only" id="quickFormCard" style="display: none;">
         <div style="font-weight: 700; font-size: 0.9rem; color: var(--accent-color);">Ajouter une partie & Vidéo</div>
         <div class="form-group">
             <label>Sélectionner la Compétition</label>
@@ -181,7 +183,7 @@
             <label>Lien Vidéo (URL)</label>
             <input type="url" id="qVideo" placeholder="https://youtube.com/...">
         </div>
-        <button class="submit-btn" onclick="saveQuickMatch()">Enregistrer dans Firebase</button>
+        <button type="button" class="submit-btn" onclick="saveQuickMatch()">Enregistrer dans Firebase</button>
     </div>
 
     <div class="section-title">Sélectionnez une Compétition</div>
@@ -329,26 +331,52 @@
         document.getElementById('themeToggleBtn').innerHTML = (t === 'light') ? '☀️' : '🌙';
     }
 
+    function normaliserRole(role) {
+        return String(role || '')
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/[\s_-]+/g, '')
+            .trim();
+    }
+
+    function estAdminActif() {
+        const roleActif = localStorage.getItem('cesta_current_role') || localStorage.getItem('cesta_user_role') || '';
+        const norm = normaliserRole(roleActif);
+        return norm === 'admin' || norm === 'administrateur';
+    }
+
+    function appliquerAccesAdmin() {
+        const isAdmin = estAdminActif();
+        const toggleBtn = document.getElementById('toggleFormBtn');
+        const formCard = document.getElementById('quickFormCard');
+
+        if (toggleBtn) {
+            toggleBtn.style.display = isAdmin ? 'flex' : 'none';
+        }
+        if (formCard && !isAdmin) {
+            formCard.classList.remove('active');
+            formCard.style.display = 'none';
+        }
+    }
+
     // Gestion des rôles et effacement du badge au chargement
     document.addEventListener("DOMContentLoaded", () => {
         effacerBadgeMatchs();
-
-        const userRole = localStorage.getItem('cesta_user_role');
-        const restrictedElements = document.querySelectorAll('.admin-entraineur-only');
-        if (userRole === 'joueur' || !userRole) {
-            restrictedElements.forEach(el => el.style.display = 'none');
-        } else {
-            restrictedElements.forEach(el => el.style.display = 'flex');
-        }
+        appliquerAccesAdmin();
 
         // Charger le comptage des parties et les pastilles par compétition en temps réel
         chargerCompteursMatchs();
     });
 
-    // Afficher / Masquer le formulaire rapide
+    // Afficher / Masquer le formulaire rapide (réservé à l'admin)
     function toggleQuickForm() {
+        if (!estAdminActif()) return;
         const formCard = document.getElementById('quickFormCard');
-        formCard.classList.toggle('active');
+        if (!formCard) return;
+        const vaAfficher = !formCard.classList.contains('active');
+        formCard.classList.toggle('active', vaAfficher);
+        formCard.style.display = vaAfficher ? 'flex' : 'none';
     }
 
     // Initialisation Firebase
@@ -478,6 +506,11 @@
 
     // Enregistrer une partie rapide liée à la compétition sélectionnée dans Firebase avec le titre
     async function saveQuickMatch() {
+        if (!estAdminActif()) {
+            alert("Action réservée à l'administrateur.");
+            return;
+        }
+
         const competition = document.getElementById('qCompetition').value;
         const titre = document.getElementById('qTitre').value.trim();
         const dateInput = document.getElementById('qDate').value.trim();
