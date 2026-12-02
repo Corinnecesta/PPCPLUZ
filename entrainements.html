@@ -537,6 +537,15 @@
                (emailPrefix && cNom === emailPrefix);
     }
 
+    async function envoyerNotificationEntrainement(titreNotif, corpsNotif) {
+        await addDoc(collection(db, "notifications_log"), {
+            titre: titreNotif,
+            corps: corpsNotif,
+            timestamp: new Date().toISOString(),
+            url: "./entrainements.html"
+        });
+    }
+
     window.modifierMotifAnnulation = async function(entrainementId, motifActuel = "") {
         if (!estAdminOuEntraineur()) {
             alert("Action réservée à l'administrateur, aux entraîneurs et aux entraîneurs+.");
@@ -594,6 +603,10 @@
             return;
         }
 
+        const titreEvt = eventCible?.titre || eventCible?.title || "Entraînement";
+        const dateEvt = String(eventCible?.startDate || eventCible?.date || selectedDateStr || "").substring(0, 10);
+        const lieuEvt = eventCible?.lieu ? ` (${eventCible.lieu})` : "";
+
         try {
             const docRef = doc(db, "entrainements", entrainementId);
 
@@ -616,7 +629,14 @@
                 }
 
                 await updateDoc(docRef, payload);
-                alert("L'entraînement a été marqué comme ANNULÉ.");
+
+                const motifPourNotif = motifNettoye ? ` — Motif : ${motifNettoye}` : "";
+                await envoyerNotificationEntrainement(
+                    `🚫 Entraînement annulé : ${titreEvt}`,
+                    `Prévu le ${dateEvt}${lieuEvt}${motifPourNotif}`
+                );
+
+                alert("L'entraînement a été marqué comme ANNULÉ et la notification a été envoyée.");
             } else {
                 const confirmer = confirm("Voulez-vous rétablir cet entraînement ?");
                 if (!confirmer) return;
@@ -626,7 +646,13 @@
                     motifAnnulation: deleteField(),
                     annuleLe: deleteField()
                 });
-                alert("L'entraînement a été rétabli.");
+
+                await envoyerNotificationEntrainement(
+                    `♻️ Entraînement rétabli : ${titreEvt}`,
+                    `Prévu le ${dateEvt}${lieuEvt}`
+                );
+
+                alert("L'entraînement a été rétabli et la notification a été envoyée.");
             }
 
             await chargerCalendrierFirebase();
@@ -732,12 +758,10 @@
                 createdAt: new Date().toISOString()
             });
 
-            await addDoc(collection(db, "notifications_log"), {
-                titre: `📅 Nouvel événement : ${titre}`,
-                corps: `Prévu le ${startDate} (${lieu || "St Jean de Luz"})`,
-                timestamp: new Date().toISOString(),
-                url: "./entrainements.html"
-            });
+            await envoyerNotificationEntrainement(
+                `📅 Nouvel événement : ${titre}`,
+                `Prévu le ${startDate} (${lieu || "St Jean de Luz"})`
+            );
 
             alert("Événement enregistré et notification envoyée !");
             
@@ -1014,3 +1038,4 @@
 
 </body>
 </html>
+
