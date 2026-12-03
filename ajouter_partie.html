@@ -209,6 +209,7 @@
             box-shadow: 0 0 15px rgba(23, 184, 144, 0.6) !important;
         }
     </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body>
 
@@ -227,6 +228,13 @@
     <div class="section-title">Ajouter une nouvelle partie</div>
 
     <form id="addMatchForm" onsubmit="enregistrerPartie(event)">
+        <!-- IMPORT EXPORT AIA -->
+        <div class="card-item" style="background: var(--card-bg); border: 2px solid var(--card-border); border-radius: 16px; padding: 14px; margin-bottom: 10px;">
+            <div class="item-title" style="margin-bottom:8px;">📥 Importer un export AIA (.xlsx)</div>
+            <input type="file" id="aiaFichier" accept=".xlsx,.xls" class="form-input" onchange="importerExportAIA(this)">
+            <div id="aiaStatut" style="font-size:0.8rem; margin-top:8px; color: var(--text-muted);">Choisissez le fichier « Actions_… .xlsx » : la partie et les stats de chaque joueur se remplissent toutes seules. Vous vérifiez, puis vous enregistrez.</div>
+        </div>
+
         <!-- CHOIX DES JOUEURS CONCERNÉS (SÉLECTEUR PAR CATÉGORIES) -->
         <div class="card-item" style="background: var(--card-bg); border: 2px solid var(--card-border); border-radius: 16px; padding: 14px; margin-bottom: 10px;">
             <div class="item-title" style="margin-bottom:8px;">👤 Joueurs suivis dans ce match</div>
@@ -1053,5 +1061,111 @@
     }
 </script>
 
+<script>
+(function(){
+var W=typeof window!=="undefined"?window:globalThis;
+var REC=[["aire","Aire"],["bote","Bote"],["boteCorrido","Bote corrido"],["botePronto","Bote Pronto"],["erebote","Erebote"],["pumpa","Pumpa"]];
+var FRA=[["frappesClassiques","Classique"],["picada","Picada"],["dejada","Dejada"],["txikTxak","Txik Txak"],["txula","Txula"],["cortada","Cortada"],["gaucheGauche","Gauche gauche"],["gaucheDroite","Gauche droite"],["deuxMurs","2 Murs"]];
+var BUT=["Arrière","Avant","Ace","Pasa","Falta"];
+function low(s){return (s==null?"":String(s)).trim().toLowerCase()}
+function nz(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim()}
+function who(n){var t=String(n||"").trim().split(/\s+/).filter(Boolean),fam=t.filter(function(x){return x===x.toUpperCase()&&/[A-ZÀ-Ý]/.test(x)}),pre=t.filter(function(x){return fam.indexOf(x)<0});var f=fam.join(" ");if(!f)return null;return{id:nz(f).replace(/ /g,"_"),pre:pre.join(" "),nom:f.charAt(0)+f.slice(1).toLowerCase()}}
+function titre(s){return s.split(" ").map(function(w){return w?w.charAt(0).toUpperCase()+w.slice(1):w}).join(" ")}
+function construire(rows){
+  rows=rows.filter(function(r){return r["Action"]});
+  var eq=[];rows.forEach(function(r){var e=r["Équipe"];if(e&&eq.indexOf(e)<0)eq.push(e)});
+  if(eq.length!==2)throw new Error("Deux équipes attendues dans l'export");
+  var P={},team={};team[eq[0]]=[];team[eq[1]]=[];
+  function idOf(r){var w=who(r["Joueur"]);return w?w.id:null}
+  rows.forEach(function(r){var w=who(r["Joueur"]);if(!w)return;if(!P[w.id]){P[w.id]={pre:w.pre,nom:w.nom,eq:r["Équipe"],pj:0,pg:0,pp:0,am:0,b:[0,0,0,0,0],rt:0,rc:0,r:{},f:{}};team[r["Équipe"]].push(w.id);
+    REC.forEach(function(t){P[w.id].r[t[0]]=[0,0,0]});FRA.forEach(function(t){P[w.id].f[t[0]]=[0,0,0,0]})}});
+  rows.forEach(function(r){var id=idOf(r),o=id&&P[id];if(!o)return;var a=r["Action"];
+    if(a==="But"){var i=BUT.findIndex(function(t){return low(t)===low(r["Type but"])});if(i>=0)o.b[i]++;o.pj++}
+    else if(a==="Réception"){o.pj++;o.rt++;if(r["Côté réception"]==="Coup droit")o.rc++;
+      REC.forEach(function(t){if(low(t[1])===low(r["Type réception"])){var x=o.r[t[0]];x[0]++;if(r["Résultat réception"]==="Positif")x[1]++;if(r["Résultat réception"]==="Négatif")x[2]++}})}
+    else if(a==="Frappe"){FRA.forEach(function(t){if(low(t[1])===low(r["Type frappe"])){var x=o.f[t[0]],q=r["Résultat frappe"];x[0]++;if(q==="Positif")x[1]++;else if(q==="Négatif")x[3]++;else x[2]++}})}});
+  var pts={};rows.forEach(function(r){var k=r["Manche"]+"-"+r["Point"];(pts[k]=pts[k]||[]).push(r)});
+  var nf={},np={},mp={};eq.forEach(function(e){nf[e]=0;np[e]=0});
+  Object.keys(pts).forEach(function(k){var x=pts[k],wv=x.find(function(r){return r["Point gagné par"]});if(!wv)return;
+    var w=wv["Point gagné par"],l=eq[0]===w?eq[1]:eq[0],m=x[0]["Manche"];
+    mp[m]=mp[m]||{};mp[m][eq[0]]=mp[m][eq[0]]||0;mp[m][eq[1]]=mp[m][eq[1]]||0;mp[m][w]++;
+    var faute=x.some(function(r){return r["Type de faute"]});
+    if(!faute){nf[w]++;var lw=null,li=-1;x.forEach(function(r,i){if(r["Équipe"]===w){lw=r;li=i}});
+      var id=lw&&idOf(lw);if(id&&P[id]){P[id].pg++;
+        var neg=x.slice(li+1).some(function(r){return r["Action"]==="Réception"&&r["Résultat réception"]==="Négatif"});
+        var ace=lw["Action"]==="But"&&low(lw["Type but"])==="ace",fp=lw["Action"]==="Frappe"&&lw["Résultat frappe"]==="Positif";
+        if(!ace&&!fp&&neg)P[id].am++}}
+    var last=x[x.length-1];if(last["Équipe"]!==w){np[l]++;var i2=idOf(last);if(i2&&P[i2])P[i2].pp++}});
+  var sets=Object.keys(mp).sort().map(function(m){return[mp[m][eq[0]],mp[m][eq[1]]]});
+  var wa=sets.filter(function(s){return s[0]>s[1]}).length,wb=sets.filter(function(s){return s[1]>s[0]}).length;
+  var ta=0,tb=0;sets.forEach(function(s){ta+=s[0];tb+=s[1]});
+  var d=String(rows[0]["Date"]||"");if(d.indexOf("/")>0){var p=d.split("/");if(p[0].length===4)d=p[2]+"/"+p[1]+"/"+p[0]}
+  var n=String(rows[0]["Partie"]||"").replace(/\s+/g," ").trim().replace(/\s\d{4}$/,"").split(" ");
+  var lieu=n.length>1?n.pop():"",comp=titre(n.join(" "));
+  var J={};
+  eq.forEach(function(e){var tot=team[e].reduce(function(t,i){return t+P[i].pj},0);
+    team[e].forEach(function(i){var o=P[i],D={pelotesJouees:o.pj,pelotesTotales:tot,ptsGagnes:o.pg,ptsGagnesTotaux:nf[e],ptsPerdus:o.pp,ptsPerdusTotaux:np[e],ptsAmenesRecAdvNeg:o.am,ptsAmenesRecAdvNegTotal:0,
+      coupDroitGlobalPct:o.rt?Math.round(o.rc/o.rt*100):100,butsTotal:o.b.reduce(function(a,b){return a+b},0),butsSurArriere:o.b[0],butsSurAvant:o.b[1],butsAce:o.b[2],butsPasa:o.b[3],butsFalta:o.b[4]};
+      REC.forEach(function(t){var x=o.r[t[0]];if(t[0]==="pumpa"){D.pumpa=x[0];D.pumpaPositif=x[1];D.pumpaNegatif=x[2]}else{D[t[0]+"Total"]=x[0];D[t[0]+"Positif"]=x[1];D[t[0]+"Negatif"]=x[2]}});
+      var att=[0,0,0,0];
+      FRA.forEach(function(t,k){var x=o.f[t[0]];D[t[0]+"Total"]=x[0];D[t[0]+"Pos"]=x[1];D[t[0]+"Neutre"]=x[2];D[t[0]+"Neg"]=x[3];if(k>0)for(var j=0;j<4;j++)att[j]+=x[j]});
+      D.frappesAttaqueTotal=att[0];D.frappesAttaquePos=att[1];D.frappesAttaqueNeutre=att[2];D.frappesAttaqueNeg=att[3];
+      J[i]={pre:o.pre,nom:o.nom,d:D}})});
+  var win1=wa!==wb?wa>wb:ta>=tb;
+  var nm=function(e){return team[e].map(function(i){return P[i].nom}).join(" - ")};
+  return{competition:comp,lieu:lieu,date:d,manches:sets.length===3?"3":"2",equipe1:nm(eq[0]),equipe2:nm(eq[1]),
+    score1:sets.map(function(s){return s[0]}).join("/"),score2:sets.map(function(s){return s[1]}).join("/"),resultat:win1?"Victoire":"Défaite",joueurs:J};
+}
+W.aiaConstruire=construire;
+function lev(a,b){var m=[],i,j;for(i=0;i<=a.length;i++)m[i]=[i];for(j=1;j<=b.length;j++)m[0][j]=j;for(i=1;i<=a.length;i++)for(j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return m[a.length][b.length]}
+function proche(w,words){return words.some(function(x){return x===w||(w.length>4&&lev(x,w)<=1)})}
+function candidats(p,noms){
+  var sn=nz(p.nom).split(" "),pn=nz(p.pre).split(" ")[0],res=[];
+  noms.forEach(function(n,i){var w=nz(n).split(" ");if(sn.every(function(s){return proche(s,w)}))res.push(i)});
+  if(res.length>1){var r2=res.filter(function(i){return proche(pn,nz(noms[i]).split(" "))});if(r2.length)res=r2}
+  return res;
+}
+W.aiaCandidats=candidats;
+if(typeof document==="undefined")return;
+var ETAT={};
+function set(id,v){var e=document.getElementById(id);if(e)e.value=v}
+function cle(cb){return isNaN(cb.value)?cb.value:Number(cb.value)}
+function afficher(){
+  var st=document.getElementById("aiaStatut"),g=ETAT.g,ko=[];
+  Object.keys(g.joueurs).forEach(function(k){if(!ETAT.ok[k])ko.push(k)});
+  var opts='<option value="">— choisir le joueur —</option>'+ETAT.cbs.map(function(cb,i){return '<option value="'+i+'">'+cb.getAttribute("data-nom")+'</option>'}).join("");
+  st.style.color="var(--accent-color)";
+  st.innerHTML="✅ Partie lue : "+g.equipe1+" "+g.score1+" – "+g.score2+" "+g.equipe2+
+    "<br>Joueurs remplis : "+(Object.keys(ETAT.ok).map(function(k){return g.joueurs[k].pre+" "+g.joueurs[k].nom}).join(", ")||"aucun")+
+    ko.map(function(k){var p=g.joueurs[k];return "<div style='color:#f87171;margin-top:6px'>⚠️ "+p.pre+" "+p.nom+" non reconnu — qui est-ce dans votre liste ? <select class='form-select' onchange=\"aiaAssocier('"+k+"',this.value)\">"+opts+"</select></div>"}).join("")+
+    "<br>À compléter : l’heure et le lien vidéo. Vérifiez puis cliquez sur Enregistrer.";
+}
+W.aiaAssocier=function(k,i){
+  if(i==="")return;var cb=ETAT.cbs[Number(i)];if(!cb)return;
+  cb.checked=true;donneesParJoueur[cle(cb)]=ETAT.g.joueurs[k].d;ETAT.ok[k]=1;
+  mettreAJourSelectionJoueurs();afficher();
+};
+W.importerExportAIA=async function(input){
+  var st=document.getElementById("aiaStatut"),f=input.files&&input.files[0];if(!f)return;
+  try{
+    if(typeof XLSX==="undefined")throw new Error("Bibliothèque Excel non chargée (connexion internet ?)");
+    var wb=XLSX.read(await f.arrayBuffer()),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:null});
+    var g=construire(rows),cbs=[].slice.call(document.querySelectorAll('#joueursCheckboxContainer input[type="checkbox"]'));
+    if(!cbs.length)throw new Error("La liste des joueurs du formulaire est vide (pas encore chargée). Attendez quelques secondes, rechargez la page et réessayez.");
+    cbs.forEach(function(cb){cb.checked=false});
+    donneesParJoueur={};joueurActuelId=null;mettreAJourSelectionJoueurs();
+    var noms=cbs.map(function(cb){return cb.getAttribute("data-nom")||""});
+    ETAT={g:g,cbs:cbs,ok:{}};
+    Object.keys(g.joueurs).forEach(function(k){var c=candidats(g.joueurs[k],noms);
+      if(c.length===1){var cb=cbs[c[0]];cb.checked=true;donneesParJoueur[cle(cb)]=g.joueurs[k].d;ETAT.ok[k]=1}});
+    mettreAJourSelectionJoueurs();
+    set("competition",g.competition);set("lieu",g.lieu);set("dateMatch",g.date);set("nombreManches",g.manches);changerFormatScores();
+    set("equipe1",g.equipe1);set("equipe2",g.equipe2);set("scoreEquipe1",g.score1);set("scoreEquipe2",g.score2);set("resultat",g.resultat);
+    afficher();
+  }catch(e){st.style.color="#f87171";st.textContent="❌ "+e.message}
+  input.value="";
+};
+})();
+</script>
 </body>
 </html>
