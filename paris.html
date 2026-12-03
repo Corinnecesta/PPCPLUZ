@@ -155,6 +155,7 @@
             border: 1px solid var(--card-border);
             color: var(--container-text);
             cursor: pointer;
+            text-decoration: none;
             transition: all 0.2s ease;
             font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
         }
@@ -662,6 +663,7 @@
     <header class="top-header">
         <img src="logoce.png" alt="Logo Pôle Performance" class="logo-img">
         <div class="header-actions">
+            <a href="accueil.html" class="icon-btn" aria-label="Retour à l'accueil" title="Retour Accueil">🏠</a>
             <button type="button" class="icon-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Changer de thème">🌙</button>
             <button type="button" class="logout-btn" onclick="deconnexion()">Déconnexion</button>
         </div>
@@ -676,7 +678,7 @@
             Contrôle de vos droits d'accès à l'espace Paris.
         </p>
         <div class="access-gate-actions hidden-access" id="accessGateActions">
-            <button type="button" class="btn-submit" style="width: auto; padding: 10px 16px;" onclick="window.location.href='index.html'">Retour à l'accueil</button>
+            <button type="button" class="btn-submit" style="width: auto; padding: 10px 16px;" onclick="window.location.href='accueil.html'">Retour à l'accueil</button>
             <button type="button" class="btn-clear" style="padding: 10px 14px;" onclick="deconnexion()">Changer de compte</button>
         </div>
     </section>
