@@ -3045,18 +3045,23 @@
             let attNeg = Number(sourceBrute.frappesAttaqueNeg || sourceBrute.attaqueNeg || 0);
             let attTotBrut = Number(sourceBrute.frappesAttaque || sourceBrute.attaque || 0);
 
+            // "Attaque" est déjà le total de tous les coups spéciaux (picada, dejada, cortada, 2 murs, gauche gauche...).
+            // On ne les ajoute donc que si le détail de l'attaque n'est pas renseigné : sinon ils seraient comptés deux fois.
+            let detPos = 0, detNeu = 0, detNeg = 0;
+            basesTypesFrappes.slice(2).forEach(base => {
+                detPos += Number(sourceBrute[`${base}Pos`] || 0);
+                detNeu += Number(sourceBrute[`${base}Neutre`] || sourceBrute[`${base}Neutres`] || 0);
+                detNeg += Number(sourceBrute[`${base}Neg`] || 0);
+            });
+            if ((attPos + attNeu + attNeg) === 0) {
+                attPos += detPos;
+                attNeu += detNeu;
+                attNeg += detNeg;
+            }
+
             let frappesPosDetail = claPos + attPos;
             let frappesNeuDetail = claNeu + attNeu;
             let frappesNegDetail = claNeg + attNeg;
-
-            basesTypesFrappes.slice(2).forEach(base => {
-                const p = Number(sourceBrute[`${base}Pos`] || 0);
-                const neu = Number(sourceBrute[`${base}Neutre`] || sourceBrute[`${base}Neutres`] || 0);
-                const neg = Number(sourceBrute[`${base}Neg`] || 0);
-                frappesPosDetail += p;
-                frappesNeuDetail += neu;
-                frappesNegDetail += neg;
-            });
 
             const sommeDetailCoups = frappesPosDetail + frappesNeuDetail + frappesNegDetail;
             const frappesPosGlob = Number(sourceBrute.frappesPositif || sourceBrute.frappesPos || 0);
