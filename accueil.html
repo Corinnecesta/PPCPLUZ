@@ -572,8 +572,8 @@
         <span class="stats-all-players-label">Statistiques tous joueurs</span>
     </a>
 
-    <!-- BLOC SUR UNE SEULE LIGNE : Paris (visible uniquement par admin, fifi et fred) -->
-    <a href="paris.html" id="parisAccessCard" class="stats-all-players-card full-width-block" aria-label="Accéder à l'espace Paris" style="display: none;">
+    <!-- BLOC SUR UNE SEULE LIGNE : Paris (masqué pour tout le monde) -->
+    <a href="paris.html" id="parisAccessCard" class="stats-all-players-card full-width-block" aria-label="Accéder à l'espace Paris" style="display: none !important;">
         <span class="stats-all-players-icon" aria-hidden="true">🎟️✏️</span>
         <span class="stats-all-players-label">Paris</span>
     </a>
@@ -824,41 +824,6 @@
             .trim();
     }
 
-    const IDENTIFIANTS_PARIS_AUTORISES = ['admin', 'administrateur', 'fifi', 'fred'];
-
-    function correspondIdentifiantParis(valeur) {
-        const clean = normaliserRole(valeur);
-        if (!clean) return false;
-        const prefixeEmail = clean.split('@')[0];
-        return IDENTIFIANTS_PARIS_AUTORISES.some((cible) =>
-            clean === cible ||
-            prefixeEmail === cible ||
-            clean.startsWith(cible)
-        );
-    }
-
-    function peutVoirBlocParis(isAdmin, userDocData) {
-        if (isAdmin) return true;
-
-        const authUser = firebase.auth().currentUser;
-        const candidats = [
-            localStorage.getItem('cesta_user_role'),
-            localStorage.getItem('cesta_user_id'),
-            localStorage.getItem('cesta_user_name'),
-            localStorage.getItem('cesta_user_email'),
-            authUser && authUser.email,
-            authUser && authUser.displayName,
-            userDocData && userDocData.role,
-            userDocData && userDocData.pseudo,
-            userDocData && userDocData.username,
-            userDocData && userDocData.prenom,
-            userDocData && userDocData.nom,
-            userDocData && userDocData.email
-        ];
-
-        return candidats.some(correspondIdentifiantParis);
-    }
-
     function appliquerDroitsAcces(userDocData = null) {
         const roleNormalise = normaliserRole(localStorage.getItem('cesta_user_role') || '');
         const userEmail = (localStorage.getItem('cesta_user_email') || '').toLowerCase();
@@ -885,7 +850,7 @@
 
         const parisCard = document.getElementById('parisAccessCard');
         if (parisCard) {
-            parisCard.style.display = peutVoirBlocParis(isAdmin, userDocData) ? 'flex' : 'none';
+            parisCard.style.setProperty('display', 'none', 'important');
         }
 
         const aiaCard = document.getElementById('aiaAccessCard');
@@ -1172,3 +1137,4 @@
 
 </body>
 </html>
+
