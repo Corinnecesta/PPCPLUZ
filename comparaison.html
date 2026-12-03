@@ -1394,7 +1394,10 @@
             ];
 
             let fTot = 0, fPos = 0, fNeg = 0;
-            typesFrappesKeys.forEach(([tKey, pKey, nKey]) => {
+            // "Attaque" = total des coups spéciaux (picada, dejada, cortada, 2 murs...) : on ne compte donc pas ces types en plus
+            const attaqueRenseignee = Number(sourceBrute.frappesAttaqueTotal || sourceBrute.attaquesTotal || 0) > 0;
+            typesFrappesKeys.forEach(([tKey, pKey, nKey], idxType) => {
+                if (idxType >= 2 && attaqueRenseignee) return;
                 fTot += Number(sourceBrute[tKey] || 0);
                 fPos += Number(sourceBrute[pKey] || 0);
                 fNeg += Number(sourceBrute[nKey] || 0);
