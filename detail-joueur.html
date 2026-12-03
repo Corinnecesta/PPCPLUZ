@@ -690,6 +690,22 @@
             }
         }
 
+        /* --- IMPRESSION / PDF : toujours fond sombre, couleurs d'arrière-plan conservées --- */
+        @media print {
+            @page { size: A4 portrait; margin: 5mm; }
+            html[data-theme="dark"] { background: #071423 !important; }
+            body.pdf-exporting-dark,
+            body.pdf-exporting-dark .mobile-container {
+                background: #071423 !important;
+                color: #ffffff !important;
+            }
+            body.pdf-exporting-dark,
+            body.pdf-exporting-dark * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+
         /* --- BANDEAU TITRE JOUEUR COMPACT --- */
         .player-profile-card {
             background: var(--card-bg);
@@ -2233,11 +2249,57 @@
         }
     }
 
+    // Peint en bleu nuit les marges de chaque page et le bas de la dernière page,
+    // pour qu'aucune bande blanche n'apparaisse dans le PDF (les bandes ne recouvrent pas l'image).
+    function peindreFondSombrePdf(pdf, canvas, margin) {
+        const mt = margin[0], ml = margin[1], mb = margin[2], mr = margin[3];
+        const W = pdf.internal.pageSize.getWidth();
+        const H = pdf.internal.pageSize.getHeight();
+        const innerW = W - ml - mr, innerH = H - mt - mb;
+        const pxPage = Math.floor(canvas.width * innerH / innerW);
+        const nPages = pdf.internal.getNumberOfPages();
+        const reste = canvas.height % pxPage;
+        const ov = 0.3; // léger recouvrement pour éviter tout liseré clair
+        pdf.setFillColor(7, 20, 35); // #071423
+        for (let p = 1; p <= nPages; p++) {
+            pdf.setPage(p);
+            const hImg = (p === nPages && reste !== 0) ? reste * innerW / canvas.width : innerH;
+            pdf.rect(0, 0, W, mt + ov, 'F');
+            pdf.rect(0, 0, ml + ov, H, 'F');
+            pdf.rect(W - mr - ov, 0, mr + ov, H, 'F');
+            pdf.rect(0, mt + hImg - ov, W, H - (mt + hImg) + ov, 'F');
+        }
+    }
+
+    // Impression (repli) toujours en mode sombre, puis retour au thème d'origine après l'impression
+    function imprimerEnSombre() {
+        const themeAvant = htmlElement.getAttribute('data-theme') || 'dark';
+        const exportAvant = estExportPdf;
+        estExportPdf = true;
+        document.querySelector('.detail-collector-wrap')?.classList.remove('is-expanded');
+        htmlElement.setAttribute('data-theme', 'dark');
+        document.body.classList.add('pdf-exporting-dark');
+        rendreVueStats();
+        let fini = false;
+        const restaurer = () => {
+            if (fini) return;
+            fini = true;
+            window.removeEventListener('afterprint', restaurer);
+            estExportPdf = exportAvant;
+            document.body.classList.remove('pdf-exporting-dark');
+            htmlElement.setAttribute('data-theme', themeAvant);
+            rendreVueStats();
+        };
+        window.addEventListener('afterprint', restaurer);
+        setTimeout(() => window.print(), 300);
+        setTimeout(restaurer, 120000);
+    }
+
     window.telechargerFichePdf = async function () {
         const btn = document.getElementById('downloadPdfBtn');
         const container = document.querySelector('.mobile-container');
         if (!container || typeof html2pdf === 'undefined') {
-            window.print();
+            imprimerEnSombre();
             return;
         }
 
@@ -2249,6 +2311,12 @@
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Génération...';
         }
 
+        // Mémorise la position de défilement puis remonte en haut à gauche :
+        // sinon la capture est décalée (contenu coupé à gauche, pages vides).
+        const posScrollX = window.scrollX || 0, posScrollY = window.scrollY || 0;
+        window.scrollTo(0, 0);
+        document.documentElement.scrollLeft = 0;
+        document.body.scrollLeft = 0;
         estExportPdf = true;
         document.querySelector('.detail-collector-wrap')?.classList.remove('is-expanded');
         htmlElement.setAttribute('data-theme', 'dark');
@@ -2297,8 +2365,10 @@
             filename: `fiche-${nomJoueurTexte}${suffixeMode}.pdf`,
             image: { type: 'jpeg', quality: 0.96 },
             html2canvas: {
-                scale: 2,
+                scale: Math.max(1, Math.min(2, Math.sqrt(12000000 / ((container.scrollWidth || 680) * Math.max(1, container.scrollHeight))))),
                 windowWidth: 720,
+                scrollX: 0,
+                scrollY: 0,
                 useCORS: true,
                 allowTaint: true,
                 backgroundColor: '#071423'
@@ -2312,13 +2382,34 @@
         };
 
         try {
-            await html2pdf().set(options).from(container).save();
+            let pdfObj = null, canvasObj = null;
+            try {
+                await html2pdf().set(options).from(container).toPdf()
+                    .get('pdf').then(p => { pdfObj = p; })
+                    .get('canvas').then(c => { canvasObj = c; });
+            } catch (e) {
+                console.warn('Préparation du PDF sombre impossible, export standard :', e);
+            }
+            if (pdfObj && canvasObj) {
+                try { peindreFondSombrePdf(pdfObj, canvasObj, options.margin); }
+                catch (e) { console.warn('Fond sombre non appliqué aux marges :', e); }
+                pdfObj.save(options.filename);
+            } else {
+                await html2pdf().set(options).from(container).save();
+            }
         } catch (err) {
             console.error('Erreur export PDF :', err);
-            window.print();
+            // Repli : impression en mode sombre. On attend la fin de l'impression avant de remettre le thème.
+            await new Promise(resolve => {
+                const fin = () => { window.removeEventListener('afterprint', fin); resolve(); };
+                window.addEventListener('afterprint', fin);
+                setTimeout(fin, 120000);
+                setTimeout(() => window.print(), 250);
+            });
         } finally {
             estExportPdf = false;
             document.body.classList.remove('pdf-exporting-dark');
+            window.scrollTo(posScrollX, posScrollY);
             htmlElement.setAttribute('data-theme', themeAvantPdf);
             rendreVueStats();
 
