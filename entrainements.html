@@ -389,6 +389,7 @@
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, collection, getDocs, addDoc, doc, getDoc, updateDoc, deleteField } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyBTujsGZneEGx1_V27zgRNf9-qM9zFFHQA",
@@ -402,6 +403,11 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const auth = getAuth(app);
+    // Attend que Firebase ait restauré la session de l'utilisateur avant toute lecture/écriture
+    const authPret = new Promise(resolve => {
+        const stop = onAuthStateChanged(auth, user => { stop(); resolve(user); });
+    });
 
     // --- EFFACEMENT DE LA PASTILLE SUR L'ICÔNE DU TÉLÉPHONE ET MAJ DU CLIC ---
     async function effacerBadgeEntrainements() {
@@ -493,6 +499,7 @@
 
     async function chargerCalendrierFirebase() {
         try {
+            await authPret;
             const entrainementsSnap = await getDocs(collection(db, "entrainements"));
             calendrierCloudEvents = [];
             entrainementsSnap.forEach((docSnap) => {
@@ -539,6 +546,7 @@
     }
 
     async function envoyerNotificationEntrainement(titreNotif, corpsNotif) {
+        await authPret;
         await addDoc(collection(db, "notifications_log"), {
             titre: titreNotif,
             corps: corpsNotif,
@@ -574,6 +582,7 @@
             const docRef = doc(db, "entrainements", entrainementId);
             const motifNettoye = nouveauMotif.trim();
 
+            await authPret;
             await updateDoc(docRef, {
                 annule: true,
                 motifAnnulation: motifNettoye ? motifNettoye : deleteField()
@@ -629,6 +638,7 @@
                     payload.motifAnnulation = deleteField();
                 }
 
+                await authPret;
                 await updateDoc(docRef, payload);
 
                 const motifPourNotif = motifNettoye ? ` — Motif : ${motifNettoye}` : "";
@@ -642,6 +652,7 @@
                 const confirmer = confirm("Voulez-vous rétablir cet entraînement ?");
                 if (!confirmer) return;
 
+                await authPret;
                 await updateDoc(docRef, {
                     annule: false,
                     motifAnnulation: deleteField(),
@@ -698,6 +709,7 @@
 
         try {
             const docRef = doc(db, "entrainements", entrainementId);
+            await authPret;
             const docSnap = await getDoc(docRef);
 
             if (!docSnap.exists()) {
@@ -718,6 +730,7 @@
                 motif: motifAbsence
             });
 
+            await authPret;
             await updateDoc(docRef, {
                 convoques: convoques
             });
@@ -746,6 +759,7 @@
         }
 
         try {
+            await authPret;
             await addDoc(collection(db, "entrainements"), {
                 type: "info",
                 titre: titre,
