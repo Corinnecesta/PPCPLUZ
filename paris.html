@@ -155,7 +155,6 @@
             border: 1px solid var(--card-border);
             color: var(--container-text);
             cursor: pointer;
-            text-decoration: none;
             transition: all 0.2s ease;
             font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
         }
@@ -663,7 +662,6 @@
     <header class="top-header">
         <img src="logoce.png" alt="Logo Pôle Performance" class="logo-img">
         <div class="header-actions">
-            <a href="accueil.html" class="icon-btn" aria-label="Retour à l'accueil" title="Retour Accueil">🏠</a>
             <button type="button" class="icon-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Changer de thème">🌙</button>
             <button type="button" class="logout-btn" onclick="deconnexion()">Déconnexion</button>
         </div>
@@ -678,7 +676,7 @@
             Contrôle de vos droits d'accès à l'espace Paris.
         </p>
         <div class="access-gate-actions hidden-access" id="accessGateActions">
-            <button type="button" class="btn-submit" style="width: auto; padding: 10px 16px;" onclick="window.location.href='accueil.html'">Retour à l'accueil</button>
+            <button type="button" class="btn-submit" style="width: auto; padding: 10px 16px;" onclick="window.location.href='index.html'">Retour à l'accueil</button>
             <button type="button" class="btn-clear" style="padding: 10px 14px;" onclick="deconnexion()">Changer de compte</button>
         </div>
     </section>
@@ -945,19 +943,27 @@
         const claNeu = Number(sourceBrute.frappesClassiquesNeutre || sourceBrute.frappesClassiquesNeutres || sourceBrute.classiqueNeutre || 0);
         const claNeg = Number(sourceBrute.frappesClassiquesNeg || sourceBrute.classiqueNeg || 0);
 
-        const attPos = Number(sourceBrute.frappesAttaquePos || sourceBrute.attaquePos || 0);
-        const attNeu = Number(sourceBrute.frappesAttaqueNeutre || sourceBrute.frappesAttaqueNeutres || sourceBrute.attaqueNeutre || 0);
-        const attNeg = Number(sourceBrute.frappesAttaqueNeg || sourceBrute.attaqueNeg || 0);
+        let attPos = Number(sourceBrute.frappesAttaquePos || sourceBrute.attaquePos || 0);
+        let attNeu = Number(sourceBrute.frappesAttaqueNeutre || sourceBrute.frappesAttaqueNeutres || sourceBrute.attaqueNeutre || 0);
+        let attNeg = Number(sourceBrute.frappesAttaqueNeg || sourceBrute.attaqueNeg || 0);
 
-        let detailPos = claPos + attPos;
-        let detailNeu = claNeu + attNeu;
-        let detailNeg = claNeg + attNeg;
-
+        // "Attaque" est déjà le total des coups spéciaux : on ne les ajoute que si le détail de l'attaque est vide
+        // (sinon ils seraient comptés deux fois).
+        let spePos = 0, speNeu = 0, speNeg = 0;
         basesTypesFrappes.slice(2).forEach((base) => {
-            detailPos += Number(sourceBrute[`${base}Pos`] || 0);
-            detailNeu += Number(sourceBrute[`${base}Neutre`] || sourceBrute[`${base}Neutres`] || 0);
-            detailNeg += Number(sourceBrute[`${base}Neg`] || 0);
+            spePos += Number(sourceBrute[`${base}Pos`] || 0);
+            speNeu += Number(sourceBrute[`${base}Neutre`] || sourceBrute[`${base}Neutres`] || 0);
+            speNeg += Number(sourceBrute[`${base}Neg`] || 0);
         });
+        if ((attPos + attNeu + attNeg) === 0) {
+            attPos += spePos;
+            attNeu += speNeu;
+            attNeg += speNeg;
+        }
+
+        const detailPos = claPos + attPos;
+        const detailNeu = claNeu + attNeu;
+        const detailNeg = claNeg + attNeg;
 
         const globPos = Number(sourceBrute.frappesPositif ?? sourceBrute.frappesPos ?? 0);
         const globNeu = Number(sourceBrute.frappesNeutres ?? sourceBrute.frappesNeutre ?? 0);
