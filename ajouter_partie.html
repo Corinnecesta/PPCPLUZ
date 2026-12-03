@@ -1030,6 +1030,7 @@
             resultat: resultat,
             titre: titreUser !== "" ? titreUser : `${competition} — ${lieu} (${date})`,
             statsParJoueur: statsParJoueurObj,
+            ...(window.aiaEquipeStats || {}),   // stats d'équipe issues de l'import AIA (page « Statistique de la partie »)
             createdAt: new Date().toISOString()
         };
 
@@ -1111,9 +1112,25 @@ function construire(rows){
       FRA.forEach(function(t,k){var x=o.f[t[0]];D[t[0]+"Total"]=x[0];D[t[0]+"Pos"]=x[1];D[t[0]+"Neutre"]=x[2];D[t[0]+"Neg"]=x[3];if(k>0)for(var j=0;j<4;j++)att[j]+=x[j]});
       D.frappesAttaqueTotal=att[0];D.frappesAttaquePos=att[1];D.frappesAttaqueNeutre=att[2];D.frappesAttaqueNeg=att[3];
       J[i]={pre:o.pre,nom:o.nom,d:D}})});
+  // ---- Stats par équipe (page « Statistique de la partie ») : somme des joueurs de chaque équipe ----
+  var RMAP={aire:"aire",bote:"bote",boteCorrido:"bcorr",botePronto:"bpro",erebote:"ere",pumpa:"pumpa"};
+  var FMAP={frappesClassiques:"clas",picada:"pic",dejada:"dej",txikTxak:"txik",txula:"txu",cortada:"cort",gaucheGauche:"gg",gaucheDroite:"gd",deuxMurs:"2m"};
+  var ES={};
+  function ajouter(k,v){ES[k]=(ES[k]||0)+v}
+  function resume(ok,t){return t>0?Math.round(ok/t*100)+"% ("+ok+"/"+t+")":""}
+  [eq[0],eq[1]].forEach(function(e,ix){
+    var n=ix+1,bu=[0,0,0,0,0],rT=0,rN=0,fT=0,fN=0;
+    team[e].forEach(function(i){var o=P[i];
+      for(var k=0;k<5;k++)bu[k]+=o.b[k];
+      REC.forEach(function(t){var x=o.r[t[0]],m=RMAP[t[0]];ajouter("r"+n+"_"+m+"_t",x[0]);ajouter("r"+n+"_"+m+"_p",x[1]);ajouter("r"+n+"_"+m+"_m",x[2]);rT+=x[0];rN+=x[2]});
+      FRA.forEach(function(t){var x=o.f[t[0]],m=FMAP[t[0]];ajouter("f"+n+"_"+m+"_t",x[0]);ajouter("f"+n+"_"+m+"_p",x[1]);ajouter("f"+n+"_"+m+"_n",x[2]);ajouter("f"+n+"_"+m+"_m",x[3]);fT+=x[0];fN+=x[3]})});
+    // Dans la page « Statistique de la partie », le champ « _ar » est étiqueté « Avant » et « _av » « Arrière »
+    ES["b"+n+"_ace"]=bu[2];ES["b"+n+"_ar"]=bu[1];ES["b"+n+"_av"]=bu[0];ES["b"+n+"_pasa"]=bu[3];ES["b"+n+"_falta"]=bu[4];
+    ES["rec_res"+n]=resume(rT-rN,rT);ES["fra_res"+n]=resume(fT-fN,fT);
+  });
   var win1=wa!==wb?wa>wb:ta>=tb;
   var nm=function(e){return team[e].map(function(i){return P[i].nom}).join(" - ")};
-  return{competition:comp,lieu:lieu,date:d,manches:sets.length===3?"3":"2",equipe1:nm(eq[0]),equipe2:nm(eq[1]),
+  return{competition:comp,lieu:lieu,date:d,manches:sets.length===3?"3":"2",equipeStats:ES,equipe1:nm(eq[0]),equipe2:nm(eq[1]),
     score1:sets.map(function(s){return s[0]}).join("/"),score2:sets.map(function(s){return s[1]}).join("/"),resultat:win1?"Victoire":"Défaite",joueurs:J};
 }
 W.aiaConstruire=construire;
@@ -1138,7 +1155,7 @@ function afficher(){
   st.innerHTML="✅ Partie lue : "+g.equipe1+" "+g.score1+" – "+g.score2+" "+g.equipe2+
     "<br>Joueurs remplis : "+(Object.keys(ETAT.ok).map(function(k){return g.joueurs[k].pre+" "+g.joueurs[k].nom}).join(", ")||"aucun")+
     ko.map(function(k){var p=g.joueurs[k];return "<div style='color:#f87171;margin-top:6px'>⚠️ "+p.pre+" "+p.nom+" non reconnu — qui est-ce dans votre liste ? <select class='form-select' onchange=\"aiaAssocier('"+k+"',this.value)\">"+opts+"</select></div>"}).join("")+
-    "<br>À compléter : l’heure et le lien vidéo. Vérifiez puis cliquez sur Enregistrer.";
+    "<br>Stats d’équipe (buts, réceptions, frappes) prêtes : elles seront enregistrées avec la partie pour la page « Statistique de la partie ».<br>À compléter : l’heure, le lien vidéo et les temps de jeu. Vérifiez puis cliquez sur Enregistrer.";
 }
 W.aiaAssocier=function(k,i){
   if(i==="")return;var cb=ETAT.cbs[Number(i)];if(!cb)return;
@@ -1150,7 +1167,7 @@ W.importerExportAIA=async function(input){
   try{
     if(typeof XLSX==="undefined")throw new Error("Bibliothèque Excel non chargée (connexion internet ?)");
     var wb=XLSX.read(await f.arrayBuffer()),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:null});
-    var g=construire(rows),cbs=[].slice.call(document.querySelectorAll('#joueursCheckboxContainer input[type="checkbox"]'));
+    var g=construire(rows);W.aiaEquipeStats=g.equipeStats;var cbs=[].slice.call(document.querySelectorAll('#joueursCheckboxContainer input[type="checkbox"]'));
     if(!cbs.length)throw new Error("La liste des joueurs du formulaire est vide (pas encore chargée). Attendez quelques secondes, rechargez la page et réessayez.");
     cbs.forEach(function(cb){cb.checked=false});
     donneesParJoueur={};joueurActuelId=null;mettreAJourSelectionJoueurs();
