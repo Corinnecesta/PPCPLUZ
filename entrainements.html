@@ -286,6 +286,28 @@
             box-shadow: 0 6px 18px rgba(6, 182, 212, 0.45);
         }
 
+
+        .staff-manage-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .btn-delete-item {
+            flex: 1;
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid #ef4444;
+            background: rgba(239, 68, 68, 0.22);
+            color: #fca5a5;
+            transition: all 0.2s;
+        }
+        .btn-delete-item:hover {
+            background: rgba(239, 68, 68, 0.36);
+        }
+
         /* Pied de page droits d'auteur */
         .copyright-footer {
             text-align: center;
@@ -376,6 +398,7 @@
         <div id="matchPreviewContent" style="color: var(--container-text);">Sélectionnez un jour.</div>
     </div>
 
+
     <!-- Mention légale / Droits d'auteur -->
     <footer class="copyright-footer">
         <div>Copyright (c) 2026 Corinne Elissalde — Pôle Performance (PPCPLUZ).</div>
@@ -388,7 +411,7 @@
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, collection, getDocs, addDoc, doc, getDoc, updateDoc, deleteField } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getFirestore, collection, getDocs, addDoc, doc, getDoc, updateDoc, deleteDoc, deleteField } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
     const firebaseConfig = {
@@ -671,6 +694,39 @@
         } catch (error) {
             console.error("Erreur lors de la mise à jour de l'annulation :", error);
             alert("Erreur lors de l'enregistrement : " + error.message);
+        }
+    };
+
+
+    window.supprimerItemCalendrier = async function(itemId) {
+        if (!estAdminOuEntraineur()) {
+            alert("Action réservée à l'administrateur, aux entraîneurs et aux entraîneurs+.");
+            return;
+        }
+
+        const ev = calendrierCloudEvents.find(e => e.id === itemId);
+        const titreEvt = ev?.titre || ev?.title || "cet élément";
+        const isInfo = ev ? getTypeOfEvent(ev) === 'info' : false;
+        const labelType = isInfo ? "cet événement" : "cet entraînement";
+
+        const confirme = confirm(`Voulez-vous vraiment supprimer définitivement ${labelType} (« ${titreEvt} ») ?`);
+        if (!confirme) return;
+
+        try {
+            await authPret;
+            await deleteDoc(doc(db, "entrainements", itemId));
+
+            const dateEvt = String(ev?.startDate || ev?.date || selectedDateStr || "").substring(0, 10);
+            await envoyerNotificationEntrainement(
+                `🗑️ ${isInfo ? "Événement supprimé" : "Entraînement supprimé"} : ${titreEvt}`,
+                dateEvt ? `Prévu le ${dateEvt}` : "Supprimé du calendrier"
+            );
+
+            alert("Suppression effectuée avec succès.");
+            await chargerCalendrierFirebase();
+        } catch (error) {
+            console.error("Erreur lors de la suppression :", error);
+            alert("Erreur lors de la suppression : " + error.message);
         }
     };
 
@@ -1008,19 +1064,28 @@
                     : "";
 
                 let boutonStaffHtml = "";
-                if (estPhysOuTech && estAdminOuEntraineur()) {
-                    if (estAnnule) {
-                        boutonStaffHtml = `
-                            <div class="cancelled-actions-row">
-                                <button type="button" class="btn-edit-reason" onclick="modifierMotifAnnulation('${ev.id}', '${motifEchappe}')">✏️ Modifier le motif</button>
-                                <button type="button" class="btn-cancel-event-inline" onclick="basculerAnnulationEntrainement('${ev.id}', true)">♻️ Rétablir</button>
-                            </div>
-                        `;
-                    } else {
-                        boutonStaffHtml = `
-                            <button type="button" class="btn-cancel-event" onclick="basculerAnnulationEntrainement('${ev.id}', false)">🚫 Annuler l'entraînement</button>
-                        `;
+                if (estAdminOuEntraineur()) {
+                    if (estPhysOuTech) {
+                        if (estAnnule) {
+                            boutonStaffHtml += `
+                                <div class="cancelled-actions-row">
+                                    <button type="button" class="btn-edit-reason" onclick="modifierMotifAnnulation('${ev.id}', '${motifEchappe}')">✏️ Modifier le motif</button>
+                                    <button type="button" class="btn-cancel-event-inline" onclick="basculerAnnulationEntrainement('${ev.id}', true)">♻️ Rétablir</button>
+                                </div>
+                            `;
+                        } else {
+                            boutonStaffHtml += `
+                                <button type="button" class="btn-cancel-event" onclick="basculerAnnulationEntrainement('${ev.id}', false)">🚫 Annuler l'entraînement</button>
+                            `;
+                        }
                     }
+
+                    const libelleSuppr = isInfo ? "🗑️ Supprimer l'événement" : "🗑️ Supprimer l'entraînement";
+                    boutonStaffHtml += `
+                        <div class="staff-manage-row">
+                            <button type="button" class="btn-delete-item" onclick="supprimerItemCalendrier('${ev.id}')">${libelleSuppr}</button>
+                        </div>
+                    `;
                 }
 
                 const classesCarte = [
