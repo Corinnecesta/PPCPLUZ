@@ -122,6 +122,7 @@
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyBTujsGZneEGx1_V27zgRNf9-qM9zFFHQA",
@@ -135,6 +136,15 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    window.authCloud = auth;
+    window.authPret = new Promise((resolve) => {
+        const stop = onAuthStateChanged(auth, (user) => {
+            stop();
+            resolve(user || null);
+        });
+    });
 
     // Gestion du thème sombre/clair
     const savedTheme = localStorage.getItem('cesta_theme') || 'dark';
@@ -188,6 +198,10 @@
         const categorie = document.getElementById('playerCategorie').value;
 
         try {
+            if (window.authPret) {
+                await window.authPret;
+            }
+
             await setDoc(doc(db, "joueurs", customId), {
                 id: customId,
                 nom,
