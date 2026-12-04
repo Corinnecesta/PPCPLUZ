@@ -197,6 +197,7 @@
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
     import { getFirestore, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyBTujsGZneEGx1_V27zgRNf9-qM9zFFHQA",
@@ -210,6 +211,10 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    // Attend que Firebase ait restauré la session de l'utilisateur avant toute lecture/écriture
+    const authPret = new Promise(resolve => {
+        const stop = onAuthStateChanged(getAuth(app), user => { stop(); resolve(user); });
+    });
 
     const savedTheme = localStorage.getItem('cesta_theme') || 'dark';
     document.documentElement.setAttribute('data-theme', savedTheme);
@@ -266,6 +271,7 @@
 
         try {
             const docRef = doc(db, "matchs", matchId);
+            await authPret;
             const docSnap = await getDoc(docRef);
 
             if (!docSnap.exists()) {
@@ -475,6 +481,7 @@
                 });
             });
 
+            await authPret;
             await updateDoc(docRef, dataToUpdate);
 
             alert("Statistiques générales mises à jour avec succès !");
