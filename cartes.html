@@ -26,47 +26,6 @@
 
         .section-title { font-size: 0.82rem; color: var(--accent-color); text-transform: uppercase; font-weight: 700; margin-bottom: 8px; letter-spacing: 0.5px; }
 
-        /* Écran de restriction d'accès */
-        .access-guard-card {
-            background: var(--card-bg);
-            border: 2px solid var(--card-border);
-            border-radius: 16px;
-            padding: 24px 16px;
-            text-align: center;
-            margin-top: 20px;
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 10px;
-        }
-        .access-guard-icon {
-            font-size: 1.8rem;
-            color: var(--accent-color);
-        }
-        .access-guard-title {
-            font-size: 0.92rem;
-            font-weight: 700;
-            color: var(--container-text);
-        }
-        .access-guard-desc {
-            font-size: 0.76rem;
-            color: var(--text-muted);
-            line-height: 1.35;
-            max-width: 320px;
-        }
-        .access-guard-btn {
-            margin-top: 4px;
-            display: inline-block;
-            padding: 8px 14px;
-            border-radius: 10px;
-            background: var(--accent-color);
-            color: #000;
-            font-weight: 700;
-            font-size: 0.76rem;
-            text-decoration: none;
-        }
-
         /* Conteneur de filtres sur 2 lignes */
         .filters-wrapper {
             display: flex;
@@ -698,11 +657,9 @@
                 size: A4 portrait;
                 margin: 8mm;
             }
-            html,
             body {
-                background: #071423 !important;
-                background-color: #071423 !important;
-                color: #ffffff !important;
+                background: #ffffff !important;
+                color: #000000 !important;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
@@ -710,8 +667,7 @@
             .separator,
             .filters-wrapper,
             .pdf-export-bar,
-            .no-print,
-            .access-guard-card {
+            .no-print {
                 display: none !important;
             }
             .mobile-container {
@@ -871,15 +827,107 @@
             .player-card .stat-pill {
                 padding: 0 0.7mm !important;
             }
+
+            /* Mode impression dédié au comparateur de deux joueurs */
+            body.printing-cmp .mobile-container {
+                display: none !important;
+            }
+            body.printing-cmp #cmpOverlay {
+                display: block !important;
+                position: static !important;
+                inset: auto !important;
+                background: transparent !important;
+                padding: 0 !important;
+                overflow: visible !important;
+            }
+            body.printing-cmp .cmp-box {
+                width: 100% !important;
+                max-width: 100% !important;
+                background: #ffffff !important;
+                color: #0f172a !important;
+                border: 1.5px solid #cbd5e1 !important;
+                border-radius: 12px !important;
+                padding: 10px 14px !important;
+                box-shadow: none !important;
+            }
+            body.printing-cmp .cmp-head {
+                color: #0f766e !important;
+                margin-bottom: 6px !important;
+                font-size: 1rem !important;
+            }
+            body.printing-cmp .cmp-head-actions,
+            body.printing-cmp .cmp-sel {
+                display: none !important;
+            }
+            body.printing-cmp .cmp-heads {
+                margin-bottom: 4px !important;
+            }
+            body.printing-cmp .cmp-photo {
+                width: 44px !important;
+                height: 44px !important;
+                border-color: #0f766e !important;
+                background: #f1f5f9 !important;
+            }
+            body.printing-cmp .cmp-pname {
+                color: #0f172a !important;
+                font-size: 0.9rem !important;
+            }
+            body.printing-cmp .cmp-psub,
+            body.printing-cmp .cmp-lab,
+            body.printing-cmp .cmp-note {
+                color: #475569 !important;
+            }
+            body.printing-cmp .cmp-score {
+                color: #334155 !important;
+                margin: 4px 0 6px !important;
+            }
+            body.printing-cmp .cmp-score b {
+                color: #0f766e !important;
+            }
+            body.printing-cmp .cmp-row {
+                margin: 4px 0 !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+            body.printing-cmp .cmp-lab {
+                font-size: 0.65rem !important;
+                margin-bottom: 1px !important;
+            }
+            body.printing-cmp .cmp-bar {
+                height: 19px !important;
+                background: #f1f5f9 !important;
+                border: 1px solid #cbd5e1 !important;
+            }
+            body.printing-cmp .cmp-bar i {
+                background: #0ea5e9 !important;
+                opacity: 0.25 !important;
+            }
+            body.printing-cmp .cmp-bar span {
+                color: #0f172a !important;
+                padding: 1px 7px !important;
+                font-size: 0.72rem !important;
+            }
+            body.printing-cmp .cmp-bar.best {
+                outline: 1.5px solid #10b981 !important;
+            }
+            body.printing-cmp .cmp-bar.best i {
+                background: #10b981 !important;
+                opacity: 0.35 !important;
+            }
         }
         /* ===== Comparateur de joueurs ===== */
         .cmp-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 9999; align-items: flex-start; justify-content: center; padding: 12px; overflow-y: auto; }
         .cmp-box { width: min(520px, 100%); background: var(--card-bg); border: 2px solid var(--card-border); border-radius: 16px; padding: 14px; color: var(--container-text); box-shadow: 0 8px 30px rgba(0,0,0,0.5); }
-        .cmp-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; color: var(--accent-color); font-size: 0.95rem; }
+        .cmp-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; color: var(--accent-color); font-size: 0.95rem; gap: 8px; }
+        .cmp-head-actions { display: flex; align-items: center; gap: 6px; }
+        .cmp-pdf-btn { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 9px; border: 1.5px solid var(--accent-color); background: var(--accent-color); color: #000; font: inherit; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
+        .cmp-pdf-btn:hover { opacity: 0.9; }
         .cmp-x { background: none; border: 1px solid var(--card-border); color: var(--container-text); width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 0.9rem; }
         .cmp-sel { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-        .cmp-sel select { width: 100%; padding: 8px; border-radius: 10px; border: 1px solid var(--card-border); background: #ffffff; color: #09273b; font: inherit; font-size: 0.75rem; }
-        .cmp-sel select option { background: #ffffff; color: #09273b; }
+        .cmp-sel select { width: 100%; padding: 8px; border-radius: 10px; border: 1px solid var(--card-border); background-color: #0d1b2a; color: #f8fafc; color-scheme: dark; font: inherit; font-size: 0.75rem; }
+        .cmp-sel select option { background-color: #0d1b2a; color: #f8fafc; }
+        [data-theme="light"] .cmp-sel select { background-color: #ffffff; color: #0f172a; color-scheme: light; }
+        [data-theme="light"] .cmp-sel select option { background-color: #ffffff; color: #0f172a; }
         .cmp-heads { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
         .cmp-player { text-align: center; }
         .cmp-photo { width: 52px; height: 52px; border-radius: 50%; margin: 0 auto 4px; overflow: hidden; border: 2px solid var(--accent-color); display: grid; place-items: center; font-weight: 700; background: rgba(0,242,254,0.1); }
@@ -917,16 +965,8 @@
     <!-- Trait de séparation -->
     <hr class="separator no-print">
 
-    <!-- Message affiché si l'utilisateur n'a pas le rôle requis -->
-    <section id="accessGuardSection" class="access-guard-card">
-        <div class="access-guard-icon"><i class="fa-solid fa-lock"></i></div>
-        <div id="accessGuardTitle" class="access-guard-title">Vérification des droits d'accès...</div>
-        <div id="accessGuardDesc" class="access-guard-desc">Cette page est réservée aux comptes ayant le rôle entraîneur+ ou administrateur.</div>
-        <a href="accueil.html" id="accessGuardBackBtn" class="access-guard-btn" style="display: none;">Retour à l'accueil</a>
-    </section>
-
-    <!-- Contenu réservé aux rôles admin et entraineurplus -->
-    <div id="protectedPageContent" style="display: none;">
+    <!-- Contenu accessible à tous les utilisateurs -->
+    <div id="protectedPageContent">
         <div class="section-title" style="text-align: center;">Cartes des Joueurs — Moyennes / 1 Partie</div>
 
         <!-- Bouton d'export PDF -->
@@ -980,7 +1020,15 @@
 <!-- Comparateur de deux joueurs -->
 <div id="cmpOverlay" class="cmp-overlay no-print" style="display:none" onclick="if(event.target===this)fermerComparateur()">
     <div class="cmp-box" role="dialog" aria-modal="true" aria-label="Comparateur de joueurs">
-        <div class="cmp-head"><b>⚖️ Comparer deux joueurs</b><button type="button" class="cmp-x" onclick="fermerComparateur()" aria-label="Fermer">✕</button></div>
+        <div class="cmp-head">
+            <b>⚖️ Comparer deux joueurs</b>
+            <div class="cmp-head-actions">
+                <button type="button" class="cmp-pdf-btn" onclick="exporterComparaisonPDF()" title="Télécharger la comparaison en PDF">
+                    <i class="fa-solid fa-file-pdf"></i> PDF
+                </button>
+                <button type="button" class="cmp-x" onclick="fermerComparateur()" aria-label="Fermer">✕</button>
+            </div>
+        </div>
         <div class="cmp-sel"><select id="cmpA" aria-label="Premier joueur"></select><select id="cmpB" aria-label="Second joueur"></select></div>
         <div id="cmpBody"></div>
     </div>
@@ -1016,7 +1064,6 @@
     window.joueursFirebaseCharges = [];
     window.tousLesJoueursFusionnes = [];
     window.filtreActif = 'all';
-    let donneesDejaChargees = false;
 
     const savedTheme = localStorage.getItem('cesta_theme') || 'dark';
     const htmlElement = document.documentElement;
@@ -1040,81 +1087,17 @@
         }
     }
 
-    function normaliserRole(role) {
-        return String(role || '')
-            .toLowerCase()
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .replace(/[\s_-]+/g, '')
-            .trim();
-    }
-
-    function estRoleAutorise(role) {
-        const r = normaliserRole(role);
-        return r === 'admin' || r === 'administrateur' || r === 'entraineurplus';
-    }
-
-    function afficherEtatAcces(autorise, messageTitre = '', messageDesc = '') {
-        const guardSection = document.getElementById('accessGuardSection');
-        const guardTitle = document.getElementById('accessGuardTitle');
-        const guardDesc = document.getElementById('accessGuardDesc');
-        const guardBackBtn = document.getElementById('accessGuardBackBtn');
-        const protectedContent = document.getElementById('protectedPageContent');
-
-        if (autorise) {
-            if (guardSection) guardSection.style.display = 'none';
-            if (protectedContent) protectedContent.style.display = 'block';
-            if (!donneesDejaChargees) {
-                donneesDejaChargees = true;
-                chargerDonneesEtCalculer();
-            }
-        } else {
-            if (protectedContent) protectedContent.style.display = 'none';
-            if (guardSection) guardSection.style.display = 'flex';
-            if (guardTitle) guardTitle.textContent = messageTitre || 'Accès réservé';
-            if (guardDesc) guardDesc.textContent = messageDesc || 'Cette page est réservée aux comptes ayant le rôle entraîneur+ ou administrateur.';
-            if (guardBackBtn) guardBackBtn.style.display = 'inline-block';
-        }
-    }
-
-    const roleLocalInitial = localStorage.getItem('cesta_user_role') || '';
-    if (estRoleAutorise(roleLocalInitial)) {
-        afficherEtatAcces(true);
-    }
+    chargerDonneesEtCalculer();
 
     onAuthStateChanged(auth, async (user) => {
-        if (!user) {
-            const roleCourant = localStorage.getItem('cesta_user_role') || '';
-            if (!estRoleAutorise(roleCourant)) {
-                afficherEtatAcces(
-                    false,
-                    'Accès réservé',
-                    'Veuillez vous connecter avec un compte entraîneur+ ou administrateur pour consulter les cartes.'
-                );
-            }
-            return;
-        }
-
-        let roleFirestore = '';
+        if (!user) return;
         try {
             const userSnap = await getDoc(doc(db, "users", user.uid));
             if (userSnap.exists() && userSnap.data().role) {
-                roleFirestore = userSnap.data().role;
-                localStorage.setItem('cesta_user_role', roleFirestore);
+                localStorage.setItem('cesta_user_role', userSnap.data().role);
             }
         } catch (err) {
             console.error("Erreur lecture rôle utilisateur :", err);
-        }
-
-        const roleEffectif = roleFirestore || localStorage.getItem('cesta_user_role') || '';
-        if (estRoleAutorise(roleEffectif)) {
-            afficherEtatAcces(true);
-        } else {
-            afficherEtatAcces(
-                false,
-                'Accès non autorisé',
-                'Seuls les comptes ayant le rôle entraîneur+ ou administrateur peuvent accéder aux cartes des joueurs.'
-            );
         }
     });
 
@@ -1502,10 +1485,7 @@
             ];
 
             let fTot = 0, fPos = 0, fNeg = 0;
-            // "Attaque" = total des coups spéciaux (picada, dejada, cortada, 2 murs...) : on ne compte donc pas ces types en plus
-            const attaqueRenseignee = Number(sourceBrute.frappesAttaqueTotal || sourceBrute.attaquesTotal || 0) > 0;
-            typesFrappesKeys.forEach(([tKey, pKey, nKey], idxType) => {
-                if (idxType >= 2 && attaqueRenseignee) return;
+            typesFrappesKeys.forEach(([tKey, pKey, nKey]) => {
                 fTot += Number(sourceBrute[tKey] || 0);
                 fPos += Number(sourceBrute[pKey] || 0);
                 fNeg += Number(sourceBrute[nKey] || 0);
@@ -1748,26 +1728,32 @@
     }
 
     window.exporterCartesPDF = function() {
+        document.body.classList.remove('printing-cmp');
         const ancienTitre = document.title;
-        const ancienTheme = document.documentElement.getAttribute('data-theme') || 'dark';
         const filtre = window.filtreActif || 'all';
         const dateJour = new Date().toISOString().slice(0, 10);
         document.title = `Cartes_Joueurs_PPC_${filtre}_${dateJour}`;
-
-        // Le PDF est toujours généré en mode sombre, quel que soit le thème affiché à l'écran
-        document.documentElement.setAttribute('data-theme', 'dark');
-
-        let restaure = false;
-        const restaurer = () => {
-            if (restaure) return;
-            restaure = true;
-            window.removeEventListener('afterprint', restaurer);
-            document.documentElement.setAttribute('data-theme', ancienTheme);
+        window.print();
+        setTimeout(() => {
             document.title = ancienTitre;
-        };
-        window.addEventListener('afterprint', restaurer);
-        setTimeout(() => window.print(), 80);   // laisse le temps au thème sombre de s'appliquer
-        setTimeout(restaurer, 60000);           // sécurité si l'évènement afterprint n'arrive pas
+        }, 500);
+    };
+
+    window.exporterComparaisonPDF = function() {
+        const a = cmpListe[Number(document.getElementById("cmpA").value)];
+        const b = cmpListe[Number(document.getElementById("cmpB").value)];
+        if (!a || !b || a === b) return;
+        const ancienTitre = document.title;
+        const dateJour = new Date().toISOString().slice(0, 10);
+        const nomA = `${a.j.prenom || ''}_${a.j.nom || ''}`.trim().replace(/\s+/g, '_');
+        const nomB = `${b.j.prenom || ''}_${b.j.nom || ''}`.trim().replace(/\s+/g, '_');
+        document.title = `Comparaison_${nomA}_vs_${nomB}_${dateJour}`;
+        document.body.classList.add('printing-cmp');
+        window.print();
+        setTimeout(() => {
+            document.body.classList.remove('printing-cmp');
+            document.title = ancienTitre;
+        }, 500);
     };
 
     // ===== COMPARATEUR DE DEUX JOUEURS (calculs exacts à partir des données des parties) =====
@@ -1838,10 +1824,12 @@
 
     function cmpRendre() {
         const body = document.getElementById("cmpBody");
+        const pdfBtn = document.querySelector(".cmp-pdf-btn");
         const a = cmpListe[Number(document.getElementById("cmpA").value)];
         const b = cmpListe[Number(document.getElementById("cmpB").value)];
-        if (!a || !b) { body.innerHTML = ""; return; }
-        if (a === b) { body.innerHTML = '<p class="cmp-note">Choisissez deux joueurs différents.</p>'; return; }
+        if (!a || !b) { body.innerHTML = ""; if (pdfBtn) pdfBtn.disabled = true; return; }
+        if (a === b) { body.innerHTML = '<p class="cmp-note">Choisissez deux joueurs différents.</p>'; if (pdfBtn) pdfBtn.disabled = true; return; }
+        if (pdfBtn) pdfBtn.disabled = false;
         let winA = 0, winB = 0;
         const rows = CMP_METRIQUES.map(([lab, k, haut, f]) => {
             const x = a.s[k], y = b.s[k];
@@ -1883,7 +1871,10 @@
         document.getElementById("cmpOverlay").style.display = "flex";
         cmpRendre();
     };
-    window.fermerComparateur = function() { document.getElementById("cmpOverlay").style.display = "none"; };
+    window.fermerComparateur = function() {
+        document.body.classList.remove("printing-cmp");
+        document.getElementById("cmpOverlay").style.display = "none";
+    };
     document.addEventListener("keydown", e => { if (e.key === "Escape") window.fermerComparateur(); });
 
     window.filterPlayers = appliquerFiltreCartes;
