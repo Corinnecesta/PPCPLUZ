@@ -201,25 +201,24 @@
                 }
             } else {
                 let listeNomsJoueurs = [];
-                if (match.equipe1) {
-                    match.equipe1.split('-').forEach(n => {
-                        let nomNettoye = n.trim();
-                        if (nomNettoye) listeNomsJoueurs.push({ nom: nomNettoye, equipe: match.equipe1 });
+                // joueursEquipe1/2 : un ID par nom, dans le même ordre que equipe1/equipe2 ("" si inconnu)
+                const ajouterEquipe = (texte, ids) => {
+                    if (!texte) return;
+                    const noms = texte.split('-').map(n => n.trim());
+                    const idsOk = Array.isArray(ids) && ids.length === noms.length;
+                    noms.forEach((nom, i) => {
+                        if (nom) listeNomsJoueurs.push({ nom: nom, equipe: texte, id: idsOk ? (ids[i] || "") : "" });
                     });
-                }
-                if (match.equipe2) {
-                    match.equipe2.split('-').forEach(n => {
-                        let nomNettoye = n.trim();
-                        if (nomNettoye) listeNomsJoueurs.push({ nom: nomNettoye, equipe: match.equipe2 });
-                    });
-                }
+                };
+                ajouterEquipe(match.equipe1, match.joueursEquipe1);
+                ajouterEquipe(match.equipe2, match.joueursEquipe2);
 
                 if (listeNomsJoueurs.length > 0) {
                     for (let j of listeNomsJoueurs) {
                         statsJoueursHTML += `
                             <div class="stat-item">
                                 <span>
-                                    👤 <a href="statistiques-joueur.html?idMatch=${matchId}&nom=${encodeURIComponent(j.nom)}" style="color: var(--accent-color); text-decoration: none; font-weight: bold;">
+                                    👤 <a href="statistiques-joueur.html?idMatch=${matchId}${j.id ? '&id=' + encodeURIComponent(j.id) : ''}&nom=${encodeURIComponent(j.nom)}" style="color: var(--accent-color); text-decoration: none; font-weight: bold;">
                                         ${j.nom}
                                     </a>
                                 </span>

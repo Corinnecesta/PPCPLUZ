@@ -1051,10 +1051,14 @@
             titre: titreUser !== "" ? titreUser : `${competition} — ${lieu} (${date})`,
             statsParJoueur: statsParJoueurObj,
             ...(window.aiaEquipeStats || {}),
-            ...(window.aiaEquipeIds ? {
-                joueursEquipe1: window.aiaEquipeIds[1].filter(i => String(i) in statsParJoueurObj).map(String),
-                joueursEquipe2: window.aiaEquipeIds[2].filter(i => String(i) in statsParJoueurObj).map(String)
-            } : {}),
+            ...(window.aiaEq ? (() => {
+                // un ID par nom de equipe1 / equipe2, dans le même ordre ("" si joueur non reconnu)
+                const ids = t => window.aiaEq[t].map(k => {
+                    const i = (window.aiaIdParCle || {})[k];
+                    return (i !== undefined && String(i) in statsParJoueurObj) ? String(i) : "";
+                });
+                return { joueursEquipe1: ids(1), joueursEquipe2: ids(2) };
+            })() : {}),
             createdAt: new Date().toISOString()
         };
 
@@ -1097,7 +1101,7 @@ var FRA=[["frappesClassiques","Classique"],["picada","Picada"],["dejada","Dejada
 var BUT=["Arrière","Avant","Ace","Pasa","Falta"];
 function low(s){return (s==null?"":String(s)).trim().toLowerCase()}
 function nz(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim()}
-function who(n){var t=String(n||"").trim().split(/\s+/).filter(Boolean),fam=t.filter(function(x){return x===x.toUpperCase()&&/[A-ZÀ-Ý]/.test(x)}),pre=t.filter(function(x){return fam.indexOf(x)<0});var f=fam.join(" ");if(!f)return null;return{id:nz(f).replace(/ /g,"_"),pre:pre.join(" "),nom:f.charAt(0)+f.slice(1).toLowerCase()}}
+function who(n){var t=String(n||"").trim().split(/\s+/).filter(Boolean),fam=t.filter(function(x){return x===x.toUpperCase()&&/[A-ZÀ-Ý]/.test(x)}),pre=t.filter(function(x){return fam.indexOf(x)<0});if(!fam.length&&t.length){fam=t;pre=[]}var f=fam.join(" ");if(!f)return null;return{id:nz(f).replace(/ /g,"_"),pre:pre.join(" "),nom:f.charAt(0)+f.slice(1).toLowerCase()}}
 function titre(s){return s.split(" ").map(function(w){return w?w.charAt(0).toUpperCase()+w.slice(1):w}).join(" ")}
 function construire(rows){
   rows=rows.filter(function(r){return r["Action"]});
@@ -1193,7 +1197,7 @@ function afficher(){
 W.aiaAssocier=function(k,i){
   if(i==="")return;var cb=ETAT.cbs[Number(i)];if(!cb)return;
   cb.checked=true;donneesParJoueur[cle(cb)]=ETAT.g.joueurs[k].d;ETAT.ok[k]=1;sauverAlias(k,cb.value);
-  var tt=ETAT.g.joueurs[k].t,lst=(W.aiaEquipeIds=W.aiaEquipeIds||{1:[],2:[]})[tt];if(lst&&lst.indexOf(cle(cb))<0)lst.push(cle(cb));
+  (W.aiaIdParCle=W.aiaIdParCle||{})[k]=cle(cb);
   mettreAJourSelectionJoueurs();afficher();
 };
 W.importerExportAIA=async function(input){
@@ -1205,7 +1209,7 @@ W.importerExportAIA=async function(input){
     if(!cbs.length)throw new Error("La liste des joueurs du formulaire est vide (pas encore chargée). Attendez quelques secondes, rechargez la page et réessayez.");
     cbs.forEach(function(cb){cb.checked=false});
     donneesParJoueur={};joueurActuelId=null;mettreAJourSelectionJoueurs();
-    W.aiaEquipeIds={1:[],2:[]};
+    W.aiaIdParCle={};W.aiaEq={1:[],2:[]};Object.keys(g.joueurs).forEach(function(k){var t=g.joueurs[k].t;if(W.aiaEq[t])W.aiaEq[t].push(k)});
     var noms=cbs.map(function(cb){return (cb.getAttribute("data-nom")||"")+" "+cb.value});
     var alias=lireAlias();
     ETAT={g:g,cbs:cbs,ok:{}};
@@ -1213,7 +1217,7 @@ W.importerExportAIA=async function(input){
       var cb=null;
       if(alias[k]){cb=cbs.filter(function(c){return String(c.value)===alias[k]})[0]||null}
       if(!cb){var c=candidats(g.joueurs[k],noms);if(c.length===1)cb=cbs[c[0]]}
-      if(cb){cb.checked=true;donneesParJoueur[cle(cb)]=g.joueurs[k].d;ETAT.ok[k]=1;var lt=W.aiaEquipeIds[g.joueurs[k].t];if(lt&&lt.indexOf(cle(cb))<0)lt.push(cle(cb))}});
+      if(cb){cb.checked=true;donneesParJoueur[cle(cb)]=g.joueurs[k].d;ETAT.ok[k]=1;W.aiaIdParCle[k]=cle(cb)}});
     mettreAJourSelectionJoueurs();
     set("competition",g.competition);set("lieu",g.lieu);set("dateMatch",g.date);set("nombreManches",g.manches);changerFormatScores();
     set("equipe1",g.equipe1);set("equipe2",g.equipe2);set("scoreEquipe1",g.score1);set("scoreEquipe2",g.score2);set("resultat",g.resultat);
