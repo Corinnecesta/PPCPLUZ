@@ -1119,8 +1119,12 @@ function construire(rows){
   var wa=sets.filter(function(s){return s[0]>s[1]}).length,wb=sets.filter(function(s){return s[1]>s[0]}).length;
   var ta=0,tb=0;sets.forEach(function(s){ta+=s[0];tb+=s[1]});
   var d=String(rows[0]["Date"]||"");if(d.indexOf("/")>0){var p=d.split("/");if(p[0].length===4)d=p[2]+"/"+p[1]+"/"+p[0]}
-  var n=String(rows[0]["Partie"]||"").replace(/\s+/g," ").trim().replace(/\s\d{4}$/,"").split(" ");
-  var lieu=n.length>1?n.pop():"",comp=titre(n.join(" "));
+  // Le nom de la partie dans AIA est celui de la compétition, parfois suivi du lieu (« Winter series Gernika »).
+  // On ne sépare le lieu que s'il figure dans cette liste (à compléter avec vos lieux habituels).
+  var LIEUX_CONNUS=["Gernika","Biarritz","Bayonne","Saint-Jean-de-Luz","Anglet","Hendaye","Ciboure","Urrugne","Hasparren"];
+  var partie=String(rows[0]["Partie"]||"").replace(/\s+/g," ").trim().replace(/\s\d{4}$/,""),lieu="",comp=partie;
+  LIEUX_CONNUS.some(function(l){var re=new RegExp("\\s+"+l.replace(/-/g,"[- ]")+"$","i");if(re.test(partie)){lieu=l;comp=partie.replace(re,"");return true}return false});
+  comp=titre(comp);
   var J={};
   eq.forEach(function(e){var tot=team[e].reduce(function(t,i){return t+P[i].pj},0);
     team[e].forEach(function(i){var o=P[i],D={pelotesJouees:o.pj,pelotesTotales:tot,ptsGagnes:o.pg,ptsGagnesTotaux:nf[e],ptsPerdus:o.pp,ptsPerdusTotaux:np[e],ptsAmenesRecAdvNeg:o.am,ptsAmenesRecAdvNegTotal:0,
@@ -1130,6 +1134,7 @@ function construire(rows){
       FRA.forEach(function(t,k){var x=o.f[t[0]];D[t[0]+"Total"]=x[0];D[t[0]+"Pos"]=x[1];D[t[0]+"Neutre"]=x[2];D[t[0]+"Neg"]=x[3];if(k>0)for(var j=0;j<4;j++)att[j]+=x[j]});
       D.frappesAttaqueTotal=att[0];D.frappesAttaquePos=att[1];D.frappesAttaqueNeutre=att[2];D.frappesAttaqueNeg=att[3];
       J[i]={pre:o.pre,nom:o.nom,d:D}})});
+  // ---- Stats par équipe (page « Statistique de la partie ») : somme des joueurs de chaque équipe ----
   var RMAP={aire:"aire",bote:"bote",boteCorrido:"bcorr",botePronto:"bpro",erebote:"ere",pumpa:"pumpa"};
   var FMAP={frappesClassiques:"clas",picada:"pic",dejada:"dej",txikTxak:"txik",txula:"txu",cortada:"cort",gaucheGauche:"gg",gaucheDroite:"gd",deuxMurs:"2m"};
   var ES={};
@@ -1141,12 +1146,13 @@ function construire(rows){
       for(var k=0;k<5;k++)bu[k]+=o.b[k];
       REC.forEach(function(t){var x=o.r[t[0]],m=RMAP[t[0]];ajouter("r"+n+"_"+m+"_t",x[0]);ajouter("r"+n+"_"+m+"_p",x[1]);ajouter("r"+n+"_"+m+"_m",x[2]);rT+=x[0];rN+=x[2]});
       FRA.forEach(function(t){var x=o.f[t[0]],m=FMAP[t[0]];ajouter("f"+n+"_"+m+"_t",x[0]);ajouter("f"+n+"_"+m+"_p",x[1]);ajouter("f"+n+"_"+m+"_n",x[2]);ajouter("f"+n+"_"+m+"_m",x[3]);fT+=x[0];fN+=x[3]})});
+    // Dans la page « Statistique de la partie », le champ « _ar » est étiqueté « Avant » et « _av » « Arrière »
     ES["b"+n+"_ace"]=bu[2];ES["b"+n+"_ar"]=bu[1];ES["b"+n+"_av"]=bu[0];ES["b"+n+"_pasa"]=bu[3];ES["b"+n+"_falta"]=bu[4];
     ES["rec_res"+n]=resume(rT-rN,rT);ES["fra_res"+n]=resume(fT-fN,fT);
   });
   var win1=wa!==wb?wa>wb:ta>=tb;
   var nm=function(e){return team[e].map(function(i){return P[i].nom}).join(" - ")};
-  return{competition:comp,lieu:lieu,date:d,manches:sets.length===3?"3":"2",equipeStats:ES,equipe1:nm(eq[0]),equipe2:nm(eq[1]),
+  return{partie:partie,competition:comp,lieu:lieu,date:d,manches:sets.length===3?"3":"2",equipeStats:ES,equipe1:nm(eq[0]),equipe2:nm(eq[1]),
     score1:sets.map(function(s){return s[0]}).join("/"),score2:sets.map(function(s){return s[1]}).join("/"),resultat:win1?"Victoire":"Défaite",joueurs:J};
 }
 W.aiaConstruire=construire;
@@ -1161,6 +1167,10 @@ function candidats(p,noms){
 W.aiaCandidats=candidats;
 if(typeof document==="undefined")return;
 var ETAT={};
+var ALIAS_KEY="aia_associations_v1";
+function lireAlias(){try{return JSON.parse(localStorage.getItem(ALIAS_KEY)||"{}")||{}}catch(e){return{}}}
+function sauverAlias(k,v){try{var a=lireAlias();a[k]=String(v);localStorage.setItem(ALIAS_KEY,JSON.stringify(a))}catch(e){}}
+function groupe(sel){var o=document.querySelector('optgroup[label="'+sel+'"]');return o?[].map.call(o.children,function(x){return x.textContent}):[]}
 function set(id,v){var e=document.getElementById(id);if(e)e.value=v}
 function cle(cb){return isNaN(cb.value)?cb.value:Number(cb.value)}
 function afficher(){
@@ -1170,12 +1180,14 @@ function afficher(){
   st.style.color="var(--accent-color)";
   st.innerHTML="✅ Partie lue : "+g.equipe1+" "+g.score1+" – "+g.score2+" "+g.equipe2+
     "<br>Joueurs remplis : "+(Object.keys(ETAT.ok).map(function(k){return g.joueurs[k].pre+" "+g.joueurs[k].nom}).join(", ")||"aucun")+
+    (ko.length?"<div class='mut' style='margin-top:6px;font-size:.72rem'>Le formulaire voit "+groupe("Pôle Performance").length+" joueur(s) « Pôle Performance » et "+groupe("Autres Joueurs").length+" « Autres Joueurs »"+(groupe("Autres Joueurs").length?" : "+groupe("Autres Joueurs").join(", "):" (liste vide : vérifiez que ces joueurs ont bien la catégorie « autres » dans la base)")+".</div>":"")+
     ko.map(function(k){var p=g.joueurs[k];return "<div style='color:#f87171;margin-top:6px'>⚠️ "+p.pre+" "+p.nom+" non reconnu — qui est-ce dans votre liste ? <select class='form-select' onchange=\"aiaAssocier('"+k+"',this.value)\">"+opts+"</select></div>"}).join("")+
+    (g.lieu?"":"<div style='color:#fbbf24;margin-top:6px'>⚠️ Lieu non trouvé dans le nom de la partie « "+g.partie+" » : saisissez-le avant d’enregistrer.</div>")+
     "<br>Stats d’équipe (buts, réceptions, frappes) prêtes : elles seront enregistrées avec la partie pour la page « Statistique de la partie ».<br>À compléter : l’heure, le lien vidéo et les temps de jeu. Vérifiez puis cliquez sur Enregistrer.";
 }
 W.aiaAssocier=function(k,i){
   if(i==="")return;var cb=ETAT.cbs[Number(i)];if(!cb)return;
-  cb.checked=true;donneesParJoueur[cle(cb)]=ETAT.g.joueurs[k].d;ETAT.ok[k]=1;
+  cb.checked=true;donneesParJoueur[cle(cb)]=ETAT.g.joueurs[k].d;ETAT.ok[k]=1;sauverAlias(k,cb.value);
   mettreAJourSelectionJoueurs();afficher();
 };
 W.importerExportAIA=async function(input){
@@ -1187,10 +1199,15 @@ W.importerExportAIA=async function(input){
     if(!cbs.length)throw new Error("La liste des joueurs du formulaire est vide (pas encore chargée). Attendez quelques secondes, rechargez la page et réessayez.");
     cbs.forEach(function(cb){cb.checked=false});
     donneesParJoueur={};joueurActuelId=null;mettreAJourSelectionJoueurs();
-    var noms=cbs.map(function(cb){return cb.getAttribute("data-nom")||""});
+    // On cherche aussi dans l'identifiant de la fiche (utile pour les « autres joueurs » dont le nom est mal renseigné)
+    var noms=cbs.map(function(cb){return (cb.getAttribute("data-nom")||"")+" "+cb.value});
+    var alias=lireAlias();
     ETAT={g:g,cbs:cbs,ok:{}};
-    Object.keys(g.joueurs).forEach(function(k){var c=candidats(g.joueurs[k],noms);
-      if(c.length===1){var cb=cbs[c[0]];cb.checked=true;donneesParJoueur[cle(cb)]=g.joueurs[k].d;ETAT.ok[k]=1}});
+    Object.keys(g.joueurs).forEach(function(k){
+      var cb=null;
+      if(alias[k]){cb=cbs.filter(function(c){return String(c.value)===alias[k]})[0]||null}
+      if(!cb){var c=candidats(g.joueurs[k],noms);if(c.length===1)cb=cbs[c[0]]}
+      if(cb){cb.checked=true;donneesParJoueur[cle(cb)]=g.joueurs[k].d;ETAT.ok[k]=1}});
     mettreAJourSelectionJoueurs();
     set("competition",g.competition);set("lieu",g.lieu);set("dateMatch",g.date);set("nombreManches",g.manches);changerFormatScores();
     set("equipe1",g.equipe1);set("equipe2",g.equipe2);set("scoreEquipe1",g.score1);set("scoreEquipe2",g.score2);set("resultat",g.resultat);
