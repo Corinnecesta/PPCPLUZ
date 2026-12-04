@@ -293,8 +293,16 @@
     const db = firebase.firestore();
     const auth = firebase.auth();
 
+    window.authCloud = auth;
+    let authPretResolve;
+    window.authPret = new Promise((resolve) => {
+        authPretResolve = resolve;
+    });
+
     const messagesContainer = document.getElementById('chatMessages');
     let lastLoadedCount = 0;
+    let unsubscribeMessages = null;
+    let authPretResolu = false;
 
     // Réinitialisation des notifications et du compteur de nouveaux messages dès l'accès à la page
     function markMessagesAsRead() {
@@ -307,18 +315,30 @@
 
     markMessagesAsRead();
 
+    function stopperEcouteMessages() {
+        if (typeof unsubscribeMessages === 'function') {
+            try { unsubscribeMessages(); } catch (e) {}
+            unsubscribeMessages = null;
+        }
+    }
+
     // Fonction principale initialisée une fois l'état d'authentification vérifié
-    function initialiserTchat() {
-        // Priorité à l'email Firebase Auth connecté, puis au localStorage, puis "Membre" par défaut
-        const firebaseUser = auth.currentUser;
-        const currentUser = (firebaseUser && firebaseUser.email) || 
+    function initialiserTchat(user) {
+        stopperEcouteMessages();
+
+        if (!user) {
+            messagesContainer.innerHTML = "";
+            return;
+        }
+
+        const currentUser = user.email ||
                             localStorage.getItem('cesta_user_name') || 
                             localStorage.getItem('cesta_username') || 
                             localStorage.getItem('cesta_user_email') || 
                             "Membre";
 
         // Écoute des messages Firestore en temps réel
-        db.collection("echanges_messages")
+        unsubscribeMessages = db.collection("echanges_messages")
           .orderBy("timestamp", "asc")
           .onSnapshot((snapshot) => {
               messagesContainer.innerHTML = "";
@@ -346,7 +366,7 @@
                   messageDiv.className = `message ${isMe ? 'sent' : 'received'}`;
                   
                   let timeStr = "";
-                  if (data.timestamp) {
+                  if (data.timestamp && typeof data.timestamp.toDate === 'function') {
                       const date = data.timestamp.toDate();
                       timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
                   }
@@ -395,7 +415,11 @@
 
     // Écouteur d'état Firebase Auth
     auth.onAuthStateChanged((user) => {
-        initialiserTchat();
+        if (!authPretResolu) {
+            authPretResolu = true;
+            authPretResolve(user || null);
+        }
+        initialiserTchat(user);
     });
 
     function handleKeyPress(event) {
