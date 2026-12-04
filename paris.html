@@ -787,6 +787,14 @@
     const auth = firebase.auth();
     const db = firebase.firestore();
 
+    window.authCloud = auth;
+    window.authPret = new Promise((resolve) => {
+        const stop = auth.onAuthStateChanged((user) => {
+            stop();
+            resolve(user || null);
+        });
+    });
+
     // Comptes / rôles / identifiants autorisés (à ajuster selon vos vrais comptes si besoin)
     const IDENTIFIANTS_AUTORISES = [
         "admin",
@@ -873,28 +881,35 @@
         }
     }
 
-    async function verifierAccesPage() {
-        auth.onAuthStateChanged(async (user) => {
-            let userDocData = null;
+    async function evaluerEtatUtilisateur(user) {
+        let userDocData = null;
 
-            if (user && user.uid) {
-                try {
-                    const snap = await db.collection("users").doc(user.uid).get();
-                    if (snap.exists) {
-                        userDocData = snap.data();
-                    }
-                } catch (e) {
-                    console.warn("Lecture profil utilisateur impossible :", e);
+        if (user && user.uid) {
+            try {
+                const snap = await db.collection("users").doc(user.uid).get();
+                if (snap.exists) {
+                    userDocData = snap.data();
                 }
+            } catch (e) {
+                console.warn("Lecture profil utilisateur impossible :", e);
             }
+        }
 
-            if (verifierDroitsUtilisateur(user, userDocData)) {
-                afficherAccesAutorise();
-            } else if (!user && !localStorage.getItem("cesta_user_role") && !localStorage.getItem("cesta_user_id")) {
-                afficherAccesRefuse("Veuillez vous connecter avec un compte autorisé (admin, Fifi ou Fred) pour consulter cette page.");
-            } else {
-                afficherAccesRefuse("Votre compte n'est pas autorisé à accéder à cet espace pour le moment.");
-            }
+        if (verifierDroitsUtilisateur(user, userDocData)) {
+            afficherAccesAutorise();
+        } else if (!user && !localStorage.getItem("cesta_user_role") && !localStorage.getItem("cesta_user_id")) {
+            afficherAccesRefuse("Veuillez vous connecter avec un compte autorisé (admin, Fifi ou Fred) pour consulter cette page.");
+        } else {
+            afficherAccesRefuse("Votre compte n'est pas autorisé à accéder à cet espace pour le moment.");
+        }
+    }
+
+    async function verifierAccesPage() {
+        const userInitial = window.authPret ? await window.authPret : auth.currentUser;
+        await evaluerEtatUtilisateur(userInitial);
+
+        auth.onAuthStateChanged(async (user) => {
+            await evaluerEtatUtilisateur(user);
         });
     }
 
@@ -953,8 +968,6 @@
         let attNeu = Number(sourceBrute.frappesAttaqueNeutre || sourceBrute.frappesAttaqueNeutres || sourceBrute.attaqueNeutre || 0);
         let attNeg = Number(sourceBrute.frappesAttaqueNeg || sourceBrute.attaqueNeg || 0);
 
-        // "Attaque" est déjà le total des coups spéciaux : on ne les ajoute que si le détail de l'attaque est vide
-        // (sinon ils seraient comptés deux fois).
         let spePos = 0, speNeu = 0, speNeg = 0;
         basesTypesFrappes.slice(2).forEach((base) => {
             spePos += Number(sourceBrute[`${base}Pos`] || 0);

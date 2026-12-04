@@ -100,6 +100,7 @@
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyBTujsGZneEGx1_V27zgRNf9-qM9zFFHQA",
@@ -113,6 +114,15 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    window.authCloud = auth;
+    window.authPret = new Promise((resolve) => {
+        const stop = onAuthStateChanged(auth, (user) => {
+            stop();
+            resolve(user || null);
+        });
+    });
 
     let matchsCloud = [];
     let joueursCloud = [];
@@ -286,13 +296,18 @@
 
     async function initPage() {
         verifierRoleInterface();
+        if (window.authPret) {
+            await window.authPret;
+        }
         try {
             const matchsSnap = await getDocs(collection(db, "matchs"));
+            matchsCloud = [];
             matchsSnap.forEach((docSnap) => {
                 matchsCloud.push({ id: docSnap.id, ...docSnap.data() });
             });
 
             const joueursSnap = await getDocs(collection(db, "joueurs"));
+            joueursCloud = [];
             joueursSnap.forEach((docSnap) => {
                 joueursCloud.push({ id: docSnap.id, ...docSnap.data() });
             });

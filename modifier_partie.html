@@ -411,6 +411,7 @@
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, collection, doc, getDocs, getDoc, setDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyBTujsGZneEGx1_V27zgRNf9-qM9zFFHQA",
@@ -424,6 +425,15 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    window.authCloud = auth;
+    window.authPret = new Promise((resolve) => {
+        const stop = onAuthStateChanged(auth, (user) => {
+            stop();
+            resolve(user || null);
+        });
+    });
 
     window.dbCloud = db;
     window.getDocsCloud = getDocs;
@@ -451,6 +461,10 @@
         debugDiv.textContent = "⏳ Connexion à Firebase en cours...";
 
         try {
+            if (window.authPret) {
+                await window.authPret;
+            }
+
             // 1. Charger les matchs (docMatch utilisé pour éviter le conflit avec l'objet global document)
             const queryMatchs = await getDocs(collection(db, "matchs"));
             window.tousLesMatchs = {};
@@ -546,6 +560,9 @@
         };
 
         try {
+            if (window.authPret) {
+                await window.authPret;
+            }
             const matchRef = window.docCloud(window.dbCloud, "matchs", matchId);
             await window.updateDocCloud(matchRef, {
                 [`statsJoueurs.${joueurId}`]: statsVides
@@ -809,6 +826,9 @@
         };
 
         try {
+            if (window.authPret) {
+                await window.authPret;
+            }
             await window.setDocCloud(window.docCloud(window.dbCloud, "matchs", window.currentMatchDocId), matchModifie);
             alert("Partie modifiée avec succès sur le Cloud !");
             window.location.href = `statjoueur.html?id=${matchModifie.joueurId || ''}`;
@@ -828,6 +848,9 @@
         if (!confirmation) return;
 
         try {
+            if (window.authPret) {
+                await window.authPret;
+            }
             await window.deleteDocCloud(window.docCloud(window.dbCloud, "matchs", window.currentMatchDocId));
             alert("Partie supprimée avec succès !");
             window.location.href = "statjoueur.html";

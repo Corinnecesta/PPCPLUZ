@@ -431,6 +431,8 @@
     const authPret = new Promise(resolve => {
         const stop = onAuthStateChanged(auth, user => { stop(); resolve(user); });
     });
+    window.authCloud = auth;
+    window.authPret = authPret;
 
     // --- EFFACEMENT DE LA PASTILLE SUR L'ICÔNE DU TÉLÉPHONE ET MAJ DU CLIC ---
     async function effacerBadgeEntrainements() {
@@ -764,8 +766,8 @@
         }
 
         try {
-            const docRef = doc(db, "entrainements", entrainementId);
             await authPret;
+            const docRef = doc(db, "entrainements", entrainementId);
             const docSnap = await getDoc(docRef);
 
             if (!docSnap.exists()) {

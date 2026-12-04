@@ -143,6 +143,7 @@
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, collection, getDocs, doc, getDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyBTujsGZneEGx1_V27zgRNf9-qM9zFFHQA",
@@ -156,6 +157,15 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    window.authCloud = auth;
+    window.authPret = new Promise((resolve) => {
+        const stop = onAuthStateChanged(auth, (user) => {
+            stop();
+            resolve(user || null);
+        });
+    });
 
     const urlParams = new URLSearchParams(window.location.search);
     const playerId = urlParams.get('id') || "autre";
@@ -192,6 +202,9 @@
     }
 
     async function chargerDonnees() {
+        if (window.authPret) {
+            await window.authPret;
+        }
         try {
             // Récupérer les informations du joueur
             const joueurRef = doc(db, "joueurs", playerId);
@@ -208,6 +221,8 @@
 
             // Récupérer les matchs de Firestore
             const querySnapshot = await getDocs(collection(db, "matchs"));
+            listeMatchsJoueur = [];
+            statsParMatchGlobal = {};
             const nomComplet = `${window.joueurActuel.prenom || ""} ${window.joueurActuel.nom || ""}`.trim().toLowerCase();
             const nomSimple = (window.joueurActuel.nom || "").toLowerCase().trim();
 
@@ -663,6 +678,9 @@
         statsParMatchGlobal[matchActuelId].pointsPerdus = newPerdus;
 
         try {
+            if (window.authPret) {
+                await window.authPret;
+            }
             const matchRef = doc(db, "matchs", matchActuelId);
             const matchSnap = await getDoc(matchRef);
             if (matchSnap.exists()) {
@@ -697,6 +715,9 @@
         if (!confirm("Voulez-vous vraiment supprimer les statistiques de ce match pour ce joueur ?")) return;
 
         try {
+            if (window.authPret) {
+                await window.authPret;
+            }
             const matchRef = doc(db, "matchs", matchActuelId);
             const matchSnap = await getDoc(matchRef);
             if (matchSnap.exists()) {

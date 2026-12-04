@@ -213,6 +213,7 @@
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyBTujsGZneEGx1_V27zgRNf9-qM9zFFHQA",
@@ -226,6 +227,15 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    window.authCloud = auth;
+    window.authPret = new Promise((resolve) => {
+        const stop = onAuthStateChanged(auth, (user) => {
+            stop();
+            resolve(user || null);
+        });
+    });
 
     function verifierRoleUtilisateur() {
         const userRole = localStorage.getItem('cesta_user_role');
@@ -254,6 +264,10 @@
     }
 
     async function analyserCalendrierCollectif() {
+        if (window.authPret) {
+            await window.authPret;
+        }
+
         let totalSeancesTechnique = 0;
         let totalSeancesPhysique = 0;
         window.statsPresencesJoueurs = {};

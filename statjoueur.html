@@ -290,6 +290,7 @@
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, collection, getDocs, doc, getDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyBTujsGZneEGx1_V27zgRNf9-qM9zFFHQA",
@@ -303,6 +304,15 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    window.authCloud = auth;
+    window.authPret = new Promise((resolve) => {
+        const stop = onAuthStateChanged(auth, (user) => {
+            stop();
+            resolve(user || null);
+        });
+    });
 
     const urlParams = new URLSearchParams(window.location.search);
     const playerId = urlParams.get('id') || "autre";
@@ -448,6 +458,9 @@
     let matchActifId = null;
 
     async function initialiserPageJoueur() {
+        if (window.authPret) {
+            await window.authPret;
+        }
         try {
             const docRef = doc(db, "joueurs", playerId);
             const docSnap = await getDoc(docRef);
@@ -528,8 +541,8 @@
                 listeMatchsJoueur.push(matchData);
                 statsParMatchGlobal[matchId] = statsTrouvees || matchData.stats || {};
 
-                const score1 = matchData.scoreEquipe1 !== undefined ? matchData.scoreEquipe1 : (matchData.equipe1Score ?? match.score1 ?? 0);
-                const score2 = matchData.scoreEquipe2 !== undefined ? matchData.scoreEquipe2 : (matchData.equipe2Score ?? match.score2 ?? 0);
+                const score1 = matchData.scoreEquipe1 !== undefined ? matchData.scoreEquipe1 : (matchData.equipe1Score ?? matchData.score1 ?? 0);
+                const score2 = matchData.scoreEquipe2 !== undefined ? matchData.scoreEquipe2 : (matchData.equipe2Score ?? matchData.score2 ?? 0);
                 
                 const vainqueur = determinerVainqueur(score1, score2);
                 const equipeJoueur = getEquipeJoueur(matchData);
@@ -1189,6 +1202,9 @@
         statsParMatchGlobal[matchId] = nouveauStatsJoueur;
 
         try {
+            if (window.authPret) {
+                await window.authPret;
+            }
             const matchRef = doc(db, "matchs", matchId);
             await updateDoc(matchRef, {
                 statsParJoueur: match.statsParJoueur
@@ -1207,6 +1223,9 @@
         if (localStorage.getItem('cesta_user_role') !== 'admin') return;
         const matchId = matchActifId;
         if (confirm("Voulez-vous supprimer cette partie ?")) {
+            if (window.authPret) {
+                await window.authPret;
+            }
             await deleteDoc(doc(db, "matchs", matchId));
             initialiserPageJoueur();
         }
