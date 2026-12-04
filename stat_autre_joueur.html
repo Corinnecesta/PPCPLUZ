@@ -65,8 +65,6 @@
         .edit-form-card input {
             width: 100%; background: var(--card-hover-bg); border: 1px solid var(--card-border); color: var(--container-text); padding: 7px 10px; border-radius: 6px; font-size: 0.8rem; margin-bottom: 8px; box-sizing: border-box;
         }
-        .edit-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        .edit-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
         .edit-form-buttons { display: flex; gap: 8px; margin-top: 15px; }
         .btn-save { background: #10b981; color: white; border: none; padding: 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; flex: 1; }
         .btn-cancel { background: #6b7280; color: white; border: none; padding: 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
@@ -142,7 +140,7 @@
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, collection, getDocs, doc, getDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getFirestore, collection, getDocs, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
     const firebaseConfig = {
@@ -176,7 +174,6 @@
     let statsParMatchGlobal = {};
     let matchActuelId = null;
 
-    // Thème clair/sombre
     const htmlElement = document.documentElement;
     const themeToggleBtn = document.getElementById('themeToggleBtn');
     const savedTheme = localStorage.getItem('cesta_theme');
@@ -191,7 +188,7 @@
         htmlElement.setAttribute('data-theme', next);
         localStorage.setItem('cesta_theme', next);
         themeToggleBtn.innerHTML = (next === 'light') ? '☀️' : '🌙';
-    }
+    };
 
     window.switchSubTab = function(tabName, el) {
         document.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
@@ -199,6 +196,37 @@
         el.classList.add('active');
         document.getElementById(`subtab-${tabName}`).classList.add('active');
         if (tabName === 'totales') calculerStatsTotales();
+    };
+
+    function trouverStatsJoueurDansMatch(data, joueur) {
+        const sources = [data.statsParJoueur, data.statsJoueurs, data.statistiques];
+        const cibleId = String(joueur.id || playerId || "").trim().toLowerCase();
+        const nomSimple = String(joueur.nom || "").trim().toLowerCase();
+        const prenomSimple = String(joueur.prenom || "").trim().toLowerCase();
+        const nomComplet = `${prenomSimple} ${nomSimple}`.trim();
+
+        for (const source of sources) {
+            if (!source || typeof source !== 'object') continue;
+
+            if (cibleId && source[joueur.id]) return { stats: source[joueur.id], champ: source === data.statsParJoueur ? 'statsParJoueur' : 'statsJoueurs', cle: joueur.id };
+            if (playerId && source[playerId]) return { stats: source[playerId], champ: source === data.statsParJoueur ? 'statsParJoueur' : 'statsJoueurs', cle: playerId };
+
+            for (const key in source) {
+                const k = String(key).trim().toLowerCase();
+                if (
+                    (cibleId && k === cibleId) ||
+                    (nomComplet && k === nomComplet) ||
+                    (nomSimple && (k === nomSimple || k.includes(nomSimple)))
+                ) {
+                    return {
+                        stats: source[key],
+                        champ: source === data.statsParJoueur ? 'statsParJoueur' : 'statsJoueurs',
+                        cle: key
+                    };
+                }
+            }
+        }
+        return null;
     }
 
     async function chargerDonnees() {
@@ -206,11 +234,13 @@
             await window.authPret;
         }
         try {
-            // Récupérer les informations du joueur
             const joueurRef = doc(db, "joueurs", playerId);
             const joueurSnap = await getDoc(joueurRef);
             if (joueurSnap.exists()) {
                 window.joueurActuel = { id: joueurSnap.id, ...joueurSnap.data() };
+            } else if (typeof joueursData !== 'undefined') {
+                const localJoueur = joueursData.find(j => String(j.id).toLowerCase() === String(playerId).toLowerCase());
+                if (localJoueur) window.joueurActuel = localJoueur;
             }
 
             document.getElementById('backPlayerNav').innerHTML = `
@@ -219,34 +249,23 @@
                 </a>
             `;
 
-            // Récupérer les matchs de Firestore
             const querySnapshot = await getDocs(collection(db, "matchs"));
             listeMatchsJoueur = [];
             statsParMatchGlobal = {};
-            const nomComplet = `${window.joueurActuel.prenom || ""} ${window.joueurActuel.nom || ""}`.trim().toLowerCase();
             const nomSimple = (window.joueurActuel.nom || "").toLowerCase().trim();
 
             querySnapshot.forEach((docSnap) => {
                 const data = docSnap.data();
                 const matchId = docSnap.id;
-                const statsJoueurs = data.statsJoueurs || data.statistiques || {};
-
-                let statsTrouvees = null;
-                for (const key in statsJoueurs) {
-                    const k = key.toLowerCase();
-                    if (k === playerId.toLowerCase() || (nomSimple && k.includes(nomSimple)) || (nomComplet && k.includes(nomComplet))) {
-                        statsTrouvees = statsJoueurs[key];
-                        break;
-                    }
-                }
+                const matchStats = trouverStatsJoueurDansMatch(data, window.joueurActuel);
 
                 const eq1 = JSON.stringify(data.equipe1 || "").toLowerCase();
                 const eq2 = JSON.stringify(data.equipe2 || "").toLowerCase();
-                const isParticipating = (nomSimple && (eq1.includes(nomSimple) || eq2.includes(nomSimple))) || statsTrouvees;
+                const isParticipating = Boolean(matchStats) || (nomSimple && (eq1.includes(nomSimple) || eq2.includes(nomSimple)));
 
                 if (isParticipating) {
                     listeMatchsJoueur.push({ id: matchId, ...data });
-                    statsParMatchGlobal[matchId] = statsTrouvees || {};
+                    statsParMatchGlobal[matchId] = matchStats ? { ...matchStats.stats, _champSource: matchStats.champ, _cleSource: matchStats.cle } : {};
                 }
             });
 
@@ -285,7 +304,7 @@
     window.filtrerMatchsParRecherche = function() {
         const query = document.getElementById('matchSearchInput').value;
         remplirSelectMatchs(query);
-    }
+    };
 
     window.changerPartieStats = function(matchId) {
         matchActuelId = matchId;
@@ -299,7 +318,6 @@
         const match = listeMatchsJoueur.find(m => m.id === matchId);
         if (!match) return;
 
-        // Afficher la bannière de score identique au pôle performance
         const score1 = match.scoreEquipe1 ?? match.score1 ?? 0;
         const score2 = match.scoreEquipe2 ?? match.score2 ?? 0;
         const eq1 = match.equipe1 || "Équipe 1";
@@ -315,42 +333,71 @@
             </div>
         `;
 
-        // Afficher les boutons d'action admin
         document.getElementById('matchActionsBar').style.display = 'flex';
         afficherRenduStatsMatch(matchId);
+    };
+
+    function lireReception(stats, key, totalFallback = 0) {
+        const imbrique = stats.receptions && stats.receptions[key];
+        if (imbrique && typeof imbrique === 'object') {
+            return {
+                tot: Number(imbrique.tot || 0),
+                pos: Number(imbrique.pos || 0),
+                neg: Number(imbrique.neg || 0)
+            };
+        }
+        const totKey = key === 'pumpa' ? (stats.pumpa ?? stats.pumpaTotal) : stats[`${key}Total`];
+        return {
+            tot: Number(totKey ?? (typeof imbrique === 'number' ? imbrique : totalFallback) ?? 0),
+            pos: Number(stats[`${key}Positif`] ?? 0),
+            neg: Number(stats[`${key}Negatif`] ?? 0)
+        };
+    }
+
+    function lireFrappe(stats, key, imbriqueKey) {
+        const imbrique = stats.frappes && stats.frappes[imbriqueKey];
+        if (imbrique && typeof imbrique === 'object') {
+            return {
+                tot: Number(imbrique.tot || 0),
+                pos: Number(imbrique.pos || 0),
+                neutre: Number(imbrique.neutre || 0),
+                neg: Number(imbrique.neg || 0)
+            };
+        }
+        return {
+            tot: Number(stats[`${key}Total`] ?? (typeof imbrique === 'number' ? imbrique : 0) ?? 0),
+            pos: Number(stats[`${key}Pos`] ?? 0),
+            neutre: Number(stats[`${key}Neutre`] ?? 0),
+            neg: Number(stats[`${key}Neg`] ?? 0)
+        };
     }
 
     function afficherRenduStatsMatch(matchId) {
         const stats = statsParMatchGlobal[matchId] || {};
         const nomJoueurStr = `${window.joueurActuel.prenom || ""} ${window.joueurActuel.nom || ""}`.trim();
 
-        // Calculs & Valeurs
-        const pelotesJouees = Number(stats.pelotesJouees || stats.pelotes || 0);
-        const totalPartiePelotes = Number(stats.totalPartiePelotes || 300);
+        const pelotesJouees = Number(stats.pelotesJouees ?? stats.pelotes ?? 0);
+        const totalPartiePelotes = Number(stats.pelotesTotales ?? stats.totalPartiePelotes ?? 0);
         const pctPelotes = totalPartiePelotes > 0 ? Math.round((pelotesJouees / totalPartiePelotes) * 100) : 0;
 
-        const pointsGagnes = Number(stats.pointsGagnes || stats.gagnes || 0);
-        const totalPartieGagnes = Number(stats.totalPartieGagnes || 20);
+        const pointsGagnes = Number(stats.ptsGagnes ?? stats.pointsGagnes ?? stats.gagnes ?? 0);
+        const totalPartieGagnes = Number(stats.ptsGagnesTotaux ?? stats.totalPartieGagnes ?? 0);
         const pctGagnes = totalPartieGagnes > 0 ? Math.round((pointsGagnes / totalPartieGagnes) * 100) : 0;
 
-        const pointsPerdus = Number(stats.pointsPerdus || stats.perdus || 0);
-        const totalPartiePerdus = Number(stats.totalPartiePerdus || 20);
+        const pointsPerdus = Number(stats.ptsPerdus ?? stats.pointsPerdus ?? stats.perdus ?? 0);
+        const totalPartiePerdus = Number(stats.ptsPerdusTotaux ?? stats.totalPartiePerdus ?? 0);
         const pctPerdus = totalPartiePerdus > 0 ? Math.round((pointsPerdus / totalPartiePerdus) * 100) : 0;
 
-        // Buts
-        const butsTotal = Number(stats.butsTotal || 0);
-        const butsArriere = Number(stats.butsArriere || 0);
-        const butsAvant = Number(stats.butsAvant || 0);
-        const ace = Number(stats.ace || 0);
-        const pasa = Number(stats.pasa || 0);
-        const falta = Number(stats.falta || 0);
+        const butsTotal = Number(stats.butsTotal ?? 0);
+        const butsArriere = Number(stats.butsSurArriere ?? stats.butsArriere ?? 0);
+        const butsAvant = Number(stats.butsSurAvant ?? stats.butsAvant ?? 0);
+        const ace = Number(stats.butsAce ?? stats.ace ?? 0);
+        const pasa = Number(stats.butsPasa ?? stats.pasa ?? 0);
+        const falta = Number(stats.butsFalta ?? stats.falta ?? 0);
 
-        // Répartition Coup Droit / Revers
-        const coupDroitPct = Number(stats.coupDroitPct || stats.coupDroit || 50);
-        const reversPct = Number(stats.reversPct || stats.revers || (100 - coupDroitPct));
+        const coupDroitPct = Number(stats.coupDroitGlobalPct ?? stats.coupDroitPct ?? stats.coupDroit ?? 50);
+        const reversPct = Number(stats.reversPct ?? stats.revers ?? (100 - coupDroitPct));
 
-        // Réceptions (Tableau détaillé)
-        const rec = stats.receptions || {};
         const recTypes = [
             { key: 'aire', label: 'Aire' },
             { key: 'bote', label: 'Bote' },
@@ -360,72 +407,55 @@
             { key: 'pumpa', label: 'Pumpa' }
         ];
 
-        let totalRecTot = 0;
-        recTypes.forEach(t => { totalRecTot += Number(rec[t.key]?.tot || rec[t.key] || 0); });
+        const recsLus = recTypes.map(t => ({ ...t, ...lireReception(stats, t.key) }));
+        const totalRecTot = recsLus.reduce((acc, r) => acc + r.tot, 0);
 
-        let recHtml = '';
-        recTypes.forEach(t => {
-            const val = rec[t.key] || {};
-            const tot = Number(val.tot || val || 0);
-            const pct = totalRecTot > 0 ? Math.round((tot / totalRecTot) * 100) : 0;
-            const pos = Number(val.pos || 0);
-            const neg = Number(val.neg || 0);
-            const sumPosNeg = pos + neg;
-            const pctPos = sumPosNeg > 0 ? Math.round((pos / sumPosNeg) * 100) : 0;
-            const pctNeg = sumPosNeg > 0 ? Math.round((neg / sumPosNeg) * 100) : 0;
-
-            recHtml += `
+        const recHtml = recsLus.map(r => {
+            const pct = totalRecTot > 0 ? Math.round((r.tot / totalRecTot) * 100) : 0;
+            const pctPos = r.tot > 0 ? Math.round((r.pos / r.tot) * 100) : 0;
+            const pctNeg = r.tot > 0 ? Math.round((r.neg / r.tot) * 100) : 0;
+            return `
                 <tr>
-                    <td class="text-left" style="font-weight:600;">${t.label}</td>
-                    <td>${tot}</td>
+                    <td class="text-left" style="font-weight:600;">${r.label}</td>
+                    <td>${r.tot}</td>
                     <td>${pct}%</td>
-                    <td>${pos} (${pctPos}%)</td>
-                    <td><span class="text-red">${neg} (${pctNeg}%)</span></td>
+                    <td>${r.pos} (${pctPos}%)</td>
+                    <td><span class="text-red">${r.neg} (${pctNeg}%)</span></td>
                 </tr>
             `;
-        });
+        }).join('');
 
-        // Frappes (Tableau détaillé)
-        const fra = stats.frappes || {};
         const fraTypes = [
-            { key: 'classique', label: 'Classique' },
-            { key: 'attaque', label: 'Attaque' },
-            { key: 'picada', label: 'Picada' },
-            { key: 'dejada', label: 'Dejada' },
-            { key: 'txikTxak', label: 'Txik Txak' },
-            { key: 'txula', label: 'Txula' },
-            { key: 'cortada', label: 'Cortada' },
-            { key: 'gaucheGauche', label: 'Gauche gauche' },
-            { key: 'gaucheDroite', label: 'Gauche droite' },
-            { key: 'murs2', label: '2 Murs' }
+            { key: 'frappesClassiques', imbriqueKey: 'classique', label: 'Classique' },
+            { key: 'frappesAttaque', imbriqueKey: 'attaque', label: 'Attaque' },
+            { key: 'picada', imbriqueKey: 'picada', label: 'Picada' },
+            { key: 'dejada', imbriqueKey: 'dejada', label: 'Dejada' },
+            { key: 'txikTxak', imbriqueKey: 'txikTxak', label: 'Txik Txak' },
+            { key: 'txula', imbriqueKey: 'txula', label: 'Txula' },
+            { key: 'cortada', imbriqueKey: 'cortada', label: 'Cortada' },
+            { key: 'gaucheGauche', imbriqueKey: 'gaucheGauche', label: 'Gauche gauche' },
+            { key: 'gaucheDroite', imbriqueKey: 'gaucheDroite', label: 'Gauche droite' },
+            { key: 'deuxMurs', imbriqueKey: 'murs2', label: '2 Murs' }
         ];
 
-        let totalFraTot = 0;
-        fraTypes.forEach(f => { totalFraTot += Number(fra[f.key]?.tot || fra[f.key] || 0); });
+        const frasLus = fraTypes.map(f => ({ ...f, ...lireFrappe(stats, f.key, f.imbriqueKey) }));
+        const totalFraTot = frasLus.reduce((acc, f) => acc + f.tot, 0);
 
-        let fraHtml = '';
-        fraTypes.forEach(f => {
-            const val = fra[f.key] || {};
-            const tot = Number(val.tot || val || 0);
-            const pct = totalFraTot > 0 ? Math.round((tot / totalFraTot) * 100) : 0;
-            const pos = Number(val.pos || 0);
-            const neutre = Number(val.neutre || 0);
-            const neg = Number(val.neg || 0);
-
-            fraHtml += `
+        const fraHtml = frasLus.map(f => {
+            const pct = totalFraTot > 0 ? Math.round((f.tot / totalFraTot) * 100) : 0;
+            return `
                 <tr>
                     <td class="text-left" style="font-weight:600;">${f.label}</td>
-                    <td>${tot}</td>
+                    <td>${f.tot}</td>
                     <td>${pct}%</td>
-                    <td class="text-green">${pos}</td>
-                    <td>${neutre}</td>
-                    <td><span class="text-red">${neg}</span></td>
+                    <td class="text-green">${f.pos}</td>
+                    <td>${f.neutre}</td>
+                    <td><span class="text-red">${f.neg}</span></td>
                 </tr>
             `;
-        });
+        }).join('');
 
         document.getElementById('statsParPartieContenu').innerHTML = `
-            <!-- Pelotes & Points -->
             <div class="stat-card">
                 <div class="stat-card-title">🎾 Pelotes & Points (${nomJoueurStr})</div>
                 <table class="stats-table">
@@ -460,7 +490,6 @@
                 </table>
             </div>
 
-            <!-- Buts -->
             <div class="stat-card">
                 <div class="stat-card-title">🎯 Buts</div>
                 <table class="stats-table">
@@ -487,7 +516,6 @@
                 </table>
             </div>
 
-            <!-- Répartition des échanges -->
             <div class="stat-card">
                 <div class="stat-card-title">📊 Répartition des échanges</div>
                 <div class="side-bar-container">
@@ -502,7 +530,6 @@
                 </div>
             </div>
 
-            <!-- Réceptions -->
             <div class="stat-card">
                 <div class="stat-card-title">📥 Réceptions</div>
                 <table class="stats-table">
@@ -521,7 +548,6 @@
                 </table>
             </div>
 
-            <!-- Frappes -->
             <div class="stat-card">
                 <div class="stat-card-title">⚡ Frappes</div>
                 <table class="stats-table">
@@ -552,16 +578,16 @@
 
         listeMatchsJoueur.forEach(m => {
             const stats = statsParMatchGlobal[m.id] || {};
-            tPelotes += Number(stats.pelotesJouees || stats.pelotes || 0);
-            tPelPart += Number(stats.totalPartiePelotes || 300);
-            tGagnes += Number(stats.pointsGagnes || stats.gagnes || 0);
-            tGagPart += Number(stats.totalPartieGagnes || 20);
-            tPerdus += Number(stats.pointsPerdus || stats.perdus || 0);
-            tPerPart += Number(stats.totalPartiePerdus || 20);
-            tButs += Number(stats.butsTotal || 0);
-            tAce += Number(stats.ace || 0);
-            tFalta += Number(stats.falta || 0);
-            sumCoupDroit += Number(stats.coupDroitPct || stats.coupDroit || 50);
+            tPelotes += Number(stats.pelotesJouees ?? stats.pelotes ?? 0);
+            tPelPart += Number(stats.pelotesTotales ?? stats.totalPartiePelotes ?? 0);
+            tGagnes += Number(stats.ptsGagnes ?? stats.pointsGagnes ?? stats.gagnes ?? 0);
+            tGagPart += Number(stats.ptsGagnesTotaux ?? stats.totalPartieGagnes ?? 0);
+            tPerdus += Number(stats.ptsPerdus ?? stats.pointsPerdus ?? stats.perdus ?? 0);
+            tPerPart += Number(stats.ptsPerdusTotaux ?? stats.totalPartiePerdus ?? 0);
+            tButs += Number(stats.butsTotal ?? 0);
+            tAce += Number(stats.butsAce ?? stats.ace ?? 0);
+            tFalta += Number(stats.butsFalta ?? stats.falta ?? 0);
+            sumCoupDroit += Number(stats.coupDroitGlobalPct ?? stats.coupDroitPct ?? stats.coupDroit ?? 50);
         });
 
         const pctPelGlobal = tPelPart > 0 ? Math.round((tPelotes / tPelPart) * 100) : 0;
@@ -644,7 +670,6 @@
 
     window.ouvrirFormulaireEdition = function() {
         if (!matchActuelId) return;
-        const match = listeMatchsJoueur.find(m => m.id === matchActuelId);
         const stats = statsParMatchGlobal[matchActuelId] || {};
 
         const container = document.getElementById('editFormContainer');
@@ -653,18 +678,18 @@
             <div class="edit-form-card">
                 <h4>Modifier les statistiques</h4>
                 <label>Pelotes jouées</label>
-                <input type="number" id="editPelotes" value="${stats.pelotesJouees || stats.pelotes || 0}">
+                <input type="number" id="editPelotes" value="${stats.pelotesJouees ?? stats.pelotes ?? 0}">
                 <label>Points gagnés</label>
-                <input type="number" id="editGagnes" value="${stats.pointsGagnes || stats.gagnes || 0}">
+                <input type="number" id="editGagnes" value="${stats.ptsGagnes ?? stats.pointsGagnes ?? stats.gagnes ?? 0}">
                 <label>Points perdus</label>
-                <input type="number" id="editPerdus" value="${stats.pointsPerdus || stats.perdus || 0}">
+                <input type="number" id="editPerdus" value="${stats.ptsPerdus ?? stats.pointsPerdus ?? stats.perdus ?? 0}">
                 <div class="edit-form-buttons">
                     <button class="btn-save" onclick="sauvegarderModification()">Enregistrer</button>
                     <button class="btn-cancel" onclick="document.getElementById('editFormContainer').style.display='none'">Annuler</button>
                 </div>
             </div>
         `;
-    }
+    };
 
     window.sauvegarderModification = async function() {
         if (!matchActuelId) return;
@@ -674,7 +699,9 @@
 
         if (!statsParMatchGlobal[matchActuelId]) statsParMatchGlobal[matchActuelId] = {};
         statsParMatchGlobal[matchActuelId].pelotesJouees = newPelotes;
+        statsParMatchGlobal[matchActuelId].ptsGagnes = newGagnes;
         statsParMatchGlobal[matchActuelId].pointsGagnes = newGagnes;
+        statsParMatchGlobal[matchActuelId].ptsPerdus = newPerdus;
         statsParMatchGlobal[matchActuelId].pointsPerdus = newPerdus;
 
         try {
@@ -685,21 +712,24 @@
             const matchSnap = await getDoc(matchRef);
             if (matchSnap.exists()) {
                 const data = matchSnap.data();
-                if (!data.statsJoueurs) data.statsJoueurs = {};
-                // Identifier la clé du joueur dans Firestore
+                const champCible = data.statsParJoueur ? 'statsParJoueur' : 'statsJoueurs';
+                if (!data[champCible]) data[champCible] = {};
+
                 let targetKey = playerId;
-                for (const k in data.statsJoueurs) {
-                    if (k.toLowerCase() === playerId.toLowerCase() || k.toLowerCase().includes(window.joueurActuel.nom?.toLowerCase() || "")) {
+                for (const k in data[champCible]) {
+                    if (k.toLowerCase() === playerId.toLowerCase() || (window.joueurActuel.nom && k.toLowerCase().includes(window.joueurActuel.nom.toLowerCase()))) {
                         targetKey = k;
                         break;
                     }
                 }
-                if (!data.statsJoueurs[targetKey]) data.statsJoueurs[targetKey] = {};
-                data.statsJoueurs[targetKey].pelotesJouees = newPelotes;
-                data.statsJoueurs[targetKey].pointsGagnes = newGagnes;
-                data.statsJoueurs[targetKey].pointsPerdus = newPerdus;
+                if (!data[champCible][targetKey]) data[champCible][targetKey] = {};
+                data[champCible][targetKey].pelotesJouees = newPelotes;
+                data[champCible][targetKey].ptsGagnes = newGagnes;
+                data[champCible][targetKey].pointsGagnes = newGagnes;
+                data[champCible][targetKey].ptsPerdus = newPerdus;
+                data[champCible][targetKey].pointsPerdus = newPerdus;
 
-                await updateDoc(matchRef, { statsJoueurs: data.statsJoueurs });
+                await updateDoc(matchRef, { [champCible]: data[champCible] });
             }
             document.getElementById('editFormContainer').style.display = 'none';
             changerPartieStats(matchActuelId);
@@ -708,7 +738,7 @@
             console.error("Erreur lors de la sauvegarde :", e);
             alert("Erreur lors de l'enregistrement de la modification.");
         }
-    }
+    };
 
     window.supprimerPartieActive = async function() {
         if (!matchActuelId) return;
@@ -722,13 +752,14 @@
             const matchSnap = await getDoc(matchRef);
             if (matchSnap.exists()) {
                 const data = matchSnap.data();
-                if (data.statsJoueurs) {
-                    for (const k in data.statsJoueurs) {
-                        if (k.toLowerCase() === playerId.toLowerCase() || k.toLowerCase().includes(window.joueurActuel.nom?.toLowerCase() || "")) {
-                            delete data.statsJoueurs[k];
+                const champCible = data.statsParJoueur ? 'statsParJoueur' : 'statsJoueurs';
+                if (data[champCible]) {
+                    for (const k in data[champCible]) {
+                        if (k.toLowerCase() === playerId.toLowerCase() || (window.joueurActuel.nom && k.toLowerCase().includes(window.joueurActuel.nom.toLowerCase()))) {
+                            delete data[champCible][k];
                         }
                     }
-                    await updateDoc(matchRef, { statsJoueurs: data.statsJoueurs });
+                    await updateDoc(matchRef, { [champCible]: data[champCible] });
                 }
             }
             listeMatchsJoueur = listeMatchsJoueur.filter(m => m.id !== matchActuelId);
@@ -738,7 +769,7 @@
             console.error("Erreur suppression :", e);
             alert("Erreur lors de la suppression.");
         }
-    }
+    };
 
     chargerDonnees();
 </script>
