@@ -272,7 +272,7 @@
         try {
             const joueursSnap = await getDocs(collection(db, "joueurs"));
             joueursSnap.forEach((docSnap) => {
-                window.tousLesJoueurs.push({ id: docSnap.id, ...docSnap.data() });
+                window.tousLesJoueurs.push({ ...docSnap.data(), id: docSnap.id });
             });
         } catch (error) {
             console.error("Erreur lors de la récupération des joueurs sur Firebase :", error);
@@ -580,12 +580,20 @@
         const prenomJoueur = (joueur.prenom || "").trim().toLowerCase();
         const nomComplet1 = `${prenomJoueur} ${nomJoueur}`.trim();
         const nomComplet2 = `${nomJoueur} ${prenomJoueur}`.trim();
+        const joueurIdStr = String(joueur.id || "").trim().toLowerCase();
 
         return listeMatchs.map((match, index) => {
             let sourceBrute = {};
             
             if (match.statsParJoueur) {
-                let foundKey = Object.keys(match.statsParJoueur).find(k => {
+                const cles = Object.keys(match.statsParJoueur);
+                // 1) correspondance stricte sur l'ID du document joueur (ou l'id de l'URL)
+                let foundKey = cles.find(k => {
+                    const kl = String(k).trim().toLowerCase();
+                    return (joueurIdStr && kl === joueurIdStr) || (currentIdStr && kl === currentIdStr);
+                });
+                // 2) sinon, anciennes correspondances par nom
+                if (!foundKey) foundKey = cles.find(k => {
                     const keyLower = String(k).trim().toLowerCase();
                     return keyLower === currentIdStr || 
                            keyLower === currentNomUrl || 
@@ -711,11 +719,12 @@
         const prenomRecherche = (joueur.prenom || "").toLowerCase().trim();
         const nc1 = `${prenomRecherche} ${nomRecherche}`.trim();
         const nc2 = `${nomRecherche} ${prenomRecherche}`.trim();
+        const joueurIdStr = String(joueur.id || "").trim().toLowerCase();
         
         if (m.statsParJoueur) {
             for (let key in m.statsParJoueur) {
                 const kLower = String(key).trim().toLowerCase();
-                if (kLower === currentIdStr || kLower === currentNomStr || kLower === nomRecherche || kLower === prenomRecherche || kLower === nc1 || kLower === nc2 || (nomRecherche && kLower.includes(nomRecherche))) {
+                if ((joueurIdStr && kLower === joueurIdStr) || kLower === currentIdStr || kLower === currentNomStr || kLower === nomRecherche || kLower === prenomRecherche || kLower === nc1 || kLower === nc2 || (nomRecherche && kLower.includes(nomRecherche))) {
                     return true;
                 }
             }
