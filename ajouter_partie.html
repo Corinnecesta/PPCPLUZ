@@ -538,6 +538,7 @@
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, collection, doc, setDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyBTujsGZneEGx1_V27zgRNf9-qM9zFFHQA",
@@ -551,12 +552,21 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const auth = getAuth(app);
 
     window.dbCloud = db;
     window.setDocCloud = setDoc;
     window.docCloud = doc;
     window.collectionCloud = collection;
     window.getDocs = getDocs;
+    window.authCloud = auth;
+
+    window.authPret = new Promise((resolve) => {
+        const stop = onAuthStateChanged(auth, (user) => {
+            stop();
+            resolve(user || null);
+        });
+    });
 </script>
 
 <script>
@@ -615,6 +625,10 @@
             joueursData.forEach(j => {
                 listePole.push({ id: j.id, prenom: j.prenom, nom: j.nom });
             });
+        }
+
+        if (window.authPret) {
+            await window.authPret;
         }
 
         let tentatives = 0;
@@ -973,14 +987,20 @@
     async function enregistrerPartie(event) {
         event.preventDefault();
 
-        if (!window.dbCloud) {
-            alert("Connexion au cloud en cours de chargement, réessayez dans une seconde.");
-            return;
-        }
-
         const btnSubmit = document.getElementById('btnSubmitForm');
         btnSubmit.disabled = true;
         btnSubmit.textContent = "Enregistrement en cours...";
+
+        if (window.authPret) {
+            await window.authPret;
+        }
+
+        if (!window.dbCloud) {
+            alert("Connexion au cloud en cours de chargement, réessayez dans une seconde.");
+            btnSubmit.disabled = false;
+            btnSubmit.textContent = "💾 Enregistrer et notifier tous les membres";
+            return;
+        }
 
         sauvegarderEtatActuel();
 
@@ -1030,16 +1050,14 @@
             resultat: resultat,
             titre: titreUser !== "" ? titreUser : `${competition} — ${lieu} (${date})`,
             statsParJoueur: statsParJoueurObj,
-            ...(window.aiaEquipeStats || {}),   // stats d'équipe issues de l'import AIA (page « Statistique de la partie »)
+            ...(window.aiaEquipeStats || {}),
             createdAt: new Date().toISOString()
         };
 
         try {
-            // 1. Enregistrement propre dans Firestore[cite: 4]
             const idPropre = `${nettoyerPourId(competition)}_${nettoyerPourId(equipe1)}_${date.replace(/\//g, '-')}`;
             await window.setDocCloud(window.docCloud(window.dbCloud, "matchs", idPropre), nouveauMatch);
 
-            // 2. Écriture du signal dans notifications_log pour déclencher la Cloud Function FCM
             await window.setDocCloud(window.docCloud(window.dbCloud, "notifications_log", "notif_" + Date.now()), {
                 titre: `🎯 Nouvelle partie : ${competition}`,
                 corps: `${equipe1} vs ${equipe2} (${date})`,
@@ -1112,7 +1130,6 @@ function construire(rows){
       FRA.forEach(function(t,k){var x=o.f[t[0]];D[t[0]+"Total"]=x[0];D[t[0]+"Pos"]=x[1];D[t[0]+"Neutre"]=x[2];D[t[0]+"Neg"]=x[3];if(k>0)for(var j=0;j<4;j++)att[j]+=x[j]});
       D.frappesAttaqueTotal=att[0];D.frappesAttaquePos=att[1];D.frappesAttaqueNeutre=att[2];D.frappesAttaqueNeg=att[3];
       J[i]={pre:o.pre,nom:o.nom,d:D}})});
-  // ---- Stats par équipe (page « Statistique de la partie ») : somme des joueurs de chaque équipe ----
   var RMAP={aire:"aire",bote:"bote",boteCorrido:"bcorr",botePronto:"bpro",erebote:"ere",pumpa:"pumpa"};
   var FMAP={frappesClassiques:"clas",picada:"pic",dejada:"dej",txikTxak:"txik",txula:"txu",cortada:"cort",gaucheGauche:"gg",gaucheDroite:"gd",deuxMurs:"2m"};
   var ES={};
@@ -1124,7 +1141,6 @@ function construire(rows){
       for(var k=0;k<5;k++)bu[k]+=o.b[k];
       REC.forEach(function(t){var x=o.r[t[0]],m=RMAP[t[0]];ajouter("r"+n+"_"+m+"_t",x[0]);ajouter("r"+n+"_"+m+"_p",x[1]);ajouter("r"+n+"_"+m+"_m",x[2]);rT+=x[0];rN+=x[2]});
       FRA.forEach(function(t){var x=o.f[t[0]],m=FMAP[t[0]];ajouter("f"+n+"_"+m+"_t",x[0]);ajouter("f"+n+"_"+m+"_p",x[1]);ajouter("f"+n+"_"+m+"_n",x[2]);ajouter("f"+n+"_"+m+"_m",x[3]);fT+=x[0];fN+=x[3]})});
-    // Dans la page « Statistique de la partie », le champ « _ar » est étiqueté « Avant » et « _av » « Arrière »
     ES["b"+n+"_ace"]=bu[2];ES["b"+n+"_ar"]=bu[1];ES["b"+n+"_av"]=bu[0];ES["b"+n+"_pasa"]=bu[3];ES["b"+n+"_falta"]=bu[4];
     ES["rec_res"+n]=resume(rT-rN,rT);ES["fra_res"+n]=resume(fT-fN,fT);
   });
