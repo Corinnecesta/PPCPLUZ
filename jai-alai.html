@@ -100,6 +100,7 @@
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
     import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyBTujsGZneEGx1_V27zgRNf9-qM9zFFHQA",
@@ -113,6 +114,15 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    window.authCloud = auth;
+    window.authPret = new Promise((resolve) => {
+        const stop = onAuthStateChanged(auth, (user) => {
+            stop();
+            resolve(user || null);
+        });
+    });
 
     const COMPETITION_CIBLE = "Jai Alai League";
 
@@ -137,6 +147,10 @@
         container.innerHTML = `<div class="no-result">Chargement des matchs...</div>`;
 
         try {
+            if (window.authPret) {
+                await window.authPret;
+            }
+
             tousLesMatchsFiltres = [];
 
             const qMatchs = query(collection(db, "matchs"), where("competition", "==", COMPETITION_CIBLE));
