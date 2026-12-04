@@ -204,7 +204,7 @@
 
 <div class="mobile-container">
     <div class="top-header">
-        <img src="logoce.png" alt="Logo Cesta Punta" class="logo-img">
+        <img src="logoce.png" alt="Logo Cesta Punta" class="logo-img" onerror="this.style.display='none'">
         <div class="header-actions">
             <a href="accueil.html" class="home-btn" title="Retour à l'accueil">🏠</a>
             <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Changer de thème">🌙</button>
@@ -304,7 +304,7 @@
     });
 
     const urlParams = new URLSearchParams(window.location.search);
-    const playerId = urlParams.get('id') || "autre";
+    const playerId = urlParams.get('id') || urlParams.get('joueurId') || "autre";
     const matchIdParam = urlParams.get('idMatch');
 
     const htmlElement = document.documentElement;
@@ -344,6 +344,14 @@
         }
     }
 
+    function normaliserTexte(str) {
+        return String(str || "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .trim();
+    }
+
     function calculerAge(dateNaissanceStr) {
         if (!dateNaissanceStr) return "N/C";
         const parties = dateNaissanceStr.split('/');
@@ -373,7 +381,7 @@
 
     function parseDateMatch(dateStr) {
         if (!dateStr) return new Date(0);
-        const cleanStr = dateStr.replace(/-/g, '/');
+        const cleanStr = String(dateStr).replace(/-/g, '/');
         const parts = cleanStr.split('/');
         if (parts.length === 3) {
             return new Date(parts[2], parts[1] - 1, parts[0]);
@@ -419,11 +427,19 @@
             playerId,
             jObj?.id,
             jObj?.firebaseId,
-            jObj?.docId
-        ].filter(Boolean).map(v => String(v).trim().toLowerCase());
-        const nom = String(jObj?.nom || "").trim().toLowerCase();
-        const prenom = String(jObj?.prenom || "").trim().toLowerCase();
+            jObj?.docId,
+            jObj?.cleStats,
+            jObj?.code,
+            jObj?.uid,
+            jObj?.slug
+        ].filter(Boolean).map(v => normaliserTexte(v));
+
+        const nom = normaliserTexte(jObj?.nom || "");
+        const prenom = normaliserTexte(jObj?.prenom || "");
         const nomComplet = `${prenom} ${nom}`.trim();
+        const nomSlug = nom.replace(/[^a-z0-9]+/g, "_");
+        if (nomSlug && !ids.includes(nomSlug)) ids.push(nomSlug);
+
         return { ids, nom, prenom, nomComplet };
     }
 
@@ -431,13 +447,14 @@
         if (!dicoStats || typeof dicoStats !== 'object') return null;
         const { ids, nom, prenom, nomComplet } = obtenirCandidatsJoueur(jObj);
 
-        for (const id of ids) {
-            if (dicoStats[id]) return { stats: dicoStats[id], cle: id };
+        for (const key in dicoStats) {
+            if (ids.includes(normaliserTexte(key))) {
+                return { stats: dicoStats[key], cle: key };
+            }
         }
         for (const key in dicoStats) {
-            const k = String(key).trim().toLowerCase();
+            const k = normaliserTexte(key);
             if (
-                ids.includes(k) ||
                 (nomComplet && k === nomComplet) ||
                 (nom && (k === nom || k.includes(nom))) ||
                 (prenom && k === prenom)
@@ -453,8 +470,8 @@
         if (extraireStatsJoueurDico(dicoStats, joueur)) return true;
 
         const { nom, prenom } = obtenirCandidatsJoueur(joueur);
-        const e1 = (m.equipe1 || "").toLowerCase();
-        const e2 = (m.equipe2 || "").toLowerCase();
+        const e1 = normaliserTexte(m.equipe1 || "");
+        const e2 = normaliserTexte(m.equipe2 || "");
 
         return (nom && (e1.includes(nom) || e2.includes(nom))) ||
                (prenom && (e1.includes(prenom) || e2.includes(prenom)));
@@ -462,8 +479,8 @@
 
     function getEquipeJoueur(m) {
         const { nom, prenom } = obtenirCandidatsJoueur(joueur);
-        const e1 = (m.equipe1 || "").toLowerCase();
-        const e2 = (m.equipe2 || "").toLowerCase();
+        const e1 = normaliserTexte(m.equipe1 || "");
+        const e2 = normaliserTexte(m.equipe2 || "");
 
         const dansE1 = (nom && e1.includes(nom)) || (prenom && e1.includes(prenom));
         const dansE2 = (nom && e2.includes(nom)) || (prenom && e2.includes(prenom));
@@ -477,6 +494,14 @@
     let listeMatchsJoueur = [];
     let statsParMatchGlobal = {};
     let matchActifId = null;
+    let instancesGraphiques = {};
+
+    function detruireGraphique(idCanvas) {
+        if (instancesGraphiques[idCanvas]) {
+            instancesGraphiques[idCanvas].destroy();
+            delete instancesGraphiques[idCanvas];
+        }
+    }
 
     async function initialiserPageJoueur() {
         try {
@@ -489,15 +514,23 @@
             } else {
                 const joueursSnap = await getDocs(collection(db, "joueurs"));
                 let joueurTrouve = null;
-                joueursSnap.forEach((docSnap) => {
-                    const data = docSnap.data();
-                    const docId = docSnap.id.toLowerCase();
-                    const paramId = playerId.toLowerCase();
-                    const nomJoueur = (data.nom || "").toLowerCase();
-                    const prenomJoueur = (data.prenom || "").toLowerCase();
+                const paramNorm = normaliserTexte(playerId);
 
-                    if (docId === paramId || nomJoueur.includes(paramId) || prenomJoueur.includes(paramId)) {
-                        joueurTrouve = { id: docSnap.id, ...data };
+                joueursSnap.forEach((dSnap) => {
+                    if (joueurTrouve) return;
+                    const data = dSnap.data();
+                    const docIdNorm = normaliserTexte(dSnap.id);
+                    const nomNorm = normaliserTexte(data.nom || "");
+                    const prenomNorm = normaliserTexte(data.prenom || "");
+                    const completNorm = `${prenomNorm} ${nomNorm}`.trim();
+
+                    if (
+                        docIdNorm === paramNorm ||
+                        (nomNorm && nomNorm === paramNorm) ||
+                        (completNorm && completNorm === paramNorm) ||
+                        (nomNorm && nomNorm.includes(paramNorm))
+                    ) {
+                        joueurTrouve = { id: dSnap.id, ...data };
                     }
                 });
 
@@ -505,21 +538,25 @@
                     joueur = joueurTrouve;
                 } else if (typeof joueursData !== 'undefined') {
                     joueur = joueursData.find(j => {
-                        const p = playerId.toLowerCase();
-                        return String(j.id || '').toLowerCase() === p ||
-                               String(j.nom || '').toLowerCase() === p ||
-                               `${String(j.prenom || '').toLowerCase()} ${String(j.nom || '').toLowerCase()}`.trim() === p;
+                        const p = normaliserTexte(playerId);
+                        return normaliserTexte(j.id || '') === p ||
+                               normaliserTexte(j.nom || '') === p ||
+                               normaliserTexte(`${j.prenom || ''} ${j.nom || ''}`) === p;
                     });
                 }
             }
 
             if (!joueur) {
-                joueur = { id: playerId, prenom: "", nom: playerId, club: "Cesta Punta", photo: "logoce.png" };
+                const estNomSimple = !/^[a-zA-Z0-9]{15,}$/.test(playerId);
+                const nomAffiche = estNomSimple
+                    ? playerId.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
+                    : playerId;
+                joueur = { id: playerId, prenom: "", nom: nomAffiche, club: "Cesta Punta", photo: "logoce.png" };
             }
 
             document.getElementById('playerProfileContainer').innerHTML = `
                 <div class="profile-card">
-                    <img src="${joueur.photo || 'logoce.png'}" alt="${joueur.nom}" class="profile-photo" onerror="this.src='logoce.png'">
+                    <img src="${joueur.photo || 'logoce.png'}" alt="${joueur.nom || ''}" class="profile-photo" onerror="this.src='logoce.png'">
                     <div class="profile-name">${joueur.prenom || ''} ${joueur.nom || ''}</div>
                     <div class="profile-club">${joueur.club || joueur.pays || ''}</div>
                     <div class="profile-details-grid">
@@ -536,9 +573,9 @@
             listeMatchsJoueur = [];
             statsParMatchGlobal = {};
 
-            let tousLesMatchsBruts = [];
-            matchsSnap.forEach((docSnap) => {
-                tousLesMatchsBruts.push({ id: docSnap.id, ...docSnap.data() });
+            const tousLesMatchsBruts = [];
+            matchsSnap.forEach((dSnap) => {
+                tousLesMatchsBruts.push({ id: dSnap.id, ...dSnap.data() });
             });
 
             const matchsDuJoueur = tousLesMatchsBruts.filter(m => estMatchDuJoueur(m));
@@ -588,6 +625,8 @@
                 const contentElPremier = document.getElementById(`comp_full_content_${safeKeyPremier}`);
                 if (contentElPremier) contentElPremier.classList.add('open');
                 changerPartieSelectionnee(premierMatch.id);
+            } else if (listeMatchsJoueur.length === 0) {
+                document.getElementById('detailsPartieContainer').innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 20px;">Aucune partie enregistrée pour ce joueur.</div>`;
             }
 
             if (document.getElementById('subTabTotales').classList.contains('active')) {
@@ -658,7 +697,7 @@
             groupCompetitions[comp].sort((a, b) => parseDateMatch(b.date) - parseDateMatch(a.date));
         });
 
-        let competitionsTriees = [...ordreCompetitions];
+        const competitionsTriees = [...ordreCompetitions];
         Object.keys(groupCompetitions).forEach(comp => {
             if (!competitionsTriees.includes(comp)) {
                 competitionsTriees.push(comp);
@@ -736,7 +775,7 @@
             }
             changerPartieSelectionnee(matchIdParam);
         }
-    };
+    }
 
     function calcPct(valeur, total) {
         if (!total || total === 0) return '0%';
@@ -817,7 +856,7 @@
         ];
 
         const totalFrappesGlobal = typesFrappes.reduce((acc, f) => acc + f.total, 0);
-        let htmlFrappesRows = typesFrappes.map(f => genererLigneTableauFrappes(f.nom, f.total, totalFrappesGlobal, f.pos, f.neutre, f.neg)).join('');
+        const htmlFrappesRows = typesFrappes.map(f => genererLigneTableauFrappes(f.nom, f.total, totalFrappesGlobal, f.pos, f.neutre, f.neg)).join('');
 
         document.getElementById('detailsPartieContainer').innerHTML = `
             <div class="full-match-title-box">
@@ -909,7 +948,8 @@
     function creerGraphiquePointsPartie(gagnes, perdus) {
         const ctx = document.getElementById('chartPointsPartie');
         if (!ctx) return;
-        new Chart(ctx, {
+        detruireGraphique('chartPointsPartie');
+        instancesGraphiques['chartPointsPartie'] = new Chart(ctx, {
             type: 'doughnut',
             data: {
                 labels: ['Gagnés', 'Perdus'],
@@ -932,7 +972,8 @@
     function creerGraphiqueReceptionsPartie(dataValues) {
         const ctx = document.getElementById('chartReceptionsPartie');
         if (!ctx) return;
-        new Chart(ctx, {
+        detruireGraphique('chartReceptionsPartie');
+        instancesGraphiques['chartReceptionsPartie'] = new Chart(ctx, {
             type: 'bar',
             data: {
                 labels: ['Aire', 'Bote', 'Corrido', 'Pronto', 'Erebote', 'Pumpa'],
@@ -958,10 +999,11 @@
     function creerGraphiqueFrappesPartie(typesFrappes) {
         const ctx = document.getElementById('chartFrappesPartie');
         if (!ctx) return;
+        detruireGraphique('chartFrappesPartie');
         const labels = typesFrappes.map(f => f.nom);
         const dataTotaux = typesFrappes.map(f => f.total);
 
-        new Chart(ctx, {
+        instancesGraphiques['chartFrappesPartie'] = new Chart(ctx, {
             type: 'bar',
             data: {
                 labels: labels,
@@ -1345,8 +1387,8 @@
         const totalReceptionsGlobal = aireTot + boteTot + boteCorridoTot + boteProntoTot + ereboteTot + pumpaTot;
         const totalFrappesGlobal = Object.values(cumulFrappes).reduce((acc, f) => acc + f.total, 0);
 
-        let htmlFrappesRows = Object.keys(cumulFrappes).map(nom => {
-            let f = cumulFrappes[nom];
+        const htmlFrappesRows = Object.keys(cumulFrappes).map(nom => {
+            const f = cumulFrappes[nom];
             return genererLigneTableauFrappes(nom, f.total, totalFrappesGlobal, f.pos, f.neutre, f.neg);
         }).join('');
 
@@ -1354,7 +1396,7 @@
         if (!containerTotales) return;
 
         containerTotales.innerHTML = `
-            <div class="full-match-title-box">Cumul global pour ${joueur.prenom} ${joueur.nom} (${nb} parties)</div>
+            <div class="full-match-title-box">Cumul global pour ${joueur.prenom || ''} ${joueur.nom || ''} (${nb} parties)</div>
             
             <div class="card-item">
                 <div class="item-title">🥎 Pelotes & Points (Cumul)</div>
@@ -1427,7 +1469,8 @@
     function creerGraphiquePointsTotales(gagnes, perdus) {
         const ctx = document.getElementById('chartPointsTotales');
         if (!ctx) return;
-        new Chart(ctx, {
+        detruireGraphique('chartPointsTotales');
+        instancesGraphiques['chartPointsTotales'] = new Chart(ctx, {
             type: 'doughnut',
             data: {
                 labels: ['Total Gagnés', 'Total Perdus'],
@@ -1450,7 +1493,8 @@
     function creerGraphiqueReceptionsTotales(dataValues) {
         const ctx = document.getElementById('chartReceptionsTotales');
         if (!ctx) return;
-        new Chart(ctx, {
+        detruireGraphique('chartReceptionsTotales');
+        instancesGraphiques['chartReceptionsTotales'] = new Chart(ctx, {
             type: 'bar',
             data: {
                 labels: ['Aire', 'Bote', 'Corrido', 'Pronto', 'Erebote', 'Pumpa'],
@@ -1476,10 +1520,11 @@
     function creerGraphiqueFrappesTotales(cumulFrappes) {
         const ctx = document.getElementById('chartFrappesTotales');
         if (!ctx) return;
+        detruireGraphique('chartFrappesTotales');
         const labels = Object.keys(cumulFrappes);
         const dataTotaux = labels.map(nom => cumulFrappes[nom].total);
 
-        new Chart(ctx, {
+        instancesGraphiques['chartFrappesTotales'] = new Chart(ctx, {
             type: 'bar',
             data: {
                 labels: labels,

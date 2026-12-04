@@ -148,11 +148,6 @@
             box-shadow: 0 2px 8px rgba(0,0,0,0.1);
         }
 
-        .match-actions-bar { display: flex; gap: 8px; margin-bottom: 12px; }
-        .btn-action-edit, .btn-action-delete { flex: 1; padding: 8px; border-radius: 8px; font-size: 0.75rem; font-weight: 600; cursor: pointer; border: none; transition: opacity 0.2s; }
-        .btn-action-edit { background-color: #f59e0b; color: #fff; }
-        .btn-action-delete { background-color: #ef4444; color: #fff; }
-
         .home-btn {
             width: 38px;
             height: 38px;
@@ -192,7 +187,7 @@
 
 <div class="mobile-container">
     <div class="top-header">
-        <img src="logoce.png" alt="Logo Cesta Punta" class="logo-img">
+        <img src="logoce.png" alt="Logo Cesta Punta" class="logo-img" onerror="this.style.display='none'">
         <div class="header-actions">
             <a href="accueil.html" class="home-btn" title="Retour à l'accueil">🏠</a>
             <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Changer de thème">🌙</button>
@@ -264,7 +259,7 @@
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, collection, getDocs, doc, getDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getFirestore, collection, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
     const firebaseConfig = {
@@ -422,7 +417,11 @@
             playerId,
             jObj?.id,
             jObj?.firebaseId,
-            jObj?.docId
+            jObj?.docId,
+            jObj?.cleStats,
+            jObj?.code,
+            jObj?.uid,
+            jObj?.slug
         ].filter(Boolean).map(v => String(v).trim().toLowerCase());
         const nom = String(jObj?.nom || "").trim().toLowerCase();
         const prenom = String(jObj?.prenom || "").trim().toLowerCase();
@@ -451,217 +450,6 @@
         if (dansE1 && !dansE2) return 1;
         if (dansE2 && !dansE1) return 2;
         return 1;
-    }
-
-    function extraireLieuMatch(match, sourceBrute) {
-        return String(match.lieu || match.fronton || match.ville || sourceBrute.lieu || "").trim();
-    }
-
-    function extraireAnneeMatch(match, sourceBrute) {
-        const raw = String(match.date || match.annee || sourceBrute.date || "");
-        const match4Digits = raw.match(/\b(19|20)\d{2}\b/);
-        return match4Digits ? match4Digits[0] : "";
-    }
-
-    function formaterLibellePartie(match, idx, resultat, lieuNom) {
-        const dateFormatted = formaterDateFR(match.date);
-        const libelleEquipes = (match.equipe1 && match.equipe2) ? `${match.equipe1} vs ${match.equipe2}` : `Partie ${idx + 1}`;
-        const badgeRes = resultat === 'V' ? '🟢' : (resultat === 'D' ? '🔴' : '⚪');
-        const score1 = match.scoreEquipe1 !== undefined ? match.scoreEquipe1 : (match.equipe1Score ?? match.score1 ?? '');
-        const score2 = match.scoreEquipe2 !== undefined ? match.scoreEquipe2 : (match.equipe2Score ?? match.score2 ?? '');
-        const scoreTexte = (score1 !== '' && score2 !== '') ? ` [${score1} - ${score2}]` : '';
-        return {
-            optionTexte: `${badgeRes} ${libelleEquipes}${scoreTexte}${dateFormatted ? ' • ' + dateFormatted : ''}`,
-            banniereTexte: `${libelleEquipes}${scoreTexte} — ${dateFormatted}${lieuNom ? ' (' + lieuNom + ')' : ''}`
-        };
-    }
-
-    function obtenirMatchsEnrichisPourJoueur(jId, jObj) {
-        const listeMatchs = window.matchsCloudCharges || [];
-        const idsCandidats = [
-            jId,
-            jObj.id,
-            jObj.firebaseId,
-            jObj.docId
-        ].filter(Boolean).map(v => String(v).trim().toLowerCase());
-
-        const nomJoueur = (jObj.nom || "").trim().toLowerCase();
-        const prenomJoueur = (jObj.prenom || "").trim().toLowerCase();
-
-        return listeMatchs.map((match, idx) => {
-            const dicoStats = match.statsParJoueur || match.statsJoueurs || match.statistiques || null;
-            const foundKey = trouverCleStatsJoueur(dicoStats, idsCandidats, nomJoueur, prenomJoueur);
-
-            let sourceBrute = {};
-            if (foundKey) {
-                sourceBrute = { ...(match.stats || {}), ...dicoStats[foundKey] };
-            } else {
-                sourceBrute = { ...(match.stats || {}), ...match };
-            }
-
-            const e1 = (match.equipe1 || "").toLowerCase();
-            const e2 = (match.equipe2 || "").toLowerCase();
-            const estConcerne = Boolean(foundKey) ||
-                                (match.joueurId && idsCandidats.includes(String(match.joueurId).toLowerCase())) ||
-                                (nomJoueur && (e1.includes(nomJoueur) || e2.includes(nomJoueur))) ||
-                                (prenomJoueur && (e1.includes(prenomJoueur) || e2.includes(prenomJoueur)));
-
-            if (!estConcerne) return null;
-
-            let eqJoueur = 1;
-            if ((nomJoueur && e2.includes(nomJoueur)) || (prenomJoueur && e2.includes(prenomJoueur))) {
-                eqJoueur = 2;
-            }
-
-            const s1 = match.scoreEquipe1 !== undefined ? match.scoreEquipe1 : match.equipe1Score;
-            const s2 = match.scoreEquipe2 !== undefined ? match.scoreEquipe2 : match.equipe2Score;
-            const vainqueur = determinerVainqueur(s1, s2);
-            let resultat = 'N';
-            if (vainqueur !== 0) {
-                resultat = (vainqueur === eqJoueur) ? 'V' : 'D';
-            }
-
-            const recPos = Number(sourceBrute.airePositif || 0)
-                + Number(sourceBrute.botePositif || 0)
-                + Number(sourceBrute.boteCorridoPositif || 0)
-                + Number(sourceBrute.boteProntoPositif || 0)
-                + Number(sourceBrute.erebotePositif || 0)
-                + Number(sourceBrute.pumpaPositif || 0);
-
-            const recNeg = Number(sourceBrute.aireNegatif || 0)
-                + Number(sourceBrute.boteNegatif || 0)
-                + Number(sourceBrute.boteCorridoNegatif || 0)
-                + Number(sourceBrute.boteProntoNegatif || 0)
-                + Number(sourceBrute.ereboteNegatif || 0)
-                + Number(sourceBrute.pumpaNegatif || 0);
-
-            const basesTypesFrappes = [
-                'frappesClassiques',
-                'frappesAttaque',
-                'picada',
-                'dejada',
-                'txikTxak',
-                'txula',
-                'cortada',
-                'gaucheGauche',
-                'gaucheDroite',
-                'deuxMurs'
-            ];
-
-            let claPos = Number(sourceBrute.frappesClassiquesPos || sourceBrute.classiquePos || 0);
-            let claNeu = Number(sourceBrute.frappesClassiquesNeutre || sourceBrute.frappesClassiquesNeutres || sourceBrute.classiqueNeutre || 0);
-            let claNeg = Number(sourceBrute.frappesClassiquesNeg || sourceBrute.classiqueNeg || 0);
-            let claTotBrut = Number(sourceBrute.frappesClassiques || sourceBrute.frappesClassiquesTotal || sourceBrute.classique || 0);
-
-            let attPos = Number(sourceBrute.frappesAttaquePos || sourceBrute.attaquePos || 0);
-            let attNeu = Number(sourceBrute.frappesAttaqueNeutre || sourceBrute.frappesAttaqueNeutres || sourceBrute.attaqueNeutre || 0);
-            let attNeg = Number(sourceBrute.frappesAttaqueNeg || sourceBrute.attaqueNeg || 0);
-            let attTotBrut = Number(sourceBrute.frappesAttaque || sourceBrute.frappesAttaqueTotal || sourceBrute.attaque || 0);
-
-            let detPos = 0, detNeu = 0, detNeg = 0;
-            basesTypesFrappes.slice(2).forEach(base => {
-                detPos += Number(sourceBrute[`${base}Pos`] || 0);
-                detNeu += Number(sourceBrute[`${base}Neutre`] || sourceBrute[`${base}Neutres`] || 0);
-                detNeg += Number(sourceBrute[`${base}Neg`] || 0);
-            });
-            if ((attPos + attNeu + attNeg) === 0) {
-                attPos += detPos;
-                attNeu += detNeu;
-                attNeg += detNeg;
-            }
-
-            const frappesPosDetail = claPos + attPos;
-            const frappesNeuDetail = claNeu + attNeu;
-            const frappesNegDetail = claNeg + attNeg;
-
-            const sommeDetailCoups = frappesPosDetail + frappesNeuDetail + frappesNegDetail;
-            const frappesPosGlob = Number(sourceBrute.frappesPositif || sourceBrute.frappesPos || 0);
-            const frappesNeuGlob = Number(sourceBrute.frappesNeutres || sourceBrute.frappesNeutre || 0);
-            const frappesNegGlob = Number(sourceBrute.frappesNegatif || sourceBrute.frappesNeg || 0);
-
-            const frappesPos = sommeDetailCoups > 0 ? frappesPosDetail : frappesPosGlob;
-            const frappesNeutres = sommeDetailCoups > 0 ? frappesNeuDetail : frappesNeuGlob;
-            const frappesNeg = sommeDetailCoups > 0 ? frappesNegDetail : frappesNegGlob;
-
-            const sommeCla = claPos + claNeu + claNeg;
-            const frappesClassiques = claTotBrut > 0 ? claTotBrut : sommeCla;
-            if (claNeu === 0 && frappesClassiques > (claPos + claNeg)) {
-                claNeu = Math.max(0, frappesClassiques - claPos - claNeg);
-            }
-
-            const sommeAtt = attPos + attNeu + attNeg;
-            const frappesAttaque = attTotBrut > 0 ? attTotBrut : sommeAtt;
-            if (attNeu === 0 && frappesAttaque > (attPos + attNeg)) {
-                attNeu = Math.max(0, frappesAttaque - attPos - attNeg);
-            }
-
-            const ptsAmenesRecAdvNeg = Number(
-                sourceBrute.ptsAmenesRecAdvNeg
-                ?? sourceBrute.pointsAmenesRecAdvNeg
-                ?? sourceBrute.ptsAmenesReceptionAdverseNeg
-                ?? sourceBrute.recAdverseNeg
-                ?? 0
-            );
-            const ptsAmenesRecAdvNegTotal = Number(
-                sourceBrute.ptsAmenesRecAdvNegTotal
-                ?? sourceBrute.pointsAmenesRecAdvNegTotal
-                ?? sourceBrute.ptsAmenesRecAdvNegTotaux
-                ?? 50
-            );
-
-            const competitionNom = String(match.competition || match.titre || "Compétition non précisée").trim();
-            const lieuNom = extraireLieuMatch(match, sourceBrute);
-            const anneeNom = extraireAnneeMatch(match, sourceBrute);
-            const libelles = formaterLibellePartie(match, idx, resultat, lieuNom);
-
-            const score1Str = s1 !== undefined && s1 !== null && String(s1).trim() !== '' ? String(s1).trim() : '-';
-            const score2Str = s2 !== undefined && s2 !== null && String(s2).trim() !== '' ? String(s2).trim() : '-';
-            const scoreAffiche = (score1Str !== '-' || score2Str !== '-') ? `${score1Str} - ${score2Str}` : '-';
-
-            const pelotesJouees = Number(sourceBrute.pelotesJouees || sourceBrute.pelotes || 0);
-            const pelotesTotales = Number(sourceBrute.pelotesTotales || 0);
-
-            return {
-                partieId: String(match.id || `partie_${idx}`),
-                competition: competitionNom,
-                lieu: lieuNom,
-                annee: anneeNom,
-                nomPartie: match.titre || competitionNom,
-                datePartie: match.date ? String(match.date).slice(0, 10) : '',
-                equipe1: match.equipe1 || 'Équipe 1',
-                equipe2: match.equipe2 || 'Équipe 2',
-                scoreAffiche,
-                optionTexte: libelles.optionTexte,
-                banniereTexte: libelles.banniereTexte,
-                resultat,
-                stats: {
-                    pelotesJouees,
-                    pelotesTotales,
-                    ptsGagnes: Number(sourceBrute.ptsGagnes || sourceBrute.pointsGagnes || 0),
-                    ptsGagnesTotaux: Number(sourceBrute.ptsGagnesTotaux || 50),
-                    ptsPerdus: Number(sourceBrute.ptsPerdus || sourceBrute.pointsPerdus || 0),
-                    ptsPerdusTotaux: Number(sourceBrute.ptsPerdusTotaux || 50),
-                    butsTotal: Number(sourceBrute.butsTotal || sourceBrute.buts || 0),
-                    butsSurArriere: Number(sourceBrute.butsSurArriere || sourceBrute.butsArriere || sourceBrute.arriere || 0),
-                    butsSurAvant: Number(sourceBrute.butsSurAvant || sourceBrute.butsAvant || sourceBrute.avant || 0),
-                    recPositif: recPos,
-                    recNegatif: recNeg,
-                    frappesPositif: frappesPos,
-                    frappesNeutres: frappesNeutres,
-                    frappesNegatif: frappesNeg,
-                    frappesClassiques: frappesClassiques,
-                    claPositif: claPos,
-                    claNeutres: claNeu,
-                    claNegatif: claNeg,
-                    frappesAttaque: frappesAttaque,
-                    attPositif: attPos,
-                    attNeutres: attNeu,
-                    attNegatif: attNeg,
-                    ptsAmenesRecAdvNeg: ptsAmenesRecAdvNeg,
-                    ptsAmenesRecAdvNegTotal: ptsAmenesRecAdvNegTotal
-                }
-            };
-        }).filter(Boolean);
     }
 
     let joueur = null;
