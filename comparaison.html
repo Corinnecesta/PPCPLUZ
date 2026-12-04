@@ -1021,6 +1021,7 @@
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyBTujsGZneEGx1_V27zgRNf9-qM9zFFHQA",
@@ -1034,6 +1035,16 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    window.authCloud = auth;
+    window.authPret = new Promise((resolve) => {
+        const stop = onAuthStateChanged(auth, (user) => {
+            stop();
+            resolve(user || null);
+        });
+    });
+
     window.matchsCloudCharges = [];
     window.joueursFirebaseCharges = [];
     window.filtreActif = 'all';
@@ -1243,6 +1254,10 @@
     async function chargerDonneesEtCalculer() {
         genererCartesJoueurs();
         try {
+            if (window.authPret) {
+                await window.authPret;
+            }
+
             // Charger les matchs depuis Firebase
             const querySnapshot = await getDocs(collection(db, "matchs"));
             querySnapshot.forEach((docSnap) => {
@@ -1394,7 +1409,6 @@
             ];
 
             let fTot = 0, fPos = 0, fNeg = 0;
-            // "Attaque" = total des coups spéciaux (picada, dejada, cortada, 2 murs...) : on ne compte donc pas ces types en plus
             const attaqueRenseignee = Number(sourceBrute.frappesAttaqueTotal || sourceBrute.attaquesTotal || 0) > 0;
             typesFrappesKeys.forEach(([tKey, pKey, nKey], idxType) => {
                 if (idxType >= 2 && attaqueRenseignee) return;
@@ -1544,10 +1558,7 @@
             const moyRec = nbMatchs > 0 ? Math.round(sumRecTot / nbMatchs) : "0";
             const pctRecPos = sumRecTot > 0 ? Math.round((sumRecPos / sumRecTot) * 100) : 0;
 
-            // Calcul de la note brute de base
             let noteBrute = nbMatchs > 0 ? Math.round((nbVictoires / nbMatchs) * 60 + pctGagnes * 0.4 + 15) : 0;
-            
-            // Bonus spécifique appliqué uniquement aux arrières (+8 points)
             const bonusArriere = !estAvant ? 8 : 0;
             let note100 = nbMatchs > 0 ? Math.min(100, Math.max(40, noteBrute + bonusArriere)) : 0;
 
@@ -1608,7 +1619,6 @@
             }
         });
 
-        // Tri des listes par note décroissante
         listAvants.sort((a, b) => b.note - a.note);
         listArrieres.sort((a, b) => b.note - a.note);
 
