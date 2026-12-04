@@ -290,6 +290,7 @@
 <!-- Firebase SDK Compat -->
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
 
 <script>
     // Enregistre le moment du clic sur une compétition spécifique
@@ -394,6 +395,11 @@
     }
     const db = firebase.firestore();
 
+    // Attend que Firebase ait restauré la session de l'utilisateur avant toute lecture/écriture
+    const authPret = new Promise(resolve => {
+        const stop = firebase.auth().onAuthStateChanged(user => { stop(); resolve(user); });
+    });
+
     function extraireTimestampMatch(data) {
         const raw = data.timestamp || data.createdAt || data.dateAjout;
         if (raw) {
@@ -493,15 +499,18 @@
             }
         }
 
-        db.collection("matchs").onSnapshot((snap) => {
-            docsMatchs = snap.docs;
-            recalculerUI();
-        }, (err) => console.error("Erreur matchs :", err));
+        // Les écoutes démarrent seulement une fois la session restaurée
+        authPret.then(() => {
+            db.collection("matchs").onSnapshot((snap) => {
+                docsMatchs = snap.docs;
+                recalculerUI();
+            }, (err) => console.error("Erreur matchs :", err));
 
-        db.collection("parties_rapides").onSnapshot((snap) => {
-            docsRapides = snap.docs;
-            recalculerUI();
-        }, (err) => console.error("Erreur parties_rapides :", err));
+            db.collection("parties_rapides").onSnapshot((snap) => {
+                docsRapides = snap.docs;
+                recalculerUI();
+            }, (err) => console.error("Erreur parties_rapides :", err));
+        });
     }
 
     // Enregistrer une partie rapide liée à la compétition sélectionnée dans Firebase avec le titre
@@ -523,6 +532,7 @@
         let dateFormatee = dateInput.replace(/-/g, '/');
 
         try {
+            await authPret;
             // 1. Enregistrement de la partie rapide
             await db.collection("parties_rapides").add({
                 competition: competition,
