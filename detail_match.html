@@ -82,12 +82,11 @@
     </div>
 </div>
 
-<!-- Inclusion des données de joueurs locales -->
 <script src="joueurs-data.js"></script>
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
-    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
 
     const firebaseConfig = {
@@ -102,7 +101,6 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    // Attend que Firebase ait restauré la session de l'utilisateur avant toute lecture/écriture
     const authPret = new Promise(resolve => {
         const stop = onAuthStateChanged(getAuth(app), user => { stop(); resolve(user); });
     });
@@ -110,7 +108,7 @@
     const savedTheme = localStorage.getItem('cesta_theme') || 'dark';
     document.documentElement.setAttribute('data-theme', savedTheme);
     document.getElementById('themeToggleBtn').innerHTML = (savedTheme === 'light') ? '☀️' : '🌙';
-    
+
     window.toggleTheme = function() {
         const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', t);
@@ -120,6 +118,17 @@
 
     const urlParams = new URLSearchParams(window.location.search);
     const matchId = urlParams.get('id');
+
+    // Page cible lors du clic sur un joueur (ex: autre_joueur_2.html ou autre_joueur.html)
+    const PAGE_STATS_JOUEUR = "autre_joueur_2.html";
+
+    function normaliserTexte(str) {
+        return String(str || "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .trim();
+    }
 
     function determinerVainqueur(s1, s2) {
         if (s1 === undefined || s2 === undefined) return 0;
@@ -155,6 +164,40 @@
         return 0;
     }
 
+    async function chargerAnnuaireJoueurs() {
+        const annuaire = [];
+        try {
+            const snap = await getDocs(collection(db, "joueurs"));
+            snap.forEach(d => {
+                const data = d.data();
+                annuaire.push({ docId: d.id, id: data.id || d.id, ...data });
+            });
+        } catch (e) {
+            console.warn("Lecture collection joueurs impossible :", e);
+        }
+        if (typeof joueursData !== 'undefined' && Array.isArray(joueursData)) {
+            joueursData.forEach(j => annuaire.push(j));
+        }
+        return annuaire;
+    }
+
+    function construireUrlJoueur(nomJoueur, annuaire) {
+        const cibleNorm = normaliserTexte(nomJoueur);
+        const trouve = annuaire.find(j => {
+            const nom = normaliserTexte(j.nom || "");
+            const prenom = normaliserTexte(j.prenom || "");
+            const complet = `${prenom} ${nom}`.trim();
+            const idChamp = normaliserTexte(j.id || "");
+            return (nom && nom === cibleNorm) ||
+                   (complet && complet === cibleNorm) ||
+                   (idChamp && idChamp === cibleNorm) ||
+                   (nom && cibleNorm.includes(nom));
+        });
+
+        const idParam = trouve ? (trouve.id || trouve.docId || cibleNorm) : cibleNorm;
+        return `${PAGE_STATS_JOUEUR}?id=${encodeURIComponent(idParam)}&idMatch=${encodeURIComponent(matchId)}`;
+    }
+
     async function chargerDetailsMatch() {
         const container = document.getElementById('matchDetailContainer');
 
@@ -164,9 +207,11 @@
         }
 
         try {
-            const docRef = doc(db, "matchs", matchId);
             await authPret;
-            const docSnap = await getDoc(docRef);
+            const [docSnap, annuaire] = await Promise.all([
+                getDoc(doc(db, "matchs", matchId)),
+                chargerAnnuaireJoueurs()
+            ]);
 
             if (!docSnap.exists()) {
                 container.innerHTML = `<div class="no-result">Ce match est introuvable dans la base de données.</div>`;
@@ -177,7 +222,7 @@
 
             let actionButtonsHTML = "";
             let link = match.lienVideo || match.videoUrl || "";
-            
+
             let videoBtnHTML = "";
             if (link.trim() !== "") {
                 videoBtnHTML = `<a href="${link}" target="_blank" class="btn-action">📺 Voir la vidéo de la partie</a>`;
@@ -190,14 +235,15 @@
             }
 
             let statsJoueursHTML = "";
-            
+
             if (match.joueursStats && Array.isArray(match.joueursStats) && match.joueursStats.length > 0) {
                 for (let js of match.joueursStats) {
                     const nomJ = js.nom || 'Joueur';
+                    const urlJ = construireUrlJoueur(nomJ, annuaire);
                     statsJoueursHTML += `
                         <div class="stat-item">
                             <span>
-                                👤 <a href="statistiques-joueur.html?idMatch=${matchId}&nom=${encodeURIComponent(nomJ)}" style="color: var(--accent-color); text-decoration: none; font-weight: bold;">
+                                👤 <a href="${urlJ}" style="color: var(--accent-color); text-decoration: none; font-weight: bold;">
                                     ${nomJ}
                                 </a>
                             </span>
@@ -222,10 +268,11 @@
 
                 if (listeNomsJoueurs.length > 0) {
                     for (let j of listeNomsJoueurs) {
+                        const urlJ = construireUrlJoueur(j.nom, annuaire);
                         statsJoueursHTML += `
                             <div class="stat-item">
                                 <span>
-                                    👤 <a href="statistiques-joueur.html?idMatch=${matchId}&nom=${encodeURIComponent(j.nom)}" style="color: var(--accent-color); text-decoration: none; font-weight: bold;">
+                                    👤 <a href="${urlJ}" style="color: var(--accent-color); text-decoration: none; font-weight: bold;">
                                         ${j.nom}
                                     </a>
                                 </span>
@@ -241,7 +288,7 @@
             const titreCompetition = match.competition || match.titre || 'Partie de poule';
             const score1 = match.scoreEquipe1 !== undefined ? match.scoreEquipe1 : (match.equipe1Score || '-');
             const score2 = match.scoreEquipe2 !== undefined ? match.scoreEquipe2 : (match.equipe2Score || '-');
-            
+
             let equipe1Nom = match.equipe1 || 'Équipe 1';
             let equipe2Nom = match.equipe2 || 'Équipe 2';
             let color1 = 'inherit';
