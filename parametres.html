@@ -205,6 +205,9 @@
         #adminRoleSection {
             display: none !important;
         }
+        #adminRoleSection.admin-visible {
+            display: flex !important;
+        }
     </style>
 </head>
 <body>
@@ -288,6 +291,15 @@
         firebase.initializeApp(firebaseConfig);
     }
 
+    const authCloud = firebase.auth();
+    window.authCloud = authCloud;
+    window.authPret = new Promise((resolve) => {
+        const stop = authCloud.onAuthStateChanged((user) => {
+            stop();
+            resolve(user || null);
+        });
+    });
+
     // --- GESTION DU THÈME CLAIR / SOMBRE ---
     const htmlElement = document.documentElement;
     const themeToggleBtn = document.getElementById('themeToggleBtn');
@@ -301,6 +313,7 @@
     function toggleTheme() {
         const currentTheme = htmlElement.getAttribute('data-theme');
         const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        
         htmlElement.setAttribute('data-theme', newTheme);
         localStorage.setItem('cesta_theme', newTheme);
         updateButtonIcon(newTheme);
@@ -331,7 +344,7 @@
         const currentRole = localStorage.getItem('cesta_current_role') || 'admin';
         const userRoleRaw = localStorage.getItem('cesta_user_role') || currentRole;
         const authEmail = (authUserOverride && authUserOverride.email) ||
-            (firebase.auth && firebase.auth().currentUser && firebase.auth().currentUser.email) || '';
+            (authCloud.currentUser && authCloud.currentUser.email) || '';
         const emailAffichage = (localStorage.getItem('cesta_user_email') || authEmail || '').trim() || 'Non renseigné';
 
         const statusDiv = document.getElementById('statusDisplay');
@@ -361,26 +374,32 @@
 
         // AFFICHAGE UNIQUEMENT SI ADMIN STRICT
         if (currentRole === 'admin') {
-            adminSection.style.display = 'flex !important';
+            adminSection.classList.add('admin-visible');
             pageDescription.textContent = "Gérez vos paramètres et simulez les différents profils d'accès de l'application.";
             document.getElementById('roleSelect').value = 'admin';
         } else {
-            adminSection.style.display = 'none';
+            adminSection.classList.remove('admin-visible');
         }
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-        afficherProfilConnecte();
-    });
-
-    if (firebase.apps.length && firebase.auth) {
-        firebase.auth().onAuthStateChanged((user) => {
+    window.addEventListener('DOMContentLoaded', async () => {
+        if (window.authPret) {
+            const user = await window.authPret;
             if (user && user.email && !localStorage.getItem('cesta_user_email')) {
                 localStorage.setItem('cesta_user_email', user.email);
             }
             afficherProfilConnecte(user);
-        });
-    }
+        } else {
+            afficherProfilConnecte();
+        }
+    });
+
+    authCloud.onAuthStateChanged((user) => {
+        if (user && user.email && !localStorage.getItem('cesta_user_email')) {
+            localStorage.setItem('cesta_user_email', user.email);
+        }
+        afficherProfilConnecte(user);
+    });
 
     function gererAffichageIdJoueur() {
         const role = document.getElementById('roleSelect').value;
@@ -413,9 +432,7 @@
 
     async function seDeconnecter() {
         try {
-            if (firebase.apps.length && firebase.auth) {
-                await firebase.auth().signOut();
-            }
+            await authCloud.signOut();
         } catch (e) {
             console.error("Erreur lors de la déconnexion Firebase :", e);
         }
