@@ -507,11 +507,31 @@
         }
 
         /* --- EXPORT PDF 100% MODE FONCÉ --- */
-        body.pdf-exporting-dark,
-        body.pdf-exporting-dark .mobile-container {
+        html:has(body.pdf-exporting-dark),
+        body.pdf-exporting-dark {
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 680px !important;
+            max-width: 680px !important;
+            overflow-x: hidden !important;
             background: #071423 !important;
             background-color: #071423 !important;
             color: #ffffff !important;
+        }
+
+        body.pdf-exporting-dark .mobile-container {
+            max-width: 680px !important;
+            width: 680px !important;
+            margin: 0 !important;
+            padding: 10px 14px !important;
+            box-sizing: border-box !important;
+            transform: none !important;
+            position: static !important;
+            left: 0 !important;
+            background: #071423 !important;
+            background-color: #071423 !important;
+            color: #ffffff !important;
+            gap: 6px !important;
         }
 
         body.pdf-exporting-dark .top-header,
@@ -524,14 +544,6 @@
         body.pdf-exporting-dark .coach-editor-controls,
         body.pdf-exporting-dark .coach-status-msg {
             display: none !important;
-        }
-
-        body.pdf-exporting-dark .mobile-container {
-            max-width: 680px !important;
-            width: 680px !important;
-            margin: 0 auto !important;
-            padding: 6px 10px !important;
-            gap: 6px !important;
         }
 
         body.pdf-exporting-dark .detail-collector-wrap {
@@ -2311,8 +2323,7 @@
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Génération...';
         }
 
-        // Mémorise la position de défilement puis remonte en haut à gauche :
-        // sinon la capture est décalée (contenu coupé à gauche, pages vides).
+        // Mémorise la position de défilement puis remonte en haut à gauche
         const posScrollX = window.scrollX || 0, posScrollY = window.scrollY || 0;
         window.scrollTo(0, 0);
         document.documentElement.scrollLeft = 0;
@@ -2365,8 +2376,11 @@
             filename: `fiche-${nomJoueurTexte}${suffixeMode}.pdf`,
             image: { type: 'jpeg', quality: 0.96 },
             html2canvas: {
-                scale: Math.max(1, Math.min(2, Math.sqrt(12000000 / ((container.scrollWidth || 680) * Math.max(1, container.scrollHeight))))),
-                windowWidth: 720,
+                scale: 2,
+                width: 680,
+                windowWidth: 680,
+                x: 0,
+                y: 0,
                 scrollX: 0,
                 scrollY: 0,
                 useCORS: true,
@@ -2399,7 +2413,6 @@
             }
         } catch (err) {
             console.error('Erreur export PDF :', err);
-            // Repli : impression en mode sombre. On attend la fin de l'impression avant de remettre le thème.
             await new Promise(resolve => {
                 const fin = () => { window.removeEventListener('afterprint', fin); resolve(); };
                 window.addEventListener('afterprint', fin);
@@ -3045,8 +3058,6 @@
             let attNeg = Number(sourceBrute.frappesAttaqueNeg || sourceBrute.attaqueNeg || 0);
             let attTotBrut = Number(sourceBrute.frappesAttaque || sourceBrute.attaque || 0);
 
-            // "Attaque" est déjà le total de tous les coups spéciaux (picada, dejada, cortada, 2 murs, gauche gauche...).
-            // On ne les ajoute donc que si le détail de l'attaque n'est pas renseigné : sinon ils seraient comptés deux fois.
             let detPos = 0, detNeu = 0, detNeg = 0;
             basesTypesFrappes.slice(2).forEach(base => {
                 detPos += Number(sourceBrute[`${base}Pos`] || 0);
