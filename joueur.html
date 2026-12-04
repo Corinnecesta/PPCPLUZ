@@ -380,6 +380,7 @@
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, collection, getDocs, doc, getDoc, updateDoc, addDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyBTujsGZneEGx1_V27zgRNf9-qM9zFFHQA",
@@ -393,6 +394,10 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    // Attend que Firebase ait restauré la session de l'utilisateur avant toute lecture/écriture
+    const authPret = new Promise(resolve => {
+        const stop = onAuthStateChanged(getAuth(app), user => { stop(); resolve(user); });
+    });
 
     const urlParams = new URLSearchParams(window.location.search);
     const playerId = urlParams.get('id') || "basque";
@@ -517,6 +522,7 @@
 
     async function chargerCalendrierFirebase() {
         try {
+            await authPret;
             const querySnapshot = await getDocs(collection(db, "entrainements"));
             calendrierCloudEvents = [];
 
@@ -559,6 +565,7 @@
         try {
             const auteurNom = joueur ? `${joueur.prenom} ${joueur.nom}` : (playerId || "Membre");
 
+            await authPret;
             await addDoc(collection(db, "entrainements"), {
                 titre: titre,
                 startDate: startDate,
@@ -572,6 +579,7 @@
                 createdAt: new Date().toISOString()
             });
 
+            await authPret;
             await addDoc(collection(db, "notifications_log"), {
                 titre: "📌 Nouvel événement / Agenda",
                 corps: `${auteurNom} a ajouté : ${titre} (${startDate})`,
@@ -827,6 +835,7 @@
                 convoques.push(joueurInfo);
             }
 
+            await authPret;
             await updateDoc(evRef, { convoques: convoques });
             alert("Réponse enregistrée avec succès !");
             await chargerCalendrierFirebase();
@@ -946,11 +955,13 @@
     async function initialiserPageJoueur() {
         try {
             const docRef = doc(db, "joueurs", playerId);
+            await authPret;
             const docSnap = await getDoc(docRef);
 
             if (docSnap.exists()) {
                 joueur = { id: docSnap.id, ...docSnap.data() };
             } else {
+                await authPret;
                 const joueursSnap = await getDocs(collection(db, "joueurs"));
                 let joueurTrouve = null;
                 
@@ -992,6 +1003,7 @@
             if (btnPlaylist) btnPlaylist.style.display = 'flex';
 
             let matchsCloud = [];
+            await authPret;
             const matchsSnap = await getDocs(collection(db, "matchs"));
             matchsSnap.forEach((docSnap) => {
                 matchsCloud.push({ id: docSnap.id, ...docSnap.data() });
