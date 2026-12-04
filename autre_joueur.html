@@ -289,6 +289,7 @@
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, collection, getDocs, doc, getDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyBTujsGZneEGx1_V27zgRNf9-qM9zFFHQA",
@@ -302,6 +303,10 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    // Attend que Firebase ait restauré la session de l'utilisateur avant toute lecture/écriture
+    const authPret = new Promise(resolve => {
+        const stop = onAuthStateChanged(getAuth(app), user => { stop(); resolve(user); });
+    });
 
     const urlParams = new URLSearchParams(window.location.search);
     const playerId = urlParams.get('id') || "autre";
@@ -449,11 +454,13 @@
     async function initialiserPageJoueur() {
         try {
             const docRef = doc(db, "joueurs", playerId);
+            await authPret;
             const docSnap = await getDoc(docRef);
 
             if (docSnap.exists()) {
                 joueur = { id: docSnap.id, ...docSnap.data() };
             } else {
+                await authPret;
                 const joueursSnap = await getDocs(collection(db, "joueurs"));
                 let joueurTrouve = null;
                 joueursSnap.forEach((docSnap) => {
@@ -494,6 +501,7 @@
                 </div>
             `;
 
+            await authPret;
             const matchsSnap = await getDocs(collection(db, "matchs"));
             listeMatchsJoueur = [];
             statsParMatchGlobal = {};
@@ -1194,6 +1202,7 @@
 
         try {
             const matchRef = doc(db, "matchs", matchId);
+            await authPret;
             await updateDoc(matchRef, {
                 statsParJoueur: match.statsParJoueur
             });
@@ -1212,6 +1221,7 @@
         if (role !== 'admin') return;
         const matchId = matchActifId;
         if (confirm("Voulez-vous supprimer cette partie ?")) {
+            await authPret;
             await deleteDoc(doc(db, "matchs", matchId));
             initialiserPageJoueur();
         }
