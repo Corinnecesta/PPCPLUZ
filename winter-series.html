@@ -101,6 +101,7 @@
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
     import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyBTujsGZneEGx1_V27zgRNf9-qM9zFFHQA",
@@ -114,6 +115,10 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    // Attend que Firebase ait restauré la session de l'utilisateur avant toute lecture/écriture
+    const authPret = new Promise(resolve => {
+        const stop = onAuthStateChanged(getAuth(app), user => { stop(); resolve(user); });
+    });
 
     const COMPETITION_CIBLE = "Winter Series";
 
@@ -142,6 +147,7 @@
 
             // 1. Récupération des matchs détaillés de la collection "matchs"
             const qMatchs = query(collection(db, "matchs"), where("competition", "==", COMPETITION_CIBLE));
+            await authPret;
             const snapshotMatchs = await getDocs(qMatchs);
             snapshotMatchs.forEach((docSnap) => {
                 tousLesMatchsFiltres.push({ id: docSnap.id, type: "detaille", ...docSnap.data() });
@@ -149,6 +155,7 @@
 
             // 2. Récupération des parties rapides de la collection "parties_rapides"
             const qRapides = query(collection(db, "parties_rapides"), where("competition", "==", COMPETITION_CIBLE));
+            await authPret;
             const snapshotRapides = await getDocs(qRapides);
             snapshotRapides.forEach((docSnap) => {
                 const data = docSnap.data();
