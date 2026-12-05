@@ -4,12 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cesta Punta - Fiche Joueur</title>
-
+    
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 
+    <!-- Inclusion de Chart.js pour les graphiques -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
@@ -18,7 +19,7 @@
         .profile-photo { width: 85px; height: 85px; border-radius: 50%; object-fit: cover; object-position: center; display: block; margin: 0 auto 10px auto; border: 2px solid var(--accent-color); background: rgba(0,0,0,0.2); }
         .profile-name { font-size: 1.15rem; font-weight: 800; margin-bottom: 2px; color: var(--container-text); }
         .profile-club { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px; }
-
+        
         .profile-details-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -55,6 +56,7 @@
         .sub-tab-btn { background: var(--card-bg); border: 2px solid var(--card-border); border-radius: 10px; padding: 10px; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); cursor: pointer; text-align: center; transition: all 0.25s; }
         .sub-tab-btn.active { background: var(--btn-gradient); border-color: var(--accent-color); color: var(--container-text); }
 
+        /* Grille pour afficher les compétitions 2 par 2 côte à côte */
         .competitions-grid-container {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -62,6 +64,7 @@
             margin-bottom: 12px;
         }
 
+        /* Style pour chaque bloc de compétition */
         .competition-accordion-item {
             background: var(--card-bg);
             border: 1px solid var(--card-border);
@@ -86,6 +89,7 @@
             background: rgba(15, 76, 92, 0.3);
         }
 
+        /* Conteneur des matchs qui s'ouvre en pleine largeur en dessous des blocs */
         .competition-full-content {
             display: none;
             background: var(--card-bg);
@@ -105,6 +109,7 @@
 
         .item-title { font-weight: bold; font-size: 0.85rem; color: var(--container-text); margin-bottom: 6px; }
 
+        /* Conteneurs pour adapter la taille des graphiques sur mobile */
         .chart-container-small {
             position: relative;
             width: 100%;
@@ -124,7 +129,7 @@
         .stat-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.7rem; }
         .stat-table th, .stat-table td { text-align: left; padding: 5px 3px; border-bottom: 1px solid rgba(255,255,255,0.06); }
         .stat-table th { color: var(--accent-color); font-weight: 700; text-transform: uppercase; font-size: 0.65rem; letter-spacing: 0.3px; }
-
+        
         .text-green { color: #10B981 !important; font-weight: 700; }
         .text-red { color: #EF4444 !important; font-weight: 700; }
 
@@ -146,6 +151,23 @@
             text-align: center;
             box-shadow: 0 2px 8px rgba(0,0,0,0.1);
         }
+
+        .match-actions-bar { display: flex; gap: 8px; margin-bottom: 12px; }
+        .btn-action-edit, .btn-action-delete { flex: 1; padding: 8px; border-radius: 8px; font-size: 0.75rem; font-weight: 600; cursor: pointer; border: none; transition: opacity 0.2s; }
+        .btn-action-edit { background-color: #f59e0b; color: #fff; }
+        .btn-action-delete { background-color: #ef4444; color: #fff; }
+
+        .edit-form-card { background: var(--card-bg); border: 2px solid var(--accent-color); border-radius: 12px; padding: 14px; margin-bottom: 12px; max-height: 70vh; overflow-y: auto; }
+        .edit-form-card h4 { margin: 0 0 10px 0; color: var(--accent-color); font-size: 0.9rem; border-bottom: 1px solid var(--card-border); padding-bottom: 6px; }
+        .edit-form-card h5 { margin: 12px 0 6px 0; color: var(--container-text); font-size: 0.8rem; text-transform: uppercase; background: rgba(15, 76, 92, 0.3); padding: 4px 8px; border-radius: 6px; }
+        .edit-form-card label { display: block; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 3px; }
+        .edit-form-card input { width: 100%; background: var(--card-hover-bg); border: 1px solid var(--card-border); color: var(--container-text); padding: 7px 10px; border-radius: 6px; font-size: 0.8rem; margin-bottom: 8px; box-sizing: border-box; }
+        .edit-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .edit-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+        .edit-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+        .edit-form-buttons { display: flex; gap: 8px; margin-top: 15px; position: sticky; bottom: 0; background: var(--card-bg); padding-top: 10px; }
+        .btn-save { background: #10b981; color: white; border: none; padding: 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; flex: 1; }
+        .btn-cancel { background: #6b7280; color: white; border: none; padding: 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
 
         .home-btn {
             width: 38px;
@@ -173,6 +195,7 @@
         .back-link { display: inline-block; margin-bottom: 12px; font-size: 0.8rem; color: var(--accent-color); text-decoration: none; font-weight: 600; }
         .back-link:hover { text-decoration: underline; }
 
+        /* Pied de page droits d'auteur */
         .copyright-footer {
             text-align: center;
             font-size: 0.72rem;
@@ -186,7 +209,7 @@
 
 <div class="mobile-container">
     <div class="top-header">
-        <img src="logoce.png" alt="Logo Cesta Punta" class="logo-img" onerror="this.style.display='none'">
+        <img src="logoce.png" alt="Logo Cesta Punta" class="logo-img">
         <div class="header-actions">
             <a href="accueil.html" class="home-btn" title="Retour à l'accueil">🏠</a>
             <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Changer de thème">🌙</button>
@@ -198,10 +221,12 @@
 
     <a href="joueurs.html" class="back-link">◀ Retour au répertoire</a>
 
+    <!-- En-tête Profil Joueur -->
     <div id="playerProfileContainer">
         <div style="text-align: center; color: var(--text-muted); padding: 20px;">Chargement du profil...</div>
     </div>
 
+    <!-- Bloc récapitulatif global -->
     <div class="global-stats-grid" id="globalStatsSummary">
         <div class="global-stat-item">
             <span class="global-stat-label">Matchs</span>
@@ -221,26 +246,37 @@
         </div>
     </div>
 
+    <!-- Sélecteur Vue Par partie / Totales -->
     <div class="sub-tabs">
         <div class="sub-tab-btn active" id="subTabPartie" onclick="switchSubTab('partie')">Par partie</div>
         <div class="sub-tab-btn" id="subTabTotales" onclick="switchSubTab('totales')">Totales</div>
     </div>
 
+    <!-- Vue Par Partie : Compétitions côte à côte (2 par ligne) -->
     <div id="viewPartie">
         <div class="competitions-grid-container" id="competitionsGridContainer"></div>
         <div id="competitionDetailsArea"></div>
+
+        <div class="match-actions-bar" id="matchActionsBar" style="display: none; margin-top: 15px;">
+            <button class="btn-action-edit" onclick="ouvrirFormulaireEdition()">✏ Modifier</button>
+            <button class="btn-action-delete" onclick="supprimerPartieActive()">🗑️ Supprimer</button>
+        </div>
+
+        <div id="editFormContainer" style="display: none;"></div>
 
         <div id="detailsPartieContainer" style="margin-top: 15px;">
             <div style="text-align: center; color: var(--text-muted); padding: 20px;">Sélectionnez une partie pour voir le détail.</div>
         </div>
     </div>
 
+    <!-- Vue Totales -->
     <div id="viewTotales" style="display: none;">
         <div id="detailsTotalesContainer">
             <div style="text-align: center; color: var(--text-muted); padding: 20px;">Calcul des statistiques globales...</div>
         </div>
     </div>
 
+    <!-- Mention légale / Droits d'auteur -->
     <footer class="copyright-footer">
         <div>Copyright (c) 2026 Corinne Elissalde — Pôle Performance (PPCPLUZ).</div>
         <div>Tous droits réservés.</div>
@@ -252,7 +288,7 @@
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, collection, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getFirestore, collection, getDocs, doc, getDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
     const firebaseConfig = {
@@ -267,13 +303,13 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    const auth = getAuth(app);
+    // Attend que Firebase ait restauré la session de l'utilisateur avant toute lecture/écriture
     const authPret = new Promise(resolve => {
-        const stop = onAuthStateChanged(auth, user => { stop(); resolve(user); });
+        const stop = onAuthStateChanged(getAuth(app), user => { stop(); resolve(user); });
     });
 
     const urlParams = new URLSearchParams(window.location.search);
-    const playerId = urlParams.get('id') || urlParams.get('joueurId') || "autre";
+    const playerId = urlParams.get('id') || "autre";
     const matchIdParam = urlParams.get('idMatch');
 
     const htmlElement = document.documentElement;
@@ -313,14 +349,6 @@
         }
     }
 
-    function normaliserTexte(str) {
-        return String(str || "")
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .toLowerCase()
-            .trim();
-    }
-
     function calculerAge(dateNaissanceStr) {
         if (!dateNaissanceStr) return "N/C";
         const parties = dateNaissanceStr.split('/');
@@ -329,7 +357,7 @@
         const aujourdHui = new Date();
         let age = aujourdHui.getFullYear() - naissance.getFullYear();
         const m = aujourdHui.getMonth() - naissance.getMonth();
-        if (m < 0 || (m === 0 && aujourdHui.getDate() < naissance.getDate())) age--;
+        if (m < 0 || (m === 0 && aujourdHui.getDate() - naissance.getDate())) age--;
         return age + " ans";
     }
 
@@ -350,7 +378,7 @@
 
     function parseDateMatch(dateStr) {
         if (!dateStr) return new Date(0);
-        const cleanStr = String(dateStr).replace(/-/g, '/');
+        const cleanStr = dateStr.replace(/-/g, '/');
         const parts = cleanStr.split('/');
         if (parts.length === 3) {
             return new Date(parts[2], parts[1] - 1, parts[0]);
@@ -391,62 +419,27 @@
         return 0;
     }
 
-    function obtenirCandidatsJoueur(jObj) {
-        const ids = [
-            playerId,
-            jObj?.docId,
-            jObj?.firebaseId,
-            jObj?.id,
-            jObj?.cleStats,
-            jObj?.code,
-            jObj?.uid,
-            jObj?.slug
-        ].filter(Boolean).map(v => normaliserTexte(v));
-
-        const nom = normaliserTexte(jObj?.nom || "");
-        const prenom = normaliserTexte(jObj?.prenom || "");
-        const nomComplet = `${prenom} ${nom}`.trim();
-        return { ids, nom, prenom, nomComplet };
-    }
-
-    function trouverCleStatsJoueur(dicoStats, jObj) {
-        if (!dicoStats || typeof dicoStats !== 'object') return null;
-        const { ids, nom, prenom, nomComplet } = obtenirCandidatsJoueur(jObj);
-
-        for (const key of Object.keys(dicoStats)) {
-            if (ids.includes(normaliserTexte(key))) return key;
-        }
-        for (const key of Object.keys(dicoStats)) {
-            const k = normaliserTexte(key);
-            if (
-                (nomComplet && k === nomComplet) ||
-                (nom && (k === nom || k.includes(nom))) ||
-                (prenom && k === prenom)
-            ) {
-                return key;
-            }
-        }
-        return null;
-    }
-
     function estMatchDuJoueur(m) {
-        const dicoStats = m.statsParJoueur || m.statsJoueurs || m.statistiques || null;
-        if (trouverCleStatsJoueur(dicoStats, joueur)) return true;
-
-        const { nom, prenom } = obtenirCandidatsJoueur(joueur);
-        const e1 = normaliserTexte(m.equipe1 || "");
-        const e2 = normaliserTexte(m.equipe2 || "");
-        return (nom && (e1.includes(nom) || e2.includes(nom))) ||
-               (prenom && (e1.includes(prenom) || e2.includes(prenom)));
+        if (m.statsParJoueur && m.statsParJoueur[playerId]) return true;
+        if (m.statsJoueurs && m.statsJoueurs[playerId]) return true;
+        
+        const nomRecherche = (joueur?.nom || "").toLowerCase().trim(); 
+        const prenomRecherche = (joueur?.prenom || "").toLowerCase().trim();
+        const e1 = (m.equipe1 || "").toLowerCase();
+        const e2 = (m.equipe2 || "").toLowerCase();
+        
+        return (nomRecherche && (e1.includes(nomRecherche) || e2.includes(nomRecherche))) ||
+               (prenomRecherche && (e1.includes(prenomRecherche) || e2.includes(prenomRecherche)));
     }
 
     function getEquipeJoueur(m) {
-        const { nom, prenom } = obtenirCandidatsJoueur(joueur);
-        const e1 = normaliserTexte(m.equipe1 || "");
-        const e2 = normaliserTexte(m.equipe2 || "");
+        const nomRecherche = (joueur?.nom || "").toLowerCase().trim();
+        const prenomRecherche = (joueur?.prenom || "").toLowerCase().trim();
+        const e1 = (m.equipe1 || "").toLowerCase();
+        const e2 = (m.equipe2 || "").toLowerCase();
 
-        const dansE1 = (nom && e1.includes(nom)) || (prenom && e1.includes(prenom));
-        const dansE2 = (nom && e2.includes(nom)) || (prenom && e2.includes(prenom));
+        const dansE1 = (nomRecherche && e1.includes(nomRecherche)) || (prenomRecherche && e1.includes(prenomRecherche));
+        const dansE2 = (nomRecherche && e2.includes(nomRecherche)) || (prenomRecherche && e2.includes(prenomRecherche));
 
         if (dansE1 && !dansE2) return 1;
         if (dansE2 && !dansE1) return 2;
@@ -460,55 +453,42 @@
 
     async function initialiserPageJoueur() {
         try {
-            await authPret;
-            const paramNorm = normaliserTexte(playerId);
             const docRef = doc(db, "joueurs", playerId);
+            await authPret;
             const docSnap = await getDoc(docRef);
 
             if (docSnap.exists()) {
-                joueur = { docId: docSnap.id, id: docSnap.data().id || docSnap.id, ...docSnap.data() };
+                joueur = { id: docSnap.id, ...docSnap.data() };
             } else {
+                await authPret;
                 const joueursSnap = await getDocs(collection(db, "joueurs"));
                 let joueurTrouve = null;
+                joueursSnap.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    const docId = docSnap.id.toLowerCase();
+                    const paramId = playerId.toLowerCase();
+                    const nomJoueur = (data.nom || "").toLowerCase();
+                    const prenomJoueur = (data.prenom || "").toLowerCase();
 
-                joueursSnap.forEach((dSnap) => {
-                    if (joueurTrouve) return;
-                    const data = dSnap.data();
-                    const docIdNorm = normaliserTexte(dSnap.id);
-                    const champIdNorm = normaliserTexte(data.id || "");
-                    const nomNorm = normaliserTexte(data.nom || "");
-                    const prenomNorm = normaliserTexte(data.prenom || "");
-                    const completNorm = `${prenomNorm} ${nomNorm}`.trim();
-
-                    if (
-                        docIdNorm === paramNorm ||
-                        (champIdNorm && champIdNorm === paramNorm) ||
-                        (nomNorm && nomNorm === paramNorm) ||
-                        (completNorm && completNorm === paramNorm) ||
-                        (nomNorm && nomNorm.includes(paramNorm))
-                    ) {
-                        joueurTrouve = { docId: dSnap.id, id: data.id || dSnap.id, ...data };
+                    if (docId === paramId || nomJoueur.includes(paramId) || prenomJoueur.includes(paramId)) {
+                        joueurTrouve = { id: docSnap.id, ...data };
                     }
                 });
 
                 if (joueurTrouve) {
                     joueur = joueurTrouve;
                 } else if (typeof joueursData !== 'undefined') {
-                    joueur = joueursData.find(j =>
-                        normaliserTexte(j.id || '') === paramNorm ||
-                        normaliserTexte(j.nom || '') === paramNorm ||
-                        normaliserTexte(`${j.prenom || ''} ${j.nom || ''}`) === paramNorm
-                    );
+                    joueur = joueursData.find(j => String(j.id).toLowerCase() === String(playerId).toLowerCase());
                 }
             }
 
             if (!joueur) {
-                joueur = { id: playerId, prenom: "", nom: playerId.toUpperCase(), club: "Cesta Punta", photo: "logoce.png" };
+                joueur = { id: playerId, prenom: "Joueur", nom: "Inconnu", club: "Cesta Punta", photo: "logoce.png" };
             }
 
             document.getElementById('playerProfileContainer').innerHTML = `
                 <div class="profile-card">
-                    <img src="${joueur.photo || 'logoce.png'}" alt="${joueur.nom || ''}" class="profile-photo" onerror="this.src='logoce.png'">
+                    <img src="${joueur.photo || 'logoce.png'}" alt="${joueur.nom}" class="profile-photo" onerror="this.src='logoce.png'">
                     <div class="profile-name">${joueur.prenom || ''} ${joueur.nom || ''}</div>
                     <div class="profile-club">${joueur.club || joueur.pays || ''}</div>
                     <div class="profile-details-grid">
@@ -521,13 +501,14 @@
                 </div>
             `;
 
+            await authPret;
             const matchsSnap = await getDocs(collection(db, "matchs"));
             listeMatchsJoueur = [];
             statsParMatchGlobal = {};
 
-            const tousLesMatchsBruts = [];
-            matchsSnap.forEach((dSnap) => {
-                tousLesMatchsBruts.push({ id: dSnap.id, ...dSnap.data() });
+            let tousLesMatchsBruts = [];
+            matchsSnap.forEach((docSnap) => {
+                tousLesMatchsBruts.push({ id: docSnap.id, ...docSnap.data() });
             });
 
             const matchsDuJoueur = tousLesMatchsBruts.filter(m => estMatchDuJoueur(m));
@@ -538,18 +519,25 @@
 
             matchsDuJoueur.forEach((matchData) => {
                 const matchId = matchData.id;
-                const dicoStats = matchData.statsParJoueur || matchData.statsJoueurs || matchData.statistiques || {};
-                const foundKey = trouverCleStatsJoueur(dicoStats, joueur);
+                const dicoStats = matchData.statsParJoueur || matchData.statsJoueurs || {};
+                let statsTrouvees = dicoStats[playerId];
+
+                if (!statsTrouvees && joueur.nom) {
+                    const nomRecherche = joueur.nom.toLowerCase().trim();
+                    for (const key in dicoStats) {
+                        if (key.toLowerCase().includes(nomRecherche)) {
+                            statsTrouvees = dicoStats[key];
+                            break;
+                        }
+                    }
+                }
 
                 listeMatchsJoueur.push(matchData);
-                statsParMatchGlobal[matchId] = {
-                    ...(matchData.stats || {}),
-                    ...(foundKey ? dicoStats[foundKey] : {})
-                };
+                statsParMatchGlobal[matchId] = statsTrouvees || matchData.stats || {};
 
                 const score1 = matchData.scoreEquipe1 !== undefined ? matchData.scoreEquipe1 : (matchData.equipe1Score ?? matchData.score1 ?? 0);
                 const score2 = matchData.scoreEquipe2 !== undefined ? matchData.scoreEquipe2 : (matchData.equipe2Score ?? matchData.score2 ?? 0);
-
+                
                 const vainqueur = determinerVainqueur(score1, score2);
                 const equipeJoueur = getEquipeJoueur(matchData);
 
@@ -558,12 +546,6 @@
                     else totalDefaites++;
                 }
             });
-
-            if (totalMatchs === 0 && (joueur.victoires || joueur.defaites)) {
-                totalVictoires = Number(joueur.victoires || 0);
-                totalDefaites = Number(joueur.defaites || 0);
-                totalMatchs = totalVictoires + totalDefaites;
-            }
 
             listeMatchsJoueur.sort((a, b) => parseDateMatch(b.date) - parseDateMatch(a.date));
 
@@ -575,19 +557,6 @@
 
             construireGrilleCompetitions();
 
-            if (!matchIdParam && listeMatchsJoueur.length > 0) {
-                const premierMatch = listeMatchsJoueur[0];
-                const compPremier = premierMatch.competition || premierMatch.titre || "Autres compétitions";
-                const safeKeyPremier = compPremier.replace(/[^a-zA-Z0-9]/g, '_');
-                const contentElPremier = document.getElementById(`comp_full_content_${safeKeyPremier}`);
-                if (contentElPremier) contentElPremier.classList.add('open');
-                changerPartieSelectionnee(premierMatch.id);
-            }
-
-            if (document.getElementById('subTabTotales').classList.contains('active')) {
-                calculerEtAfficherTotales();
-            }
-
         } catch (error) {
             console.error("Erreur lors de l'initialisation :", error);
         }
@@ -598,6 +567,7 @@
         document.querySelectorAll('.match-item-btn').forEach(b => b.classList.remove('active'));
         const btnCible = document.getElementById(`match_btn_${matchId}`);
         if (btnCible) btnCible.classList.add('active');
+        
         afficherStatsMatch(matchId);
     }
 
@@ -651,7 +621,7 @@
             groupCompetitions[comp].sort((a, b) => parseDateMatch(b.date) - parseDateMatch(a.date));
         });
 
-        const competitionsTriees = [...ordreCompetitions];
+        let competitionsTriees = [...ordreCompetitions];
         Object.keys(groupCompetitions).forEach(comp => {
             if (!competitionsTriees.includes(comp)) {
                 competitionsTriees.push(comp);
@@ -723,11 +693,13 @@
                 const compCible = matchCibleObj.competition || matchCibleObj.titre || "Autres compétitions";
                 const safeKey = compCible.replace(/[^a-zA-Z0-9]/g, '_');
                 const contentEl = document.getElementById(`comp_full_content_${safeKey}`);
-                if (contentEl) contentEl.classList.add('open');
+                if (contentEl) {
+                    contentEl.classList.add('open');
+                }
             }
             changerPartieSelectionnee(matchIdParam);
         }
-    }
+    };
 
     function calcPct(valeur, total) {
         if (!total || total === 0) return '0%';
@@ -743,15 +715,20 @@
     }
 
     function afficherStatsMatch(matchId) {
+        window.fermerFormulaireEdition();
         const match = listeMatchsJoueur.find(m => m.id === matchId);
         if (!match) return;
+
+        const role = localStorage.getItem('cesta_user_role') || localStorage.getItem('user_role');
+        const actionsBar = document.getElementById('matchActionsBar');
+        if (actionsBar) actionsBar.style.display = (role === 'admin') ? 'flex' : 'none';
 
         const stats = statsParMatchGlobal[matchId] || {};
         const nomJoueurStr = `${joueur.prenom || ""} ${joueur.nom || ""}`.trim();
 
         const score1 = match.scoreEquipe1 !== undefined ? match.scoreEquipe1 : (match.equipe1Score ?? match.score1 ?? 0);
         const score2 = match.scoreEquipe2 !== undefined ? match.scoreEquipe2 : (match.equipe2Score ?? match.score2 ?? 0);
-
+        
         let equipe1Nom = match.equipe1 || "Équipe 1";
         let equipe2Nom = match.equipe2 || "Équipe 2";
         let color1 = 'inherit', color2 = 'inherit';
@@ -760,25 +737,25 @@
         if (vainqueur === 1) { color1 = '#10B981'; color2 = '#EF4444'; equipe1Nom = `🏆 ${equipe1Nom}`; }
         else if (vainqueur === 2) { color1 = '#EF4444'; color2 = '#10B981'; equipe2Nom = `🏆 ${equipe2Nom}`; }
 
-        const pelotesJouees = Number(stats.pelotesJouees ?? stats.pelotes ?? 0);
-        const totalPartiePelotes = Number(stats.pelotesTotales ?? stats.totalPartiePelotes ?? 0);
-        const pointsGagnes = Number(stats.ptsGagnes ?? stats.pointsGagnes ?? 0);
-        const totalPartieGagnes = Number(stats.ptsGagnesTotaux ?? stats.totalPartieGagnes ?? 0);
-        const pointsPerdus = Number(stats.ptsPerdus ?? stats.pointsPerdus ?? 0);
-        const totalPartiePerdus = Number(stats.ptsPerdusTotaux ?? stats.totalPartiePerdus ?? 0);
-        const ptsAmenesRecAdvNeg = Number(stats.ptsAmenesRecAdvNeg ?? stats.pointsAmenesRecAdvNeg ?? 0);
-        const totalPartieAmenesRecAdvNeg = Number(stats.ptsAmenesRecAdvNegTotal ?? stats.pointsAmenesRecAdvNegTotal ?? 0);
+        const pelotesJouees = Number(stats.pelotesJouees || 0);
+        const totalPartiePelotes = Number(stats.pelotesTotales || 100); 
+        const pointsGagnes = Number(stats.ptsGagnes || stats.pointsGagnes || 0);
+        const totalPartieGagnes = Number(stats.ptsGagnesTotaux || 50);
+        const pointsPerdus = Number(stats.ptsPerdus || stats.pointsPerdus || 0);
+        const totalPartiePerdus = Number(stats.ptsPerdusTotaux || 50);
+        const ptsAmenesRecAdvNeg = Number(stats.ptsAmenesRecAdvNeg || 0);
+        const totalPartieAmenesRecAdvNeg = Number(stats.ptsAmenesRecAdvNegTotal || 0);
         const denomPartieAmenes = totalPartieAmenesRecAdvNeg > 0 ? totalPartieAmenesRecAdvNeg : pointsGagnes;
 
-        const butsTotal = Number(stats.butsTotal ?? stats.buts ?? 0);
-        const butsArriere = Number(stats.butsSurArriere ?? stats.butsArriere ?? 0);
-        const butsAvant = Number(stats.butsSurAvant ?? stats.butsAvant ?? 0);
-        const ace = Number(stats.butsAce ?? stats.ace ?? 0);
-        const pasa = Number(stats.butsPasa ?? stats.pasa ?? 0);
-        const falta = Number(stats.butsFalta ?? stats.falta ?? 0);
+        const butsTotal = Number(stats.butsTotal || 0);
+        const butsArriere = Number(stats.butsSurArriere || 0);
+        const butsAvant = Number(stats.butsSurAvant || 0);
+        const ace = Number(stats.butsAce || 0);
+        const pasa = Number(stats.butsPasa || 0);
+        const falta = Number(stats.butsFalta || 0);
 
-        const coupDroitPct = Number(stats.coupDroitGlobalPct ?? stats.receptionsCoupDroitPct ?? stats.coupDroitPct ?? stats.coupDroit ?? 50);
-        const reversPct = stats.reversPct !== undefined ? Number(stats.reversPct) : (100 - coupDroitPct);
+        const coupDroitPct = Number(stats.receptionsCoupDroitPct || stats.coupDroitPct || stats.coupDroitGlobalPct || 50);
+        const reversPct = 100 - coupDroitPct;
 
         const aireTot = Number(stats.aireTotal || 0), airePos = Number(stats.airePositif || 0), aireNeg = Number(stats.aireNegatif || 0);
         const boteTot = Number(stats.boteTotal || 0), botePos = Number(stats.botePositif || 0), boteNeg = Number(stats.boteNegatif || 0);
@@ -790,8 +767,8 @@
         const totalReceptionsGlobal = aireTot + boteTot + boteCorridoTot + boteProntoTot + ereboteTot + pumpaTot;
 
         const typesFrappes = [
-            { nom: "Classique", total: Number(stats.frappesClassiquesTotal ?? stats.frappesClassiques ?? 0), pos: Number(stats.frappesClassiquesPos || 0), neutre: Number(stats.frappesClassiquesNeutre || 0), neg: Number(stats.frappesClassiquesNeg || 0) },
-            { nom: "Attaque", total: Number(stats.frappesAttaqueTotal ?? stats.frappesAttaque ?? 0), pos: Number(stats.frappesAttaquePos || 0), neutre: Number(stats.frappesAttaqueNeutre || 0), neg: Number(stats.frappesAttaqueNeg || 0) },
+            { nom: "Classique", total: Number(stats.frappesClassiquesTotal || 0), pos: Number(stats.frappesClassiquesPos || 0), neutre: Number(stats.frappesClassiquesNeutre || 0), neg: Number(stats.frappesClassiquesNeg || 0) },
+            { nom: "Attaque", total: Number(stats.frappesAttaqueTotal || 0), pos: Number(stats.frappesAttaquePos || 0), neutre: Number(stats.frappesAttaqueNeutre || 0), neg: Number(stats.frappesAttaqueNeg || 0) },
             { nom: "Picada", total: Number(stats.picadaTotal || 0), pos: Number(stats.picadaPos || 0), neutre: Number(stats.picadaNeutre || 0), neg: Number(stats.picadaNeg || 0) },
             { nom: "Dejada", total: Number(stats.dejadaTotal || 0), pos: Number(stats.dejadaPos || 0), neutre: Number(stats.dejadaNeutre || 0), neg: Number(stats.dejadaNeg || 0) },
             { nom: "Txik Txak", total: Number(stats.txikTxakTotal || 0), pos: Number(stats.txikTxakPos || 0), neutre: Number(stats.txikTxakNeutre || 0), neg: Number(stats.txikTxakNeg || 0) },
@@ -803,7 +780,7 @@
         ];
 
         const totalFrappesGlobal = typesFrappes.reduce((acc, f) => acc + f.total, 0);
-        const htmlFrappesRows = typesFrappes.map(f => genererLigneTableauFrappes(f.nom, f.total, totalFrappesGlobal, f.pos, f.neutre, f.neg)).join('');
+        let htmlFrappesRows = typesFrappes.map(f => genererLigneTableauFrappes(f.nom, f.total, totalFrappesGlobal, f.pos, f.neutre, f.neg)).join('');
 
         document.getElementById('detailsPartieContainer').innerHTML = `
             <div class="full-match-title-box">
@@ -885,6 +862,7 @@
             </div>
         `;
 
+        // Génération des graphiques pour la partie sélectionnée
         setTimeout(() => {
             creerGraphiquePointsPartie(pointsGagnes, pointsPerdus);
             creerGraphiqueReceptionsPartie([aireTot, boteTot, boteCorridoTot, boteProntoTot, ereboteTot, pumpaTot]);
@@ -970,6 +948,285 @@
         });
     }
 
+    window.ouvrirFormulaireEdition = function() {
+        const role = localStorage.getItem('cesta_user_role') || localStorage.getItem('user_role');
+        if (role !== 'admin') return;
+        const matchId = matchActifId;
+        const match = listeMatchsJoueur.find(m => m.id === matchId);
+        if (!match) return;
+
+        const stats = statsParMatchGlobal[matchId] || {};
+        const container = document.getElementById('editFormContainer');
+        container.style.display = 'block';
+
+        container.innerHTML = `
+            <div class="edit-form-card">
+                <h4>Modifier les statistiques de ${joueur.nom}</h4>
+                
+                <h5>Pelotes & Points</h5>
+                <div class="edit-grid-2">
+                    <div><label>Pelotes jouées :</label><input type="number" id="editPelotesJouees" value="${stats.pelotesJouees || 0}"></div>
+                    <div><label>Pelotes totales :</label><input type="number" id="editPelotesTotales" value="${stats.pelotesTotales || 100}"></div>
+                </div>
+                <div class="edit-grid-2">
+                    <div><label>Points gagnés :</label><input type="number" id="editPtsGagnes" value="${stats.ptsGagnes || stats.pointsGagnes || 0}"></div>
+                    <div><label>Pts Gagnés Totaux :</label><input type="number" id="editPtsGagnesTotaux" value="${stats.ptsGagnesTotaux || 50}"></div>
+                </div>
+                <div class="edit-grid-2">
+                    <div><label>Points perdus :</label><input type="number" id="editPtsPerdus" value="${stats.ptsPerdus || stats.pointsPerdus || 0}"></div>
+                    <div><label>Pts Perdus Totaux :</label><input type="number" id="editPtsPerdusTotaux" value="${stats.ptsPerdusTotaux || 50}"></div>
+                </div>
+                <div class="edit-grid-2">
+                    <div><label>Pts amenés (récep. adv. nég.) :</label><input type="number" id="editPtsAmenesRecAdvNeg" value="${stats.ptsAmenesRecAdvNeg || 0}"></div>
+                    <div><label>Total réf. pts amenés :</label><input type="number" id="editPtsAmenesRecAdvNegTotal" value="${stats.ptsAmenesRecAdvNegTotal || 0}"></div>
+                </div>
+
+                <h5>Buts</h5>
+                <div class="edit-grid-3">
+                    <div><label>Total :</label><input type="number" id="editButsTotal" value="${stats.butsTotal || 0}"></div>
+                    <div><label>Arrière :</label><input type="number" id="editButsSurArriere" value="${stats.butsSurArriere || 0}"></div>
+                    <div><label>Avant :</label><input type="number" id="editButsSurAvant" value="${stats.butsSurAvant || 0}"></div>
+                </div>
+                <div class="edit-grid-3" style="margin-top:6px;">
+                    <div><label>Ace :</label><input type="number" id="editButsAce" value="${stats.butsAce || 0}"></div>
+                    <div><label>Pasa :</label><input type="number" id="editButsPasa" value="${stats.butsPasa || 0}"></div>
+                    <div><label>Falta :</label><input type="number" id="editButsFalta" value="${stats.butsFalta || 0}"></div>
+                </div>
+
+                <h5>Répartition des échanges</h5>
+                <div><label>Coup Droit (%) :</label><input type="number" id="editCoupDroitPct" value="${stats.receptionsCoupDroitPct || stats.coupDroitPct || stats.coupDroitGlobalPct || 50}"></div>
+
+                <h5>Réceptions</h5>
+                <div class="edit-grid-3">
+                    <div><label>Aire Tot :</label><input type="number" id="editAireTotal" value="${stats.aireTotal || 0}"></div>
+                    <div><label>Aire Pos :</label><input type="number" id="editAirePos" value="${stats.airePositif || 0}"></div>
+                    <div><label>Aire Neg :</label><input type="number" id="editAireNeg" value="${stats.aireNegatif || 0}"></div>
+                </div>
+                <div class="edit-grid-3" style="margin-top:6px;">
+                    <div><label>Bote Tot :</label><input type="number" id="editBoteTotal" value="${stats.boteTotal || 0}"></div>
+                    <div><label>Bote Pos :</label><input type="number" id="editBotePos" value="${stats.botePositif || 0}"></div>
+                    <div><label>Bote Neg :</label><input type="number" id="editBoteNeg" value="${stats.boteNegatif || 0}"></div>
+                </div>
+                <div class="edit-grid-3" style="margin-top:6px;">
+                    <div><label>Corrido Tot :</label><input type="number" id="editBoteCorridoTotal" value="${stats.boteCorridoTotal || 0}"></div>
+                    <div><label>Corrido Pos :</label><input type="number" id="editBoteCorridoPos" value="${stats.boteCorridoPositif || 0}"></div>
+                    <div><label>Corrido Neg :</label><input type="number" id="editBoteCorridoNeg" value="${stats.boteCorridoNegatif || 0}"></div>
+                </div>
+                <div class="edit-grid-3" style="margin-top:6px;">
+                    <div><label>Pronto Tot :</label><input type="number" id="editBoteProntoTotal" value="${stats.boteProntoTotal || 0}"></div>
+                    <div><label>Pronto Pos :</label><input type="number" id="editBoteProntoPos" value="${stats.boteProntoPositif || 0}"></div>
+                    <div><label>Pronto Neg :</label><input type="number" id="editBoteProntoNeg" value="${stats.boteProntoNegatif || 0}"></div>
+                </div>
+                <div class="edit-grid-3" style="margin-top:6px;">
+                    <div><label>Erebote Tot :</label><input type="number" id="editEreboteTotal" value="${stats.ereboteTotal || 0}"></div>
+                    <div><label>Erebote Pos :</label><input type="number" id="editErebotePos" value="${stats.erebotePositif || 0}"></div>
+                    <div><label>Erebote Neg :</label><input type="number" id="editEreboteNeg" value="${stats.ereboteNegatif || 0}"></div>
+                </div>
+                <div class="edit-grid-3" style="margin-top:6px;">
+                    <div><label>Pumpa Tot :</label><input type="number" id="editPumpaTotal" value="${stats.pumpa || stats.pumpaTotal || 0}"></div>
+                    <div><label>Pumpa Pos :</label><input type="number" id="editPumpaPos" value="${stats.pumpaPositif || 0}"></div>
+                    <div><label>Pumpa Neg :</label><input type="number" id="editPumpaNeg" value="${stats.pumpaNegatif || 0}"></div>
+                </div>
+
+                <h5>Frappes</h5>
+                <div class="edit-grid-4">
+                    <div><label>Class. Tot</label><input type="number" id="editFrappesClassiquesTotal" value="${stats.frappesClassiquesTotal || 0}"></div>
+                    <div><label>Pos</label><input type="number" id="editFrappesClassiquesPos" value="${stats.frappesClassiquesPos || 0}"></div>
+                    <div><label>Neutre</label><input type="number" id="editFrappesClassiquesNeutre" value="${stats.frappesClassiquesNeutre || 0}"></div>
+                    <div><label>Neg</label><input type="number" id="editFrappesClassiquesNeg" value="${stats.frappesClassiquesNeg || 0}"></div>
+                </div>
+                <div class="edit-grid-4" style="margin-top:6px;">
+                    <div><label>Attaque Tot</label><input type="number" id="editFrappesAttaqueTotal" value="${stats.frappesAttaqueTotal || 0}"></div>
+                    <div><label>Pos</label><input type="number" id="editFrappesAttaquePos" value="${stats.frappesAttaquePos || 0}"></div>
+                    <div><label>Neutre</label><input type="number" id="editFrappesAttaqueNeutre" value="${stats.frappesAttaqueNeutre || 0}"></div>
+                    <div><label>Neg</label><input type="number" id="editFrappesAttaqueNeg" value="${stats.frappesAttaqueNeg || 0}"></div>
+                </div>
+                <div class="edit-grid-4" style="margin-top:6px;">
+                    <div><label>Picada Tot</label><input type="number" id="editPicadaTotal" value="${stats.picadaTotal || 0}"></div>
+                    <div><label>Pos</label><input type="number" id="editPicadaPos" value="${stats.picadaPos || 0}"></div>
+                    <div><label>Neutre</label><input type="number" id="editPicadaNeutre" value="${stats.picadaNeutre || 0}"></div>
+                    <div><label>Neg</label><input type="number" id="editPicadaNeg" value="${stats.picadaNeg || 0}"></div>
+                </div>
+                <div class="edit-grid-4" style="margin-top:6px;">
+                    <div><label>Dejada Tot</label><input type="number" id="editDejadaTotal" value="${stats.dejadaTotal || 0}"></div>
+                    <div><label>Pos</label><input type="number" id="editDejadaPos" value="${stats.dejadaPos || 0}"></div>
+                    <div><label>Neutre</label><input type="number" id="editDejadaNeutre" value="${stats.dejadaNeutre || 0}"></div>
+                    <div><label>Neg</label><input type="number" id="editDejadaNeg" value="${stats.dejadaNeg || 0}"></div>
+                </div>
+                <div class="edit-grid-4" style="margin-top:6px;">
+                    <div><label>Txik Txak</label><input type="number" id="editTxikTxakTotal" value="${stats.txikTxakTotal || 0}"></div>
+                    <div><label>Pos</label><input type="number" id="editTxikTxakPos" value="${stats.txikTxakPos || 0}"></div>
+                    <div><label>Neutre</label><input type="number" id="editTxikTxakNeutre" value="${stats.txikTxakNeutre || 0}"></div>
+                    <div><label>Neg</label><input type="number" id="editTxikTxakNeg" value="${stats.txikTxakNeg || 0}"></div>
+                </div>
+                <div class="edit-grid-4" style="margin-top:6px;">
+                    <div><label>Txula Tot</label><input type="number" id="editTxulaTotal" value="${stats.txulaTotal || 0}"></div>
+                    <div><label>Pos</label><input type="number" id="editTxulaPos" value="${stats.txulaPos || 0}"></div>
+                    <div><label>Neutre</label><input type="number" id="editTxulaNeutre" value="${stats.txulaNeutre || 0}"></div>
+                    <div><label>Neg</label><input type="number" id="editTxulaNeg" value="${stats.txulaNeg || 0}"></div>
+                </div>
+                <div class="edit-grid-4" style="margin-top:6px;">
+                    <div><label>Cortada Tot</label><input type="number" id="editCortadaTotal" value="${stats.cortadaTotal || 0}"></div>
+                    <div><label>Pos</label><input type="number" id="editCortadaPos" value="${stats.cortadaPos || 0}"></div>
+                    <div><label>Neutre</label><input type="number" id="editCortadaNeutre" value="${stats.cortadaNeutre || 0}"></div>
+                    <div><label>Neg</label><input type="number" id="editCortadaNeg" value="${stats.cortadaNeg || 0}"></div>
+                </div>
+                <div class="edit-grid-4" style="margin-top:6px;">
+                    <div><label>G. Gauche</label><input type="number" id="editGaucheGaucheTotal" value="${stats.gaucheGaucheTotal || 0}"></div>
+                    <div><label>Pos</label><input type="number" id="editGaucheGauchePos" value="${stats.gaucheGauchePos || 0}"></div>
+                    <div><label>Neutre</label><input type="number" id="editGaucheGaucheNeutre" value="${stats.gaucheGaucheNeutre || 0}"></div>
+                    <div><label>Neg</label><input type="number" id="editGaucheGaucheNeg" value="${stats.gaucheGaucheNeg || 0}"></div>
+                </div>
+                <div class="edit-grid-4" style="margin-top:6px;">
+                    <div><label>G. Droite</label><input type="number" id="editGaucheDroiteTotal" value="${stats.gaucheDroiteTotal || 0}"></div>
+                    <div><label>Pos</label><input type="number" id="editGaucheDroitePos" value="${stats.gaucheDroitePos || 0}"></div>
+                    <div><label>Neutre</label><input type="number" id="editGaucheDroiteNeutre" value="${stats.gaucheDroiteNeutre || 0}"></div>
+                    <div><label>Neg</label><input type="number" id="editGaucheDroiteNeg" value="${stats.gaucheDroiteNeg || 0}"></div>
+                </div>
+                <div class="edit-grid-4" style="margin-top:6px;">
+                    <div><label>2 Murs Tot</label><input type="number" id="editDeuxMursTotal" value="${stats.deuxMursTotal || 0}"></div>
+                    <div><label>Pos</label><input type="number" id="editDeuxMursPos" value="${stats.deuxMursPos || 0}"></div>
+                    <div><label>Neutre</label><input type="number" id="editDeuxMursNeutre" value="${stats.deuxMursNeutre || 0}"></div>
+                    <div><label>Neg</label><input type="number" id="editDeuxMursNeg" value="${stats.deuxMursNeg || 0}"></div>
+                </div>
+
+                <div class="edit-form-buttons">
+                    <button class="btn-save" onclick="sauvegarderModificationPartie('${match.id}')">Enregistrer</button>
+                    <button class="btn-cancel" onclick="fermerFormulaireEdition()">Annuler</button>
+                </div>
+            </div>
+        `;
+    };
+
+    window.fermerFormulaireEdition = function() {
+        const container = document.getElementById('editFormContainer');
+        if (container) {
+            container.style.display = 'none';
+            container.innerHTML = '';
+        }
+    };
+
+    window.sauvegarderModificationPartie = async function(matchId) {
+        const role = localStorage.getItem('cesta_user_role') || localStorage.getItem('user_role');
+        if (role !== 'admin') {
+            alert("Accès refusé.");
+            return;
+        }
+
+        const match = listeMatchsJoueur.find(m => m.id === matchId);
+        if (!match) return;
+
+        const nouveauStatsJoueur = {
+            pelotesJouees: Number(document.getElementById('editPelotesJouees').value || 0),
+            pelotesTotales: Number(document.getElementById('editPelotesTotales').value || 100),
+            ptsGagnes: Number(document.getElementById('editPtsGagnes').value || 0),
+            ptsGagnesTotaux: Number(document.getElementById('editPtsGagnesTotaux').value || 50),
+            ptsPerdus: Number(document.getElementById('editPtsPerdus').value || 0),
+            ptsPerdusTotaux: Number(document.getElementById('editPtsPerdusTotaux').value || 50),
+            ptsAmenesRecAdvNeg: Number(document.getElementById('editPtsAmenesRecAdvNeg').value || 0),
+            ptsAmenesRecAdvNegTotal: Number(document.getElementById('editPtsAmenesRecAdvNegTotal').value || 0),
+            
+            butsTotal: Number(document.getElementById('editButsTotal').value || 0),
+            butsSurArriere: Number(document.getElementById('editButsSurArriere').value || 0),
+            butsSurAvant: Number(document.getElementById('editButsSurAvant').value || 0),
+            butsAce: Number(document.getElementById('editButsAce').value || 0),
+            butsPasa: Number(document.getElementById('editButsPasa').value || 0),
+            butsFalta: Number(document.getElementById('editButsFalta').value || 0),
+
+            receptionsCoupDroitPct: Number(document.getElementById('editCoupDroitPct').value || 50),
+
+            aireTotal: Number(document.getElementById('editAireTotal').value || 0),
+            airePositif: Number(document.getElementById('editAirePos').value || 0),
+            aireNegatif: Number(document.getElementById('editAireNeg').value || 0),
+            boteTotal: Number(document.getElementById('editBoteTotal').value || 0),
+            botePositif: Number(document.getElementById('editBotePos').value || 0),
+            boteNegatif: Number(document.getElementById('editBoteNeg').value || 0),
+            boteCorridoTotal: Number(document.getElementById('editBoteCorridoTotal').value || 0),
+            boteCorridoPositif: Number(document.getElementById('editBoteCorridoPos').value || 0),
+            boteCorridoNegatif: Number(document.getElementById('editBoteCorridoNeg').value || 0),
+            boteProntoTotal: Number(document.getElementById('editBoteProntoTotal').value || 0),
+            boteProntoPositif: Number(document.getElementById('editBoteProntoPos').value || 0),
+            boteProntoNegatif: Number(document.getElementById('editBoteProntoNeg').value || 0),
+            ereboteTotal: Number(document.getElementById('editEreboteTotal').value || 0),
+            erebotePositif: Number(document.getElementById('editErebotePos').value || 0),
+            ereboteNegatif: Number(document.getElementById('editEreboteNeg').value || 0),
+            pumpa: Number(document.getElementById('editPumpaTotal').value || 0),
+            pumpaPositif: Number(document.getElementById('editPumpaPos').value || 0),
+            pumpaNegatif: Number(document.getElementById('editPumpaNeg').value || 0),
+
+            frappesClassiquesTotal: Number(document.getElementById('editFrappesClassiquesTotal').value || 0),
+            frappesClassiquesPos: Number(document.getElementById('editFrappesClassiquesPos').value || 0),
+            frappesClassiquesNeutre: Number(document.getElementById('editFrappesClassiquesNeutre').value || 0),
+            frappesClassiquesNeg: Number(document.getElementById('editFrappesClassiquesNeg').value || 0),
+            frappesAttaqueTotal: Number(document.getElementById('editFrappesAttaqueTotal').value || 0),
+            frappesAttaquePos: Number(document.getElementById('editFrappesAttaquePos').value || 0),
+            frappesAttaqueNeutre: Number(document.getElementById('editFrappesAttaqueNeutre').value || 0),
+            frappesAttaqueNeg: Number(document.getElementById('editFrappesAttaqueNeg').value || 0),
+            picadaTotal: Number(document.getElementById('editPicadaTotal').value || 0),
+            picadaPos: Number(document.getElementById('editPicadaPos').value || 0),
+            picadaNeutre: Number(document.getElementById('editPicadaNeutre').value || 0),
+            picadaNeg: Number(document.getElementById('editPicadaNeg').value || 0),
+            dejadaTotal: Number(document.getElementById('editDejadaTotal').value || 0),
+            dejadaPos: Number(document.getElementById('editDejadaPos').value || 0),
+            dejadaNeutre: Number(document.getElementById('editDejadaNeutre').value || 0),
+            dejadaNeg: Number(document.getElementById('editDejadaNeg').value || 0),
+            txikTxakTotal: Number(document.getElementById('editTxikTxakTotal').value || 0),
+            txikTxakPos: Number(document.getElementById('editTxikTxakPos').value || 0),
+            txikTxakNeutre: Number(document.getElementById('editTxikTxakNeutre').value || 0),
+            txikTxakNeg: Number(document.getElementById('editTxikTxakNeg').value || 0),
+            txulaTotal: Number(document.getElementById('editTxulaTotal').value || 0),
+            txulaPos: Number(document.getElementById('editTxulaPos').value || 0),
+            txulaNeutre: Number(document.getElementById('editTxulaNeutre').value || 0),
+            txulaNeg: Number(document.getElementById('editTxulaNeg').value || 0),
+            cortadaTotal: Number(document.getElementById('editCortadaTotal').value || 0),
+            cortadaPos: Number(document.getElementById('editCortadaPos').value || 0),
+            cortadaNeutre: Number(document.getElementById('editCortadaNeutre').value || 0),
+            cortadaNeg: Number(document.getElementById('editCortadaNeg').value || 0),
+            gaucheGaucheTotal: Number(document.getElementById('editGaucheGaucheTotal').value || 0),
+            gaucheGauchePos: Number(document.getElementById('editGaucheGauchePos').value || 0),
+            gaucheGaucheNeutre: Number(document.getElementById('editGaucheGaucheNeutre').value || 0),
+            gaucheGaucheNeg: Number(document.getElementById('editGaucheGaucheNeg').value || 0),
+            gaucheDroiteTotal: Number(document.getElementById('editGaucheDroiteTotal').value || 0),
+            gaucheDroitePos: Number(document.getElementById('editGaucheDroitePos').value || 0),
+            gaucheDroiteNeutre: Number(document.getElementById('editGaucheDroiteNeutre').value || 0),
+            gaucheDroiteNeg: Number(document.getElementById('editGaucheDroiteNeg').value || 0),
+            deuxMursTotal: Number(document.getElementById('editDeuxMursTotal').value || 0),
+            deuxMursPos: Number(document.getElementById('editDeuxMursPos').value || 0),
+            deuxMursNeutre: Number(document.getElementById('editDeuxMursNeutre').value || 0),
+            deuxMursNeg: Number(document.getElementById('editDeuxMursNeg').value || 0)
+        };
+
+        if (!match.statsParJoueur) match.statsParJoueur = {};
+        match.statsParJoueur[playerId] = nouveauStatsJoueur;
+        statsParMatchGlobal[matchId] = nouveauStatsJoueur;
+
+        try {
+            const matchRef = doc(db, "matchs", matchId);
+            await authPret;
+            await updateDoc(matchRef, {
+                statsParJoueur: match.statsParJoueur
+            });
+            
+            alert("Toutes les statistiques ont été enregistrées avec succès !");
+            fermerFormulaireEdition();
+            afficherStatsMatch(matchId);
+        } catch (error) {
+            console.error("Erreur de sauvegarde :", error);
+            alert("Erreur lors de la sauvegarde dans Firestore.");
+        }
+    };
+
+    window.supprimerPartieActive = async function() {
+        const role = localStorage.getItem('cesta_user_role') || localStorage.getItem('user_role');
+        if (role !== 'admin') return;
+        const matchId = matchActifId;
+        if (confirm("Voulez-vous supprimer cette partie ?")) {
+            await authPret;
+            await deleteDoc(doc(db, "matchs", matchId));
+            initialiserPageJoueur();
+        }
+    };
+
     function calculerEtAfficherTotales() {
         let tp = 0, tpt = 0, tg = 0, tgt = 0, tpv = 0, tpvt = 0, tAmen = 0, tAmenTot = 0, bTot = 0, cdSum = 0;
         let aireTot = 0, airePos = 0, aireNeg = 0;
@@ -996,43 +1253,43 @@
 
         listeMatchsJoueur.forEach(m => {
             const st = statsParMatchGlobal[m.id] || {};
-            tp += Number(st.pelotesJouees ?? st.pelotes ?? 0);
-            tpt += Number(st.pelotesTotales ?? st.totalPartiePelotes ?? 0);
-            tg += Number(st.ptsGagnes ?? st.pointsGagnes ?? 0);
-            tgt += Number(st.ptsGagnesTotaux ?? st.totalPartieGagnes ?? 0);
-            tpv += Number(st.ptsPerdus ?? st.pointsPerdus ?? 0);
-            tpvt += Number(st.ptsPerdusTotaux ?? st.totalPartiePerdus ?? 0);
-            tAmen += Number(st.ptsAmenesRecAdvNeg ?? st.pointsAmenesRecAdvNeg ?? 0);
-            tAmenTot += Number(st.ptsAmenesRecAdvNegTotal ?? st.pointsAmenesRecAdvNegTotal ?? 0);
-            bTot += Number(st.butsTotal ?? st.buts ?? 0);
-            cdSum += Number(st.coupDroitGlobalPct ?? st.receptionsCoupDroitPct ?? st.coupDroitPct ?? st.coupDroit ?? 50);
+            tp += Number(st.pelotesJouees || 0);
+            tpt += Number(st.pelotesTotales || 100);
+            tg += Number(st.ptsGagnes || st.pointsGagnes || 0);
+            tgt += Number(st.ptsGagnesTotaux || 50);
+            tpv += Number(st.ptsPerdus || st.pointsPerdus || 0);
+            tpvt += Number(st.ptsPerdusTotaux || 50);
+            tAmen += Number(st.ptsAmenesRecAdvNeg || 0);
+            tAmenTot += Number(st.ptsAmenesRecAdvNegTotal || 0);
+            bTot += Number(st.butsTotal || 0);
+            cdSum += Number(st.receptionsCoupDroitPct || st.coupDroitPct || st.coupDroitGlobalPct || 50);
 
-            aireTot += Number(st.aireTotal || 0);
-            airePos += Number(st.airePositif || st.airePos || 0);
+            aireTot += Number(st.aireTotal || 0); 
+            airePos += Number(st.airePositif || st.airePos || 0); 
             aireNeg += Number(st.aireNegatif || st.aireNeg || 0);
 
-            boteTot += Number(st.boteTotal || 0);
-            botePos += Number(st.botePositif || st.botePos || 0);
+            boteTot += Number(st.boteTotal || 0); 
+            botePos += Number(st.botePositif || st.botePos || 0); 
             boteNeg += Number(st.boteNegatif || st.boteNeg || 0);
 
-            boteCorridoTot += Number(st.boteCorridoTotal || 0);
-            boteCorridoPos += Number(st.boteCorridoPositif || st.boteCorridoPos || 0);
+            boteCorridoTot += Number(st.boteCorridoTotal || 0); 
+            boteCorridoPos += Number(st.boteCorridoPositif || st.boteCorridoPos || 0); 
             boteCorridoNeg += Number(st.boteCorridoNegatif || st.boteCorridoNeg || 0);
 
-            boteProntoTot += Number(st.boteProntoTotal || 0);
-            boteProntoPos += Number(st.boteProntoPositif || st.boteProntoPos || 0);
+            boteProntoTot += Number(st.boteProntoTotal || 0); 
+            boteProntoPos += Number(st.boteProntoPositif || st.boteProntoPos || 0); 
             boteProntoNeg += Number(st.boteProntoNegatif || st.boteProntoNeg || 0);
 
-            ereboteTot += Number(st.ereboteTotal || 0);
-            erebotePos += Number(st.erebotePositif || st.erebotePos || 0);
+            ereboteTot += Number(st.ereboteTotal || 0); 
+            erebotePos += Number(st.erebotePositif || st.erebotePos || 0); 
             ereboteNeg += Number(st.ereboteNegatif || st.ereboteNeg || 0);
 
-            pumpaTot += Number(st.pumpaTotal || st.pumpa || 0);
-            pumpaPos += Number(st.pumpaPositif || st.pumpaPos || 0);
+            pumpaTot += Number(st.pumpaTotal || st.pumpa || 0); 
+            pumpaPos += Number(st.pumpaPositif || st.pumpaPos || 0); 
             pumpaNeg += Number(st.pumpaNegatif || st.pumpaNeg || 0);
 
-            cumulFrappes["Classique"].total += Number(st.frappesClassiquesTotal ?? st.frappesClassiques ?? 0); cumulFrappes["Classique"].pos += Number(st.frappesClassiquesPos || 0); cumulFrappes["Classique"].neutre += Number(st.frappesClassiquesNeutre || 0); cumulFrappes["Classique"].neg += Number(st.frappesClassiquesNeg || 0);
-            cumulFrappes["Attaque"].total += Number(st.frappesAttaqueTotal ?? st.frappesAttaque ?? 0); cumulFrappes["Attaque"].pos += Number(st.frappesAttaquePos || 0); cumulFrappes["Attaque"].neutre += Number(st.frappesAttaqueNeutre || 0); cumulFrappes["Attaque"].neg += Number(st.frappesAttaqueNeg || 0);
+            cumulFrappes["Classique"].total += Number(st.frappesClassiquesTotal || 0); cumulFrappes["Classique"].pos += Number(st.frappesClassiquesPos || 0); cumulFrappes["Classique"].neutre += Number(st.frappesClassiquesNeutre || 0); cumulFrappes["Classique"].neg += Number(st.frappesClassiquesNeg || 0);
+            cumulFrappes["Attaque"].total += Number(st.frappesAttaqueTotal || 0); cumulFrappes["Attaque"].pos += Number(st.frappesAttaquePos || 0); cumulFrappes["Attaque"].neutre += Number(st.frappesAttaqueNeutre || 0); cumulFrappes["Attaque"].neg += Number(st.frappesAttaqueNeg || 0);
             cumulFrappes["Picada"].total += Number(st.picadaTotal || 0); cumulFrappes["Picada"].pos += Number(st.picadaPos || 0); cumulFrappes["Picada"].neutre += Number(st.picadaNeutre || 0); cumulFrappes["Picada"].neg += Number(st.picadaNeg || 0);
             cumulFrappes["Dejada"].total += Number(st.dejadaTotal || 0); cumulFrappes["Dejada"].pos += Number(st.dejadaPos || 0); cumulFrappes["Dejada"].neutre += Number(st.dejadaNeutre || 0); cumulFrappes["Dejada"].neg += Number(st.dejadaNeg || 0);
             cumulFrappes["Txik Txak"].total += Number(st.txikTxakTotal || 0); cumulFrappes["Txik Txak"].pos += Number(st.txikTxakPos || 0); cumulFrappes["Txik Txak"].neutre += Number(st.txikTxakNeutre || 0); cumulFrappes["Txik Txak"].neg += Number(st.txikTxakNeg || 0);
@@ -1047,8 +1304,8 @@
         const totalReceptionsGlobal = aireTot + boteTot + boteCorridoTot + boteProntoTot + ereboteTot + pumpaTot;
         const totalFrappesGlobal = Object.values(cumulFrappes).reduce((acc, f) => acc + f.total, 0);
 
-        const htmlFrappesRows = Object.keys(cumulFrappes).map(nom => {
-            const f = cumulFrappes[nom];
+        let htmlFrappesRows = Object.keys(cumulFrappes).map(nom => {
+            let f = cumulFrappes[nom];
             return genererLigneTableauFrappes(nom, f.total, totalFrappesGlobal, f.pos, f.neutre, f.neg);
         }).join('');
 
@@ -1056,8 +1313,8 @@
         if (!containerTotales) return;
 
         containerTotales.innerHTML = `
-            <div class="full-match-title-box">Cumul global pour ${joueur.prenom || ''} ${joueur.nom || ''} (${nb} parties)</div>
-
+            <div class="full-match-title-box">Cumul global pour ${joueur.prenom} ${joueur.nom} (${nb} parties)</div>
+            
             <div class="card-item">
                 <div class="item-title">🥎 Pelotes & Points (Cumul)</div>
                 <div class="chart-container-small">
@@ -1119,6 +1376,7 @@
             </div>
         `;
 
+        // Génération des graphiques pour la vue Totales
         setTimeout(() => {
             creerGraphiquePointsTotales(tg, tpv);
             creerGraphiqueReceptionsTotales([aireTot, boteTot, boteCorridoTot, boteProntoTot, ereboteTot, pumpaTot]);
