@@ -1653,6 +1653,14 @@
                     </span>
                 </div>
                 <div class="collector-metric-row">
+                    <span class="collector-metric-lbl">Coups droits / Revers (%):</span>
+                    <span class="collector-metric-vals">
+                        <span id="collector-cd-pct" class="collector-pill collector-pill-pos">0%</span>
+                        <span class="collector-sep">/</span>
+                        <span id="collector-rev-pct" class="collector-pill">0%</span>
+                    </span>
+                </div>
+                <div class="collector-metric-row">
                     <span class="collector-metric-lbl">Pts amenés, réc. adv. nég. / match:</span>
                     <span class="collector-metric-vals">
                         <strong id="collector-amenes-moy" class="collector-moy-bold">0</strong>
@@ -1839,6 +1847,15 @@
                     </div>
                 </div>
             </div>
+        </div>
+
+        <div class="single-stat-banner">
+            <span class="single-stat-label"><i class="fa-solid fa-hand mr-1" style="color:#34d399;"></i> Coups droits / Revers</span>
+            <span class="single-stat-value-wrap">
+                <span id="coup-droit-pct-val" class="single-stat-value">0%</span>
+                <span class="single-stat-pct">/</span>
+                <span id="revers-pct-val" class="single-stat-value" style="color:#60a5fa;">0%</span>
+            </span>
         </div>
 
         <div class="single-stat-banner">
@@ -3051,7 +3068,11 @@
                     attNeutres: attNeu,
                     attNegatif: attNeg,
                     ptsAmenesRecAdvNeg: ptsAmenesRecAdvNeg,
-                    ptsAmenesRecAdvNegTotal: ptsAmenesRecAdvNegTotal
+                    ptsAmenesRecAdvNegTotal: ptsAmenesRecAdvNegTotal,
+                    coupDroitPct: (() => {
+                        const v = sourceBrute.coupDroitGlobalPct ?? sourceBrute.receptionsCoupDroitPct ?? sourceBrute.coupDroitPct;
+                        return (v === undefined || v === null || v === '' || isNaN(Number(v))) ? null : Number(v);
+                    })()
                 }
             };
         }).filter(Boolean);
@@ -3567,6 +3588,7 @@
         let totalFrappesClassiques = 0, totalClaPos = 0, totalClaNeu = 0, totalClaNeg = 0;
         let totalFrappesAttaque = 0, totalAttPos = 0, totalAttNeu = 0, totalAttNeg = 0;
         let totalPtsAmenesRecAdvNeg = 0, totalPtsAmenesRecAdvNegMax = 0;
+        let sommeCD = 0, nbAvecCD = 0;
 
         matchsSelection.forEach(m => {
             const s = m.stats;
@@ -3594,6 +3616,7 @@
             totalAttNeg += s.attNegatif;
             totalPtsAmenesRecAdvNeg += s.ptsAmenesRecAdvNeg;
             totalPtsAmenesRecAdvNegMax += s.ptsAmenesRecAdvNegTotal;
+            if (s.coupDroitPct !== null && s.coupDroitPct !== undefined) { sommeCD += s.coupDroitPct; nbAvecCD++; }
         });
 
         const totalRec = totalRecPos + totalRecNeg;
@@ -3628,6 +3651,13 @@
 
         document.getElementById('pts-amenes-rec-adv-neg-val').textContent = `${valPtsAmenesRecAdvNeg}`;
         document.getElementById('pts-amenes-rec-adv-neg-pct').textContent = `(${pctPtsAmenesRecAdvNeg}%)`;
+
+        const pctCoupDroit = nbAvecCD > 0 ? Math.round(sommeCD / nbAvecCD) : null;
+        const pctRevers = pctCoupDroit !== null ? 100 - pctCoupDroit : null;
+        const txtCD = pctCoupDroit !== null ? `${pctCoupDroit}%` : '–';
+        const txtRev = pctRevers !== null ? `${pctRevers}%` : '–';
+        ['coup-droit-pct-val', 'collector-cd-pct'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = txtCD; });
+        ['revers-pct-val', 'collector-rev-pct'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = txtRev; });
 
         const basePelotesPct = totalPelotesMax > 0 ? totalPelotesMax : Math.max(totalPelotesJouees, totalFrappes);
         const pctPelotes = basePelotesPct > 0 ? Math.min(100, Math.round((totalPelotesJouees / basePelotesPct) * 100)) : 0;
