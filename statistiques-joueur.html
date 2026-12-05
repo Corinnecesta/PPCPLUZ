@@ -312,6 +312,9 @@
             console.error("Erreur lors de la récupération des matchs sur Firebase :", error);
         }
 
+        if (typeof window.mettreAJourJoueurActif === 'function') {
+            window.mettreAJourJoueurActif();
+        }
         if (typeof window.initialiserPageStats === 'function') {
             window.initialiserPageStats();
         }
@@ -509,19 +512,40 @@
     };
 
     window.mettreAJourJoueurActif = function() {
+        const nzs = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+        const prenomUrl = new URLSearchParams(window.location.search).get('prenom') || "";
+        const liste = (window.tousLesJoueurs && window.tousLesJoueurs.length > 0)
+            ? window.tousLesJoueurs
+            : (typeof joueursData !== 'undefined' ? joueursData : []);
         let trouve = null;
-        if (window.tousLesJoueurs && window.tousLesJoueurs.length > 0) {
-            trouve = window.tousLesJoueurs.find(j => 
-                (playerId && String(j.id).toLowerCase() === String(playerId).toLowerCase()) || 
-                (nomUrl && j.nom && j.nom.toLowerCase() === nomUrl.toLowerCase())
-            );
+        window.joueurAHomonyme = false;
+
+        // 1) par ID (paramètre id=)
+        if (playerId) {
+            trouve = liste.find(j => String(j.id).toLowerCase() === String(playerId).toLowerCase()) || null;
         }
 
-        if (!trouve && typeof joueursData !== 'undefined') {
-            trouve = joueursData.find(j => 
-                (playerId && String(j.id).toLowerCase() === String(playerId).toLowerCase()) || 
-                (nomUrl && j.nom && j.nom.toLowerCase() === nomUrl.toLowerCase())
-            );
+        // 2) par nom (paramètre nom=), en gérant les homonymes (ex. "Sorozabal G." / "Sorozabal J.")
+        if (!trouve && nomUrl) {
+            const cible = nzs(nomUrl);
+            let cands = liste.filter(j => j.nom && (nzs(j.nom) === cible || nzs(j.nom).split(" ")[0] === cible));
+            window.joueurAHomonyme = cands.length > 1;
+
+            // 2a) départage par prénom (paramètre prenom=)
+            if (cands.length > 1 && prenomUrl) {
+                const c2 = cands.filter(j => nzs(j.prenom).startsWith(nzs(prenomUrl)) || nzs(j.nom).split(" ").slice(1).join(" ").startsWith(nzs(prenomUrl)));
+                if (c2.length) cands = c2;
+            }
+            // 2b) départage par la partie : le joueur dont l'ID figure dans statsParJoueur de cette partie
+            if (cands.length > 1 && matchIdUrl) {
+                const m = (window.matchsCloudCharges || []).find(x => String(x.id) === String(matchIdUrl));
+                if (m && m.statsParJoueur) {
+                    const ks = Object.keys(m.statsParJoueur).map(k => String(k).trim().toLowerCase());
+                    const c3 = cands.filter(j => ks.includes(String(j.id).toLowerCase()));
+                    if (c3.length) cands = c3;
+                }
+            }
+            trouve = cands[0] || null;
         }
 
         if (trouve) {
@@ -625,7 +649,7 @@
                     ptsGagnesTotaux: Number(sourceBrute.ptsGagnesTotaux || 50),
                     ptsPerdus: Number(sourceBrute.ptsPerdus || sourceBrute.pointsPerdus || 0),
                     ptsPerdusTotaux: Number(sourceBrute.ptsPerdusTotaux || 50),
-                    receptionsCoupDroitPct: Number(sourceBrute.receptionsCoupDroitPct || 50),
+                    receptionsCoupDroitPct: Number(sourceBrute.coupDroitGlobalPct ?? sourceBrute.receptionsCoupDroitPct ?? sourceBrute.coupDroitPct ?? 50),
                     
                     butsTotal: Number(sourceBrute.butsTotal || sourceBrute.buts || 0),
                     butsSurArriere: Number(sourceBrute.butsSurArriere || 0),
@@ -720,6 +744,10 @@
         const nc1 = `${prenomRecherche} ${nomRecherche}`.trim();
         const nc2 = `${nomRecherche} ${prenomRecherche}`.trim();
         const joueurIdStr = String(joueur.id || "").trim().toLowerCase();
+        
+        if (window.joueurAHomonyme && joueurIdStr && m.statsParJoueur && Object.keys(m.statsParJoueur).length) {
+            return Object.keys(m.statsParJoueur).some(k => String(k).trim().toLowerCase() === joueurIdStr);
+        }
         
         if (m.statsParJoueur) {
             for (let key in m.statsParJoueur) {
@@ -1181,7 +1209,7 @@
         const ptsPerdusTotaux = Number(s.ptsPerdusTotaux || 50);
         const pctPtsPerdus = calcPct(ptsPerdus, ptsPerdusTotaux);
 
-        const pctCD = parseFloat(s.receptionsCoupDroitPct) || 50;
+        const pctCD = isNaN(parseFloat(s.receptionsCoupDroitPct)) ? 50 : parseFloat(s.receptionsCoupDroitPct);
         const pctRev = 100 - pctCD;
 
         const totalReceptionsGlobal = Number(s.aireTotal || 0) + Number(s.boteTotal || 0) + Number(s.boteCorridoTotal || 0) + Number(s.boteProntoTotal || 0) + Number(s.ereboteTotal || 0) + Number(s.pumpa || 0);
@@ -1408,7 +1436,7 @@
         const pctPtsGagnes = calcPct(st.ptsGagnes || 0, st.ptsGagnesTotaux || 50);
         const pctPtsPerdus = calcPct(st.ptsPerdus || 0, st.ptsPerdusTotaux || 50);
 
-        const pctCD = parseFloat(st.receptionsCoupDroitPct) || 50;
+        const pctCD = isNaN(parseFloat(st.receptionsCoupDroitPct)) ? 50 : parseFloat(st.receptionsCoupDroitPct);
         const pctRev = 100 - pctCD;
 
         const totalReceptionsGlobal = (st.aireTotal || 0) + (st.boteTotal || 0) + (st.boteCorridoTotal || 0) + (st.boteProntoTotal || 0) + (st.ereboteTotal || 0) + (st.pumpa || 0);
