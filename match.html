@@ -7,6 +7,10 @@
     <link rel="stylesheet" href="style.css">
     <style>
         .section-title { font-size: 0.85rem; color: var(--accent-color); text-transform: uppercase; font-weight: 700; margin-bottom: 16px; letter-spacing: 0.5px; }
+        .section-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+        .section-header .section-title { margin-bottom: 0; }
+        .total-parties { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; white-space: nowrap; }
+        .total-parties .comp-count-badge { margin-left: 4px; }
         .comp-grid { display: flex; flex-direction: column; gap: 10px; }
         .comp-card { 
             background: var(--card-bg); 
@@ -187,7 +191,10 @@
         <button type="button" class="submit-btn" onclick="saveQuickMatch()">Enregistrer dans Firebase</button>
     </div>
 
-    <div class="section-title">Sélectionnez une Compétition</div>
+    <div class="section-header">
+        <div class="section-title">Sélectionnez une Compétition</div>
+        <div class="total-parties">Nombre de parties :<span class="comp-count-badge" id="count-total">-</span></div>
+    </div>
 
     <div class="comp-grid">
         <a href="all-star.html" class="comp-card" onclick="marquerClicCompetition('All Stars')">
@@ -490,6 +497,11 @@
                     }
                 }
             });
+
+            const totalEl = document.getElementById('count-total');
+            if (totalEl) {
+                totalEl.textContent = Object.values(compteurs).reduce((somme, n) => somme + n, 0);
+            }
 
             for (let [comp, config] of Object.entries(competitionsMap)) {
                 const badgeEl = document.getElementById(config.countId);
