@@ -142,17 +142,18 @@
         <div class="form-group">
             <label>Sélectionner la Compétition</label>
             <select id="qCompetition">
-                <option value="Winter Series">Winter Series</option>
-                <option value="Gant d'Or de Biarritz">Gant d'Or de Biarritz</option>
+                <option value="All Stars">All Stars</option>
+                <option value="Cesta de Nadau">Cesta de Nadau</option>
                 <option value="Cesta Pau Cup">Cesta Pau Cup</option>
-                <option value="Internationaux de St Jean de Luz">Internationaux de St Jean de Luz</option>
-                <option value="Jai Alai League">Jai Alai League</option>
                 <option value="Championnat de France">Championnat de France</option>
                 <option value="Championnat du Pays Basque">Championnat du Pays Basque</option>
-                <option value="All Stars">All Stars</option>
-                <option value="Summer League">Summer League</option>
-                <option value="Pôle">Pôle</option>
+                <option value="Gant d'Or de Biarritz">Gant d'Or de Biarritz</option>
+                <option value="Internationaux de St Jean de Luz">Internationaux de St Jean de Luz</option>
+                <option value="Jai Alai League">Jai Alai League</option>
                 <option value="Mondial">Mondial</option>
+                <option value="Pôle">Pôle</option>
+                <option value="Summer League">Summer League</option>
+                <option value="Winter Series">Winter Series</option>
             </select>
         </div>
         <div class="form-group">
@@ -189,19 +190,19 @@
     <div class="section-title">Sélectionnez une Compétition</div>
 
     <div class="comp-grid">
-        <a href="winter-series.html" class="comp-card" onclick="marquerClicCompetition('Winter Series')">
+        <a href="all-star.html" class="comp-card" onclick="marquerClicCompetition('All Stars')">
             <div class="comp-left">
-                <span class="comp-count-badge" id="count-winter-series">-</span>
-                <span>🏆 Winter Series</span>
-                <span class="unread-dot" id="dot-Winter Series"></span>
+                <span class="comp-count-badge" id="count-all-star">-</span>
+                <span>🏆 All Stars Quinielas</span>
+                <span class="unread-dot" id="dot-All Stars"></span>
             </div>
             <span class="comp-arrow">➔</span>
         </a>
-        <a href="gant-dor.html" class="comp-card" onclick="marquerClicCompetition('Gant d\'Or de Biarritz')">
+        <a href="nadau.html" class="comp-card" onclick="marquerClicCompetition('Cesta de Nadau')">
             <div class="comp-left">
-                <span class="comp-count-badge" id="count-gant-dor">-</span>
-                <span>🏆 Gant d'Or de Biarritz</span>
-                <span class="unread-dot" id="dot-Gant d'Or de Biarritz"></span>
+                <span class="comp-count-badge" id="count-nadau">-</span>
+                <span>🏆 Cesta de Nadau</span>
+                <span class="unread-dot" id="dot-Cesta de Nadau"></span>
             </div>
             <span class="comp-arrow">➔</span>
         </a>
@@ -210,22 +211,6 @@
                 <span class="comp-count-badge" id="count-pau-cup">-</span>
                 <span>🏆 Cesta Pau Cup</span>
                 <span class="unread-dot" id="dot-Cesta Pau Cup"></span>
-            </div>
-            <span class="comp-arrow">➔</span>
-        </a>
-        <a href="internationaux.html" class="comp-card" onclick="marquerClicCompetition('Internationaux de St Jean de Luz')">
-            <div class="comp-left">
-                <span class="comp-count-badge" id="count-internationaux">-</span>
-                <span>🏆 Internationaux de St Jean de Luz</span>
-                <span class="unread-dot" id="dot-Internationaux de St Jean de Luz"></span>
-            </div>
-            <span class="comp-arrow">➔</span>
-        </a>
-        <a href="jai-alai.html" class="comp-card" onclick="marquerClicCompetition('Jai Alai League')">
-            <div class="comp-left">
-                <span class="comp-count-badge" id="count-jai-alai">-</span>
-                <span>🏆 Jai Alai League</span>
-                <span class="unread-dot" id="dot-Jai Alai League"></span>
             </div>
             <span class="comp-arrow">➔</span>
         </a>
@@ -245,19 +230,35 @@
             </div>
             <span class="comp-arrow">➔</span>
         </a>
-        <a href="all-star.html" class="comp-card" onclick="marquerClicCompetition('All Stars')">
+        <a href="gant-dor.html" class="comp-card" onclick="marquerClicCompetition('Gant d\'Or de Biarritz')">
             <div class="comp-left">
-                <span class="comp-count-badge" id="count-all-star">-</span>
-                <span>🏆 All Stars Quinielas</span>
-                <span class="unread-dot" id="dot-All Stars"></span>
+                <span class="comp-count-badge" id="count-gant-dor">-</span>
+                <span>🏆 Gant d'Or de Biarritz</span>
+                <span class="unread-dot" id="dot-Gant d'Or de Biarritz"></span>
             </div>
             <span class="comp-arrow">➔</span>
         </a>
-        <a href="summer-league.html" class="comp-card" onclick="marquerClicCompetition('Summer League')">
+        <a href="internationaux.html" class="comp-card" onclick="marquerClicCompetition('Internationaux de St Jean de Luz')">
             <div class="comp-left">
-                <span class="comp-count-badge" id="count-summer-league">-</span>
-                <span>🏆 Summer League</span>
-                <span class="unread-dot" id="dot-Summer League"></span>
+                <span class="comp-count-badge" id="count-internationaux">-</span>
+                <span>🏆 Internationaux de St Jean de Luz</span>
+                <span class="unread-dot" id="dot-Internationaux de St Jean de Luz"></span>
+            </div>
+            <span class="comp-arrow">➔</span>
+        </a>
+        <a href="jai-alai.html" class="comp-card" onclick="marquerClicCompetition('Jai Alai League')">
+            <div class="comp-left">
+                <span class="comp-count-badge" id="count-jai-alai">-</span>
+                <span>🏆 Jai Alai League</span>
+                <span class="unread-dot" id="dot-Jai Alai League"></span>
+            </div>
+            <span class="comp-arrow">➔</span>
+        </a>
+        <a href="mondial.html" class="comp-card" onclick="marquerClicCompetition('Mondial')">
+            <div class="comp-left">
+                <span class="comp-count-badge" id="count-mondial">-</span>
+                <span>🏆 Mondial</span>
+                <span class="unread-dot" id="dot-Mondial"></span>
             </div>
             <span class="comp-arrow">➔</span>
         </a>
@@ -269,11 +270,19 @@
             </div>
             <span class="comp-arrow">➔</span>
         </a>
-        <a href="mondial.html" class="comp-card" onclick="marquerClicCompetition('Mondial')">
+        <a href="summer-league.html" class="comp-card" onclick="marquerClicCompetition('Summer League')">
             <div class="comp-left">
-                <span class="comp-count-badge" id="count-mondial">-</span>
-                <span>🏆 Mondial</span>
-                <span class="unread-dot" id="dot-Mondial"></span>
+                <span class="comp-count-badge" id="count-summer-league">-</span>
+                <span>🏆 Summer League</span>
+                <span class="unread-dot" id="dot-Summer League"></span>
+            </div>
+            <span class="comp-arrow">➔</span>
+        </a>
+        <a href="winter-series.html" class="comp-card" onclick="marquerClicCompetition('Winter Series')">
+            <div class="comp-left">
+                <span class="comp-count-badge" id="count-winter-series">-</span>
+                <span>🏆 Winter Series</span>
+                <span class="unread-dot" id="dot-Winter Series"></span>
             </div>
             <span class="comp-arrow">➔</span>
         </a>
@@ -441,7 +450,8 @@
             "All Stars": { countId: "count-all-star", dotId: "dot-All Stars" },
             "Summer League": { countId: "count-summer-league", dotId: "dot-Summer League" },
             "Pôle": { countId: "count-pole", dotId: "dot-Pôle" },
-            "Mondial": { countId: "count-mondial", dotId: "dot-Mondial" }
+            "Mondial": { countId: "count-mondial", dotId: "dot-Mondial" },
+            "Cesta de Nadau": { countId: "count-nadau", dotId: "dot-Cesta de Nadau" }
         };
 
         // Initialiser la date de référence lors de la toute première visite
