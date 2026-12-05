@@ -14,6 +14,23 @@
         .back-link { display: inline-block; margin-bottom: 15px; font-size: 0.8rem; color: var(--accent-color); text-decoration: none; font-weight: 600; }
         .back-link:hover { text-decoration: underline; }
 
+        /* Frise d'évolution du score */
+        .frise-box { margin: 4px 0 18px; text-align: center; }
+        .frise-scroll { overflow-x: auto; padding-bottom: 4px; }
+        .frise-track { display: flex; align-items: stretch; height: 84px; }
+        .frise-col { flex: 1 0 18px; display: flex; flex-direction: column; }
+        .frise-half { flex: 1; display: flex; }
+        .frise-pt { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 0.6rem; font-weight: 800; color: #fff; border-right: 1px solid rgba(0, 0, 0, 0.35); }
+        .frise-pt.t1 { background: #2563eb; }
+        .frise-pt.t2 { background: #7e22ce; }
+        .frise-sep { flex: 0 0 6px; background: var(--container-text, #888); }
+        .frise-pelote { flex: 0 0 0; border-left: 2px dashed #f59e0b; margin: 0 1px; }
+        .frise-legend { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 0.7rem; color: var(--text-muted); }
+        .frise-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+        .frise-legend i.dash { width: 0; height: 12px; border-radius: 0; border-left: 2px dashed #f59e0b; vertical-align: -2px; }
+        .frise-manches { margin-top: 6px; font-size: 0.72rem; color: var(--text-muted); }
+        .form-hint { font-size: 0.68rem; color: var(--text-muted); margin-top: 4px; line-height: 1.4; }
+
         /* Styles du formulaire admin masqué par défaut */
         .admin-form-container { background: rgba(0, 242, 254, 0.05); border: 2px dashed var(--accent-color); border-radius: 16px; padding: 16px; margin-bottom: 20px; display: none; text-align: center; }
         .form-group { margin-bottom: 10px; text-align: center; }
@@ -79,6 +96,12 @@
             <div class="form-row" style="margin-bottom: 8px;">
                 <div class="form-group" style="flex:1;"><label>Temps de jeu total</label><input type="text" id="adminTempsTotal" class="form-control" placeholder="1h15"></div>
                 <div class="form-group" style="flex:1;"><label>Temps effectif</label><input type="text" id="adminTempsEffectif" class="form-control" placeholder="45m"></div>
+            </div>
+
+            <div class="form-group">
+                <label>📈 Déroulement des points</label>
+                <textarea id="adminDeroulement" class="form-control" rows="3" placeholder="Ex : 2 2 1 2 P 1 1 2 2 2 / 1 2 2 1 P 2 2 ..."></textarea>
+                <div class="form-hint"><strong>1</strong> = point équipe 1 • <strong>2</strong> = point équipe 2 • <strong>P</strong> = changement de pelote • <strong>/</strong> = nouvelle manche. Les espaces sont ignorés.</div>
             </div>
 
             <!-- BUTS (Inversion Avant / Arrière) -->
@@ -261,6 +284,63 @@
     const recKeysList = ['aire', 'bote', 'bcorr', 'bpro', 'ere', 'pumpa'];
     const fraKeysList = ['clas', 'pic', 'dej', 'txik', 'txu', 'cort', 'gg', 'gd', '2m'];
 
+    // --- FRISE D'ÉVOLUTION DU SCORE ---
+    // Code : 1 / 2 = point de l'équipe, P = changement de pelote, / ou | = nouvelle manche
+    function parserDeroulement(code) {
+        const manches = [[]];
+        for (const c of String(code || '').toUpperCase()) {
+            if (c === '1' || c === '2') manches[manches.length - 1].push({ type: 'pt', team: Number(c) });
+            else if (c === 'P') manches[manches.length - 1].push({ type: 'pelote' });
+            else if (c === '/' || c === '|') {
+                if (manches[manches.length - 1].length > 0) manches.push([]);
+            }
+        }
+        if (manches[manches.length - 1].length === 0) manches.pop();
+        return manches;
+    }
+
+    function construireFriseScore(code, eq1, eq2) {
+        const manches = parserDeroulement(code);
+        if (manches.length === 0) return '';
+
+        let html = '<div class="frise-sep"></div>';
+        let largeurMin = 6;
+        const recap = [];
+
+        manches.forEach(manche => {
+            const score = [0, 0];
+            manche.forEach(el => {
+                if (el.type === 'pelote') {
+                    html += '<div class="frise-pelote" title="Changement de pelote"></div>';
+                    largeurMin += 4;
+                } else {
+                    score[el.team - 1]++;
+                    const bloc = `<span class="frise-pt t${el.team}">${score[el.team - 1]}</span>`;
+                    html += `<div class="frise-col"><div class="frise-half">${el.team === 1 ? bloc : ''}</div><div class="frise-half">${el.team === 2 ? bloc : ''}</div></div>`;
+                    largeurMin += 18;
+                }
+            });
+            html += '<div class="frise-sep"></div>';
+            largeurMin += 6;
+            recap.push(`Manche ${recap.length + 1} : ${score[0]} - ${score[1]}`);
+        });
+
+        return `
+            <div class="frise-box">
+                <div class="section-title">📈 Évolution du score</div>
+                <div class="frise-scroll">
+                    <div class="frise-track" style="min-width:${largeurMin}px; width:100%;">${html}</div>
+                </div>
+                <div class="frise-legend">
+                    <span><i style="background:#2563eb"></i>${eq1}</span>
+                    <span><i style="background:#7e22ce"></i>${eq2}</span>
+                    <span><i class="dash"></i>Changement de pelote</span>
+                </div>
+                <div class="frise-manches">${recap.join(' &nbsp;•&nbsp; ')}</div>
+            </div>
+        `;
+    }
+
     async function chargerStatistiquesGenerales() {
         const container = document.getElementById('generalStatsContainer');
 
@@ -289,6 +369,7 @@
             document.getElementById('adminHeure').value = match.heure || '';
             document.getElementById('adminTempsTotal').value = match.tempsTotal || '';
             document.getElementById('adminTempsEffectif').value = match.tempsEffectif || '';
+            document.getElementById('adminDeroulement').value = match.deroulementPoints || '';
 
             ['ace', 'ar', 'av', 'pasa', 'falta'].forEach(k => {
                 document.getElementById(`b1_${k}`).value = match[`b1_${k}`] || '';
@@ -374,6 +455,8 @@
                         ${match.tempsTotal ? `<br>⏱️ Temps de jeu : ${match.tempsTotal} (Effectif :${match.tempsEffectif || 'N/C'})` : ''}
                     </div>
 
+                    ${construireFriseScore(match.deroulementPoints, eq1Nom, eq2Nom)}
+
                     ${statsHtml ? `
                         <div class="section-title">Récapitulatif des joueurs</div>
                         <div class="stats-section" style="margin-bottom: 15px;">
@@ -445,9 +528,16 @@
 
         if (!matchId) return;
 
+        const codeDeroulement = document.getElementById('adminDeroulement').value.trim();
+        if (/[^12P\/|\s,;]/i.test(codeDeroulement)) {
+            alert("Déroulement des points : seuls 1, 2, P, / sont autorisés (les espaces sont ignorés).");
+            return;
+        }
+
         try {
             const docRef = doc(db, "matchs", matchId);
             const dataToUpdate = {
+                deroulementPoints: codeDeroulement,
                 competition: document.getElementById('adminCompetition').value,
                 equipe1: document.getElementById('adminEquipe1').value,
                 equipe2: document.getElementById('adminEquipe2').value,
