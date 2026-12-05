@@ -366,6 +366,23 @@
             return;
         }
 
+    // Part de coups droits en réception (0-100).
+    // Priorité à une valeur saisie à la main ; sinon celle calculée à l'import AIA (coupDroitGlobalPct).
+    // 0 et 50 ne comptent pas comme « saisis » : 50 est la valeur par défaut des formulaires de correction.
+    function lirePctCoupDroit(s) {
+        const lire = (k) => {
+            const x = s ? s[k] : undefined;
+            if (x === undefined || x === null || x === '') return null;
+            const n = Number(x);
+            return isNaN(n) ? null : n;
+        };
+        const saisi = lire('receptionsCoupDroitPct') || lire('coupDroitPct');
+        if (saisi && saisi !== 50) return saisi;
+        const import_ = lire('coupDroitGlobalPct');
+        if (import_ !== null) return import_;
+        return saisi || 50;
+    }
+
         const urlParams = new URLSearchParams(window.location.search);
         const currentId = urlParams.get('id') || urlParams.get('idJoueur');
 
@@ -626,7 +643,7 @@
                     ptsGagnesTotaux: Number(sourceBrute.ptsGagnesTotaux || 50),
                     ptsPerdus: Number(sourceBrute.ptsPerdus || sourceBrute.pointsPerdus || 0),
                     ptsPerdusTotaux: Number(sourceBrute.ptsPerdusTotaux || 50),
-                    receptionsCoupDroitPct: Number(sourceBrute.receptionsCoupDroitPct || sourceBrute.coupDroitPct || sourceBrute.coupDroitGlobalPct || 50),
+                    receptionsCoupDroitPct: lirePctCoupDroit(sourceBrute),
                     
                     butsTotal: Number(sourceBrute.butsTotal || sourceBrute.buts || 0),
                     butsSurArriere: Number(sourceBrute.butsSurArriere || 0),
