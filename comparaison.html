@@ -911,7 +911,10 @@
                 padding: 0 0.7mm !important;
             }
         }
-    </style>
+    
+/* Joueurs avec moins de 2 parties : masqués (réapparaissent dès la 2e partie) */
+.player-card[data-peu-parties="true"]{display:none !important}
+</style>
 </head>
 <body>
 
@@ -1490,6 +1493,7 @@
 
             const matchsJoueur = obtenirMatchsEnrichisPourJoueur(joueurId, joueur);
             const nbMatchs = matchsJoueur.length;
+            card.setAttribute('data-peu-parties', nbMatchs < 2 ? 'true' : 'false');
             
             let nbVictoires = matchsJoueur.filter(m => m.resultat === 'V').length;
             let nbDefaites = matchsJoueur.filter(m => m.resultat === 'D').length;
@@ -1681,8 +1685,8 @@
         const rankingPoleArrieres = document.getElementById('ranking-pole-arrieres');
         if (!rankingPoleAvants || !rankingPoleArrieres) return;
 
-        const cardsAvants = Array.from(document.querySelectorAll('#grid-avants .player-card'));
-        const cardsArrieres = Array.from(document.querySelectorAll('#grid-arrieres .player-card'));
+        const cardsAvants = Array.from(document.querySelectorAll('#grid-avants .player-card:not([data-peu-parties="true"])'));
+        const cardsArrieres = Array.from(document.querySelectorAll('#grid-arrieres .player-card:not([data-peu-parties="true"])'));
 
         const buildHTML = (cards) => {
             if (cards.length === 0) return '<div style="font-size: 0.8rem; color: var(--text-muted); padding: 8px;">Aucun joueur.</div>';
@@ -1776,8 +1780,9 @@
             }
         });
 
-        const avants = parsedCards.filter(p => p.estAvant).sort((a, b) => b.noteVal - a.noteVal);
-        const arrieres = parsedCards.filter(p => !p.estAvant).sort((a, b) => b.noteVal - a.noteVal);
+        const plusieursParties = parsedCards.filter(p => parseInt(p.matches, 10) >= 2);
+        const avants = plusieursParties.filter(p => p.estAvant).sort((a, b) => b.noteVal - a.noteVal);
+        const arrieres = plusieursParties.filter(p => !p.estAvant).sort((a, b) => b.noteVal - a.noteVal);
 
         const buildHTML = (list) => {
             if (list.length === 0) return '<div style="font-size: 0.8rem; color: var(--text-muted); padding: 8px;">Aucun joueur.</div>';

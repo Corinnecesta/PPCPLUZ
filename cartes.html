@@ -947,7 +947,10 @@
         .cmp-bar.best { outline: 2px solid #34d399; }
         .cmp-bar.best i { background: #34d399; opacity: 0.45; }
         .cmp-note { font-size: 0.7rem; color: var(--text-muted); text-align: center; margin: 8px 0 0; }
-    </style>
+    
+/* Joueurs avec moins de 2 parties : masqués (réapparaissent dès la 2e partie) */
+.player-card[data-peu-parties="true"]{display:none !important}
+</style>
 </head>
 <body>
 
@@ -1569,6 +1572,7 @@
 
             const matchsJoueur = obtenirMatchsEnrichisPourJoueur(joueurId, joueur);
             const nbMatchs = matchsJoueur.length;
+            card.setAttribute('data-peu-parties', nbMatchs < 2 ? 'true' : 'false');
             
             const nbVictoires = matchsJoueur.filter(m => m.resultat === 'V').length;
             const nbDefaites = matchsJoueur.filter(m => m.resultat === 'D').length;
@@ -1860,7 +1864,7 @@
             const noteEl = document.querySelector(`[data-id="${id}"] .note-100`);
             s.note = noteEl && s.n > 0 ? parseInt(noteEl.textContent, 10) : null;
             return { j: j, s: s };
-        }).sort((p, q) => `${p.j.nom} ${p.j.prenom}`.localeCompare(`${q.j.nom} ${q.j.prenom}`, "fr", { sensitivity: "base" }));
+        }).filter(p => p.s.n >= 2).sort((p, q) => `${p.j.nom} ${p.j.prenom}`.localeCompare(`${q.j.nom} ${q.j.prenom}`, "fr", { sensitivity: "base" }));
         const opts = cmpListe.map((p, i) => `<option value="${i}">${cmpEsc(p.j.prenom)} ${cmpEsc(p.j.nom)} (${p.s.n} partie${p.s.n > 1 ? "s" : ""})</option>`).join("");
         const sa = document.getElementById("cmpA"), sb = document.getElementById("cmpB");
         sa.innerHTML = opts; sb.innerHTML = opts;
