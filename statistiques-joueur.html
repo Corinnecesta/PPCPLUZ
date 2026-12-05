@@ -249,7 +249,6 @@
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, collection, getDocs, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyBTujsGZneEGx1_V27zgRNf9-qM9zFFHQA",
@@ -263,10 +262,6 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    // Attend que Firebase ait restauré la session de l'utilisateur avant toute lecture/écriture
-    const authPret = new Promise(resolve => {
-        const stop = onAuthStateChanged(getAuth(app), user => { stop(); resolve(user); });
-    });
 
     window.db = db;
     window.matchsCloudCharges = [];
@@ -275,10 +270,9 @@
     async function chargerDonneesFirebase() {
         // 1. Charger les joueurs depuis Firebase
         try {
-            await authPret;
             const joueursSnap = await getDocs(collection(db, "joueurs"));
             joueursSnap.forEach((docSnap) => {
-                window.tousLesJoueurs.push({ id: docSnap.id, ...docSnap.data() });
+                window.tousLesJoueurs.push({ ...docSnap.data(), id: docSnap.id });
             });
         } catch (error) {
             console.error("Erreur lors de la récupération des joueurs sur Firebase :", error);
@@ -296,7 +290,6 @@
 
         // 2. Charger les matchs depuis Firebase
         try {
-            await authPret;
             const querySnapshot = await getDocs(collection(db, "matchs"));
             querySnapshot.forEach((docSnap) => {
                 const data = docSnap.data();
@@ -347,7 +340,6 @@
 
         if (confirm(`Voulez-vous vraiment supprimer la partie "${match.competition} : ${match.equipe1} vs ${match.equipe2}" ?`)) {
             try {
-                await authPret;
                 await deleteDoc(doc(db, "matchs", match.id));
                 alert("Partie supprimée avec succès !");
                 window.matchsCloudCharges = window.matchsCloudCharges.filter(m => m.id !== match.id);
@@ -481,7 +473,6 @@
 
         try {
             const matchRef = doc(db, "matchs", idDoc);
-            await authPret;
             await updateDoc(matchRef, payload);
 
             alert("Statistiques mises à jour avec succès pour ce joueur !");
@@ -506,24 +497,6 @@
 
 <script>
     const urlParams = new URLSearchParams(window.location.search);
-
-    // Part de coups droits en réception (0-100).
-    // Priorité à une valeur saisie à la main ; sinon celle calculée à l'import AIA (coupDroitGlobalPct).
-    // 0 et 50 ne comptent pas comme « saisis » : 50 est la valeur par défaut des formulaires de correction.
-    function lirePctCoupDroit(s) {
-        const lire = (k) => {
-            const x = s ? s[k] : undefined;
-            if (x === undefined || x === null || x === '') return null;
-            const n = Number(x);
-            return isNaN(n) ? null : n;
-        };
-        const saisi = lire('receptionsCoupDroitPct') || lire('coupDroitPct');
-        if (saisi && saisi !== 50) return saisi;
-        const import_ = lire('coupDroitGlobalPct');
-        if (import_ !== null) return import_;
-        return saisi || 50;
-    }
-
     const playerId = urlParams.get('id') || urlParams.get('idJoueur') || "";
     const nomUrl = urlParams.get('nom') || "";
     const matchIdUrl = urlParams.get('idMatch') || "";
@@ -607,12 +580,20 @@
         const prenomJoueur = (joueur.prenom || "").trim().toLowerCase();
         const nomComplet1 = `${prenomJoueur} ${nomJoueur}`.trim();
         const nomComplet2 = `${nomJoueur} ${prenomJoueur}`.trim();
+        const joueurIdStr = String(joueur.id || "").trim().toLowerCase();
 
         return listeMatchs.map((match, index) => {
             let sourceBrute = {};
             
             if (match.statsParJoueur) {
-                let foundKey = Object.keys(match.statsParJoueur).find(k => {
+                const cles = Object.keys(match.statsParJoueur);
+                // 1) correspondance stricte sur l'ID du document joueur (ou l'id de l'URL)
+                let foundKey = cles.find(k => {
+                    const kl = String(k).trim().toLowerCase();
+                    return (joueurIdStr && kl === joueurIdStr) || (currentIdStr && kl === currentIdStr);
+                });
+                // 2) sinon, anciennes correspondances par nom
+                if (!foundKey) foundKey = cles.find(k => {
                     const keyLower = String(k).trim().toLowerCase();
                     return keyLower === currentIdStr || 
                            keyLower === currentNomUrl || 
@@ -644,7 +625,7 @@
                     ptsGagnesTotaux: Number(sourceBrute.ptsGagnesTotaux || 50),
                     ptsPerdus: Number(sourceBrute.ptsPerdus || sourceBrute.pointsPerdus || 0),
                     ptsPerdusTotaux: Number(sourceBrute.ptsPerdusTotaux || 50),
-                    receptionsCoupDroitPct: lirePctCoupDroit(sourceBrute),
+                    receptionsCoupDroitPct: Number(sourceBrute.receptionsCoupDroitPct || 50),
                     
                     butsTotal: Number(sourceBrute.butsTotal || sourceBrute.buts || 0),
                     butsSurArriere: Number(sourceBrute.butsSurArriere || 0),
@@ -738,11 +719,12 @@
         const prenomRecherche = (joueur.prenom || "").toLowerCase().trim();
         const nc1 = `${prenomRecherche} ${nomRecherche}`.trim();
         const nc2 = `${nomRecherche} ${prenomRecherche}`.trim();
+        const joueurIdStr = String(joueur.id || "").trim().toLowerCase();
         
         if (m.statsParJoueur) {
             for (let key in m.statsParJoueur) {
                 const kLower = String(key).trim().toLowerCase();
-                if (kLower === currentIdStr || kLower === currentNomStr || kLower === nomRecherche || kLower === prenomRecherche || kLower === nc1 || kLower === nc2 || (nomRecherche && kLower.includes(nomRecherche))) {
+                if ((joueurIdStr && kLower === joueurIdStr) || kLower === currentIdStr || kLower === currentNomStr || kLower === nomRecherche || kLower === prenomRecherche || kLower === nc1 || kLower === nc2 || (nomRecherche && kLower.includes(nomRecherche))) {
                     return true;
                 }
             }
