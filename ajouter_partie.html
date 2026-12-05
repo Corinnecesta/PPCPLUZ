@@ -1101,12 +1101,15 @@ var FRA=[["frappesClassiques","Classique"],["picada","Picada"],["dejada","Dejada
 var BUT=["Arrière","Avant","Ace","Pasa","Falta"];
 function low(s){return (s==null?"":String(s)).trim().toLowerCase()}
 function nz(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim()}
-function who(n){var t=String(n||"").trim().split(/\s+/).filter(Boolean),fam=t.filter(function(x){return x===x.toUpperCase()&&/[A-ZÀ-Ý]/.test(x)}),pre=t.filter(function(x){return fam.indexOf(x)<0});if(!fam.length&&t.length){fam=t;pre=[]}var f=fam.join(" ");if(!f)return null;return{id:nz(f).replace(/ /g,"_"),pre:pre.join(" "),nom:f.charAt(0)+f.slice(1).toLowerCase()}}
+var HOMO={};
+function who(n){var t=String(n||"").trim().split(/\s+/).filter(Boolean),fam=t.filter(function(x){return x===x.toUpperCase()&&/[A-ZÀ-Ý]/.test(x)}),pre=t.filter(function(x){return fam.indexOf(x)<0});if(!fam.length&&t.length){fam=t;pre=[]}var f=fam.join(" ");if(!f)return null;var id=nz(f).replace(/ /g,"_");if(HOMO[id]&&pre.length)id+="_"+nz(pre.join(" ")).replace(/ /g,"_");return{id:id,pre:pre.join(" "),nom:f.charAt(0)+f.slice(1).toLowerCase()}}
 function titre(s){return s.split(" ").map(function(w){return w?w.charAt(0).toUpperCase()+w.slice(1):w}).join(" ")}
 function construire(rows){
   rows=rows.filter(function(r){return r["Action"]});
   var eq=[];rows.forEach(function(r){var e=r["Équipe"];if(e&&eq.indexOf(e)<0)eq.push(e)});
   if(eq.length!==2)throw new Error("Deux équipes attendues dans l'export");
+  HOMO={};var SP={};rows.forEach(function(r){var w=who(r["Joueur"]);if(w&&w.pre)(SP[w.id]=SP[w.id]||{})[nz(w.pre)]=1});
+  Object.keys(SP).forEach(function(i){if(Object.keys(SP[i]).length>1)HOMO[i]=1});
   var P={},team={};team[eq[0]]=[];team[eq[1]]=[];
   function idOf(r){var w=who(r["Joueur"]);return w?w.id:null}
   rows.forEach(function(r){var w=who(r["Joueur"]);if(!w)return;if(!P[w.id]){P[w.id]={pre:w.pre,nom:w.nom,eq:r["Équipe"],pj:0,pg:0,pp:0,am:0,b:[0,0,0,0,0],rt:0,rc:0,r:{},f:{}};team[r["Équipe"]].push(w.id);
@@ -1229,4 +1232,3 @@ W.importerExportAIA=async function(input){
 </script>
 </body>
 </html>
-
