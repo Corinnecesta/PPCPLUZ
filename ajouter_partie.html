@@ -612,7 +612,7 @@
             const label = document.createElement('label');
             label.className = 'joueur-checkbox-label';
             label.innerHTML = `
-                <input type="checkbox" value="${id}" data-nom="${prenom} ${nom}" onchange="mettreAJourSelectionJoueurs()">
+                <input type="checkbox" value="${id}" data-nom="${prenom} ${nom}" data-nom-seul="${nom}" onchange="mettreAJourSelectionJoueurs()">
                 ${prenom} ${nom}
             `;
             containerCheckboxes.appendChild(label);
@@ -1185,6 +1185,14 @@ function sauverAlias(k,v){try{var a=lireAlias();a[k]=String(v);localStorage.setI
 function groupe(sel){var o=document.querySelector('optgroup[label="'+sel+'"]');return o?[].map.call(o.children,function(x){return x.textContent}):[]}
 function set(id,v){var e=document.getElementById(id);if(e)e.value=v}
 function cle(cb){return isNaN(cb.value)?cb.value:Number(cb.value)}
+function majEquipes(){
+  if(!ETAT||!ETAT.g||!W.aiaEq)return;
+  function noms(t){return W.aiaEq[t].map(function(k){
+    var cbk=ETAT.ok[k]?ETAT.cbs.filter(function(c){return cle(c)===W.aiaIdParCle[k]})[0]:null,n=cbk&&cbk.getAttribute("data-nom-seul");
+    return n?titre(String(n).trim().toLowerCase()):ETAT.g.joueurs[k].nom}).join(" - ")}
+  var e1=noms(1),e2=noms(2);
+  if(e1){ETAT.g.equipe1=e1;set("equipe1",e1)}if(e2){ETAT.g.equipe2=e2;set("equipe2",e2)}
+}
 function afficher(){
   var st=document.getElementById("aiaStatut"),g=ETAT.g,ko=[];
   Object.keys(g.joueurs).forEach(function(k){if(!ETAT.ok[k])ko.push(k)});
@@ -1201,7 +1209,7 @@ W.aiaAssocier=function(k,i){
   if(i==="")return;var cb=ETAT.cbs[Number(i)];if(!cb)return;
   cb.checked=true;donneesParJoueur[cle(cb)]=ETAT.g.joueurs[k].d;ETAT.ok[k]=1;sauverAlias(k,cb.value);
   (W.aiaIdParCle=W.aiaIdParCle||{})[k]=cle(cb);
-  mettreAJourSelectionJoueurs();afficher();
+  mettreAJourSelectionJoueurs();majEquipes();afficher();
 };
 W.importerExportAIA=async function(input){
   var st=document.getElementById("aiaStatut"),f=input.files&&input.files[0];if(!f)return;
@@ -1224,6 +1232,7 @@ W.importerExportAIA=async function(input){
     mettreAJourSelectionJoueurs();
     set("competition",g.competition);set("lieu",g.lieu);set("dateMatch",g.date);set("nombreManches",g.manches);changerFormatScores();
     set("equipe1",g.equipe1);set("equipe2",g.equipe2);set("scoreEquipe1",g.score1);set("scoreEquipe2",g.score2);set("resultat",g.resultat);
+    majEquipes();
     afficher();
   }catch(e){st.style.color="#f87171";st.textContent="❌ "+e.message}
   input.value="";
@@ -1232,3 +1241,4 @@ W.importerExportAIA=async function(input){
 </script>
 </body>
 </html>
+
