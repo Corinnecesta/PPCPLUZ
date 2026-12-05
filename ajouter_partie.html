@@ -1185,11 +1185,13 @@ function sauverAlias(k,v){try{var a=lireAlias();a[k]=String(v);localStorage.setI
 function groupe(sel){var o=document.querySelector('optgroup[label="'+sel+'"]');return o?[].map.call(o.children,function(x){return x.textContent}):[]}
 function set(id,v){var e=document.getElementById(id);if(e)e.value=v}
 function cle(cb){return isNaN(cb.value)?cb.value:Number(cb.value)}
+function nomBase(k){
+  var cbk=ETAT.ok[k]?ETAT.cbs.filter(function(c){return cle(c)===W.aiaIdParCle[k]})[0]:null,n=cbk&&cbk.getAttribute("data-nom-seul");
+  return n?titre(String(n).trim().toLowerCase()):ETAT.g.joueurs[k].nom
+}
 function majEquipes(){
   if(!ETAT||!ETAT.g||!W.aiaEq)return;
-  function noms(t){return W.aiaEq[t].map(function(k){
-    var cbk=ETAT.ok[k]?ETAT.cbs.filter(function(c){return cle(c)===W.aiaIdParCle[k]})[0]:null,n=cbk&&cbk.getAttribute("data-nom-seul");
-    return n?titre(String(n).trim().toLowerCase()):ETAT.g.joueurs[k].nom}).join(" - ")}
+  function noms(t){return W.aiaEq[t].map(nomBase).join(" - ")}
   var e1=noms(1),e2=noms(2);
   if(e1){ETAT.g.equipe1=e1;set("equipe1",e1)}if(e2){ETAT.g.equipe2=e2;set("equipe2",e2)}
 }
@@ -1199,10 +1201,11 @@ function afficher(){
   var opts='<option value="">— choisir le joueur —</option>'+ETAT.cbs.map(function(cb,i){return '<option value="'+i+'">'+cb.getAttribute("data-nom")+'</option>'}).join("");
   st.style.color="var(--accent-color)";
   st.innerHTML="✅ Partie lue : "+g.equipe1+" "+g.score1+" – "+g.score2+" "+g.equipe2+
-    "<br>Joueurs remplis : "+(Object.keys(ETAT.ok).map(function(k){return g.joueurs[k].pre+" "+g.joueurs[k].nom}).join(", ")||"aucun")+
+    "<br>Joueurs remplis : "+(Object.keys(ETAT.ok).map(function(k){return nomBase(k)}).join(", ")||"aucun")+
     (ko.length?"<div class='mut' style='margin-top:6px;font-size:.72rem'>Le formulaire voit "+groupe("Pôle Performance").length+" joueur(s) « Pôle Performance » et "+groupe("Autres Joueurs").length+" « Autres Joueurs »"+(groupe("Autres Joueurs").length?" : "+groupe("Autres Joueurs").join(", "):" (liste vide : vérifiez que ces joueurs ont bien la catégorie « autres » dans la base)")+".</div>":"")+
     ko.map(function(k){var p=g.joueurs[k];return "<div style='color:#f87171;margin-top:6px'>⚠️ "+p.pre+" "+p.nom+" non reconnu — qui est-ce dans votre liste ? <select class='form-select' onchange=\"aiaAssocier('"+k+"',this.value)\">"+opts+"</select></div>"}).join("")+
     (g.lieu?"":"<div style='color:#fbbf24;margin-top:6px'>⚠️ Lieu non trouvé dans le nom de la partie « "+g.partie+" » : saisissez-le avant d’enregistrer.</div>")+
+    "<div style='opacity:.55;font-size:.62rem;margin-top:4px'>Version import : 05/12 – noms de la base</div>"+
     "<br>Stats d’équipe (buts, réceptions, frappes) prêtes : elles seront enregistrées avec la partie pour la page « Statistique de la partie ».<br>À compléter : l’heure, le lien vidéo et les temps de jeu. Vérifiez puis cliquez sur Enregistrer.";
 }
 W.aiaAssocier=function(k,i){
@@ -1241,4 +1244,5 @@ W.importerExportAIA=async function(input){
 </script>
 </body>
 </html>
+
 
