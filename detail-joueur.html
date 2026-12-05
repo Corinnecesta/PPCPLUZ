@@ -766,6 +766,15 @@
             justify-content: space-between;
             gap: 8px;
         }
+        .note-right { display: inline-flex; align-items: baseline; gap: 6px; flex-shrink: 0; }
+        .note-trend { font-size: 0.68rem; font-weight: 800; white-space: nowrap; }
+        .note-trend.up { color: #34d399; }
+        .note-trend.down { color: #f87171; }
+        .note-trend.flat { color: var(--text-muted); }
+        .evolution-chart-wrapper { position: relative; height: 150px; }
+        .evolution-legend { display: flex; justify-content: center; gap: 12px; margin-top: 6px; font-size: 0.62rem; color: var(--text-muted); }
+        .evolution-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+        body.pdf-exporting-dark .evolution-chart-wrapper { height: 140px !important; }
         .player-meta-inline {
             display: flex;
             align-items: center;
@@ -1532,7 +1541,10 @@
                     <span class="player-sep">•</span>
                     <span id="player-poste" class="player-poste">...</span>
                 </div>
-                <span class="note-badge note-100">0<span>/100</span></span>
+                <span class="note-right">
+                    <span id="note-trend" class="note-trend" style="display: none;"></span>
+                    <span class="note-badge note-100">0<span>/100</span></span>
+                </span>
             </div>
         </div>
     </div>
@@ -1667,6 +1679,19 @@
                         <span id="collector-amenes-pct" class="collector-pill collector-pill-pos">0%</span>
                     </span>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="evolution-section" style="display: none;">
+        <div class="section-title"><i class="fa-solid fa-chart-line mr-1"></i> Évolution de la note</div>
+        <div class="chart-box">
+            <div class="evolution-chart-wrapper">
+                <canvas id="evolutionChart"></canvas>
+            </div>
+            <div class="evolution-legend">
+                <span><i style="background:#34d399"></i>Victoire</span>
+                <span><i style="background:#f87171"></i>Défaite</span>
             </div>
         </div>
     </div>
@@ -3429,6 +3454,7 @@
         if (butsRow) {
             butsRow.style.display = estArriere ? 'none' : 'flex';
         }
+
         if (!estArriere) {
             document.getElementById('collector-buts-moy').textContent = divOuZero(donnees.valButs, donnees.nbParties);
             document.getElementById('collector-buts-av-moy').textContent = divOuZero(donnees.valButsAvant, donnees.nbParties);
@@ -3469,6 +3495,123 @@
 
         document.getElementById('collector-amenes-moy').textContent = divOuZero(donnees.valPtsAmenesRecAdvNeg, donnees.nbParties);
         document.getElementById('collector-amenes-pct').textContent = `${donnees.pctPtsAmenesRecAdvNeg}%`;
+    }
+
+    // --- ÉVOLUTION DE LA NOTE (même formule que la note /100 du joueur) ---
+    function calculerNoteSurMatchs(matchs, estArriere) {
+        const n = matchs.length;
+        if (n === 0) return 0;
+        const victoires = matchs.filter(m => m.resultat === 'V').length;
+        const pts = matchs.reduce((a, m) => a + m.stats.ptsGagnes, 0);
+        const ptsMax = matchs.reduce((a, m) => a + m.stats.ptsGagnesTotaux, 0);
+        const pct = ptsMax > 0 ? Math.min(100, Math.round((pts / ptsMax) * 100)) : 0;
+        const brute = Math.round((victoires / n) * 60 + pct * 0.4 + 15);
+        return Math.min(100, Math.max(40, brute + (estArriere ? 8 : 0)));
+    }
+
+    function timestampPartie(m) {
+        const d = String(m.datePartie || '').trim();
+        let t = NaN;
+        if (/^\d{4}-\d{2}-\d{2}/.test(d)) t = new Date(d.slice(0, 10)).getTime();
+        else if (/^\d{2}\/\d{2}\/\d{4}/.test(d)) t = new Date(`${d.slice(6, 10)}-${d.slice(3, 5)}-${d.slice(0, 2)}`).getTime();
+        return isNaN(t) ? 0 : t;
+    }
+
+    function formaterDateCourte(d) {
+        const x = String(d || '').trim();
+        if (/^\d{4}-\d{2}-\d{2}/.test(x)) return `${x.slice(8, 10)}/${x.slice(5, 7)}/${x.slice(2, 4)}`;
+        if (/^\d{2}\/\d{2}\/\d{4}/.test(x)) return `${x.slice(0, 6)}${x.slice(8, 10)}`;
+        return x;
+    }
+
+    function rendreEvolutionNote(estArriere, partieChoisie, couleurs) {
+        const section = document.getElementById('evolution-section');
+        const trendEl = document.getElementById('note-trend');
+
+        const chrono = matchsJoueurActifs
+            .map((m, i) => ({ m, i, t: timestampPartie(m) }))
+            .sort((a, b) => (a.t - b.t) || (a.i - b.i))
+            .map(x => x.m);
+
+        if (chrono.length < 2) {
+            if (section) section.style.display = 'none';
+            if (trendEl) trendEl.style.display = 'none';
+            if (chartsInstances.evolutionChart) {
+                chartsInstances.evolutionChart.destroy();
+                delete chartsInstances.evolutionChart;
+            }
+            return;
+        }
+
+        const notes = chrono.map((_, k) => calculerNoteSurMatchs(chrono.slice(0, k + 1), estArriere));
+
+        // Tendance : note actuelle vs note avant les 3 dernières parties
+        const refIdx = Math.max(0, chrono.length - 4);
+        const delta = notes[notes.length - 1] - notes[refIdx];
+        if (trendEl) {
+            trendEl.style.display = '';
+            trendEl.className = 'note-trend ' + (delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat');
+            trendEl.textContent = delta > 0 ? `▲ +${delta}` : delta < 0 ? `▼ ${delta}` : '= 0';
+            trendEl.title = 'Évolution de la note sur les 3 dernières parties';
+        }
+
+        if (section) section.style.display = '';
+
+        const couleurPoint = chrono.map(m => m.resultat === 'V' ? '#34d399' : (m.resultat === 'D' ? '#f87171' : '#94a3b8'));
+        const rayonPoint = chrono.map(m => (partieChoisie && m.partieId === partieChoisie.partieId) ? 7 : 4);
+        const minNote = Math.min(...notes);
+        const maxNote = Math.max(...notes);
+
+        recreerGraphique('evolutionChart', 'evolutionChart', {
+            type: 'line',
+            data: {
+                labels: chrono.map((m, i) => formaterDateCourte(m.datePartie) || `P${i + 1}`),
+                datasets: [{
+                    data: notes,
+                    borderColor: couleurs.accent,
+                    backgroundColor: 'rgba(23, 184, 144, 0.15)',
+                    fill: true,
+                    tension: 0.3,
+                    borderWidth: 2,
+                    pointBackgroundColor: couleurPoint,
+                    pointBorderColor: couleurPoint,
+                    pointRadius: rayonPoint,
+                    pointHoverRadius: 7
+                }]
+            },
+            options: {
+                animation: !estExportPdf,
+                responsive: true,
+                maintainAspectRatio: false,
+                layout: { padding: { top: 8, right: 6 } },
+                plugins: {
+                    legend: { display: false },
+                    valeursBarres: { enabled: false },
+                    tooltip: {
+                        callbacks: {
+                            title: (items) => {
+                                const m = chrono[items[0].dataIndex];
+                                return [m.nomPartie || m.competition, [m.datePartie, m.lieu].filter(Boolean).join(' • ')].filter(Boolean);
+                            },
+                            label: (item) => {
+                                const m = chrono[item.dataIndex];
+                                const res = m.resultat === 'V' ? 'Victoire' : (m.resultat === 'D' ? 'Défaite' : '');
+                                return `Note : ${item.parsed.y}/100${res ? ' • ' + res : ''}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: { grid: { display: false }, ticks: { color: couleurs.texte, font: { size: couleurs.tick }, maxTicksLimit: 6, maxRotation: 0, padding: 4 } },
+                    y: {
+                        min: Math.max(0, Math.floor(minNote / 5) * 5 - 5),
+                        max: Math.min(100, Math.ceil(maxNote / 5) * 5 + 5),
+                        grid: { color: couleurs.grille },
+                        ticks: { color: couleurs.texte, font: { size: couleurs.tick }, precision: 0, padding: 4 }
+                    }
+                }
+            }
+        });
     }
 
     function rendreVueStats() {
@@ -3802,6 +3945,8 @@
             }
         });
 
+        rendreEvolutionNote(estArriere, partieChoisie, { accent: accentColor, texte: textColor, grille: gridColor, tick: tickFontSize });
+
         if (!estArriere) {
             recreerGraphique('butsChart', 'butsChart', {
                 type: 'bar',
@@ -3902,6 +4047,7 @@
                 valColor: '#34d399'
             }
         ];
+
 
         if (!estArriere) {
             itemsPerf.push({
