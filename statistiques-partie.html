@@ -25,6 +25,7 @@
         .frise-pt.t2 { background: var(--c2, #7e22ce); color: var(--t2, #fff); }
         .palette { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 4px; }
         .swatch { width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; outline: none; }
+        .swatch[data-hex="#ffffff"] { border-color: rgba(128, 128, 128, 0.7); }
         .swatch.actif { border-color: var(--container-text, #fff); box-shadow: 0 0 0 2px var(--card-bg, #000); transform: scale(1.12); }
         .frise-sep { flex: 0 0 6px; background: var(--container-text, #888); }
         .frise-pelote { flex: 0 0 0; border-left: 2px dashed var(--cp, #f59e0b); margin: 0 1px; }
@@ -308,6 +309,7 @@
         { nom: 'Marron', hex: '#92400e' },
         { nom: 'Jaune', hex: '#facc15' },
         { nom: 'Orange', hex: '#f97316' },
+        { nom: 'Blanc', hex: '#ffffff' },
         { nom: 'Noir', hex: '#000000' }
     ];
     const COULEURS_PROCHES_PELOTE = ['#facc15', '#f97316'];
