@@ -316,7 +316,7 @@
             white-space: nowrap;
         }
 
-        /* --- BLOCS SUR UNE SEULE LIGNE : STATISTIQUES TOUS JOUEURS & PARIS --- */
+        /* --- BLOCS SUR UNE SEULE LIGNE : CONNEXIONS, STATISTIQUES TOUS JOUEURS & PARIS --- */
         .stats-all-players-card {
             padding: 10px 14px;
             text-decoration: none;
@@ -566,6 +566,12 @@
         </a>
     </div>
 
+    <!-- BLOC SUR UNE SEULE LIGNE : Connexions (visible uniquement par admin, placé juste au-dessus de Statistiques tous joueurs) -->
+    <a href="connexions.html" id="connexionsAccessCard" class="stats-all-players-card full-width-block" aria-label="Suivi des connexions" style="display: none;">
+        <span class="stats-all-players-icon" aria-hidden="true">📈</span>
+        <span class="stats-all-players-label">Connexions</span>
+    </a>
+
     <!-- BLOC SUR UNE SEULE LIGNE : Statistiques tous joueurs (visible par tout le monde) -->
     <a href="cartes.html" id="statsAllPlayersCard" class="stats-all-players-card full-width-block" aria-label="Statistiques tous joueurs">
         <span class="stats-all-players-icon" aria-hidden="true">📊</span>
@@ -589,12 +595,6 @@
             <div class="admin-action-icon" aria-hidden="true">👤</div>
             <div class="admin-action-label">Joueur</div>
             <div class="admin-action-title">Ajouter un joueur</div>
-        </a>
-
-        <a href="connexions.html" class="admin-action-card" style="grid-column: 1 / -1;">
-            <div class="admin-action-icon" aria-hidden="true">📈</div>
-            <div class="admin-action-label">Connexions</div>
-            <div class="admin-action-title">Suivi et fréquence des utilisateurs</div>
         </a>
     </nav>
 
@@ -893,6 +893,11 @@
         adminElements.forEach(el => {
             el.style.display = isAdmin ? 'grid' : 'none';
         });
+
+        const connexionsCard = document.getElementById('connexionsAccessCard');
+        if (connexionsCard) {
+            connexionsCard.style.display = isAdmin ? 'flex' : 'none';
+        }
 
         const statsCard = document.getElementById('statsAllPlayersCard');
         if (statsCard) {
