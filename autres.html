@@ -5,17 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cesta Punta - Autres Joueurs</title>
     
-    <!-- Polices -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <!-- Fichier de styles global -->
     <link rel="stylesheet" href="style.css">
 
     <style>
         .section-title { font-size: 0.85rem; color: var(--accent-color); text-transform: uppercase; font-weight: 700; margin-bottom: 12px; letter-spacing: 0.5px; }
-
         .tabs-nav { display: flex; gap: 8px; margin-bottom: 12px; }
         .tab-btn { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 8px 12px; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); cursor: pointer; flex: 1; text-align: center; transition: all 0.2s; text-decoration: none; display: block; }
         .tab-btn.active { background: var(--card-hover-bg); border-color: var(--accent-color); color: var(--accent-color); box-shadow: 0 2px 8px rgba(23, 184, 144, 0.2); }
@@ -33,13 +29,11 @@
 
         .player-name { font-weight: bold; font-size: 0.9rem; margin-bottom: 2px; color: var(--container-text); }
         .player-club { font-size: 0.75rem; color: var(--text-muted); }
-        
         .player-stats-right { text-align: right; font-size: 0.75rem; color: #34d399; font-weight: 600; }
 
         .add-player-btn { display: none; background: var(--accent-color); color: #000; font-weight: bold; text-align: center; padding: 8px 12px; border-radius: 10px; text-decoration: none; font-size: 0.8rem; margin-bottom: 12px; width: 100%; box-sizing: border-box; }
         .add-player-btn:hover { opacity: 0.9; }
 
-        /* Pied de page droits d'auteur */
         .copyright-footer {
             text-align: center;
             font-size: 0.72rem;
@@ -67,7 +61,6 @@
 
     <a href="ajouter_joueur.html" id="addPlayerBtn" class="add-player-btn">➕ Ajouter un nouveau joueur</a>
 
-    <!-- Onglets de sélection (Redirection vers joueurs.html pour le pôle, actif ici pour autres) -->
     <div class="tabs-nav">
         <a href="joueurs.html" class="tab-btn" id="btnTabPole">Pôle Performance</a>
         <a href="autres.html" class="tab-btn active" id="btnTabAutres">Autres joueurs</a>
@@ -82,7 +75,6 @@
         <div style="text-align: center; color: var(--text-muted); padding: 20px; font-size: 0.85rem;">Chargement des autres joueurs...</div>
     </div>
 
-    <!-- Mention légale / Droits d'auteur -->
     <footer class="copyright-footer">
         <div>Copyright (c) 2026 Corinne Elissalde — Pôle Performance (PPCPLUZ).</div>
         <div>Tous droits réservés.</div>
@@ -95,6 +87,7 @@
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyBTujsGZneEGx1_V27zgRNf9-qM9zFFHQA",
@@ -108,6 +101,13 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const auth = getAuth(app);
+    const authPret = new Promise((resolve) => {
+        const stop = onAuthStateChanged(auth, (user) => {
+            stop();
+            resolve(user || null);
+        });
+    });
 
     let matchsCloud = [];
     let joueursCloud = [];
@@ -128,21 +128,13 @@
     }
 
     function updateButtonIcon(theme) {
-        if (theme === 'light') {
-            themeToggleBtn.innerHTML = '☀️';
-        } else {
-            themeToggleBtn.innerHTML = '🌙';
-        }
+        themeToggleBtn.innerHTML = (theme === 'light') ? '☀️' : '🌙';
     }
 
     function verifierRoleInterface() {
         const roleActuel = localStorage.getItem('user_role') || 'joueur';
         const addBtn = document.getElementById('addPlayerBtn');
-        if (roleActuel === 'admin' || roleActuel === 'entraineur') {
-            addBtn.style.display = 'block';
-        } else {
-            addBtn.style.display = 'none';
-        }
+        addBtn.style.display = (roleActuel === 'admin' || roleActuel === 'entraineur') ? 'block' : 'none';
     }
 
     function parseScoreValue(val) {
@@ -184,18 +176,26 @@
                     const score1 = parseScoreValue(raw1);
                     const score2 = parseScoreValue(raw2);
 
-                    let team1Won = score1 > score2;
-                    let playerWon = (isInTeam1 && team1Won) || (isInTeam2 && !team1Won);
+                    const team1Won = score1 > score2;
+                    const playerWon = (isInTeam1 && team1Won) || (isInTeam2 && !team1Won);
 
-                    if (playerWon) {
-                        victoires++;
-                    } else {
-                        defaites++;
-                    }
+                    if (playerWon) victoires++;
+                    else defaites++;
                 }
             });
         }
         return { victoires, defaites };
+    }
+
+    function estAutreJoueur(joueurObj) {
+        const cat = String(joueurObj.categorie || joueurObj.groupe || joueurObj.type || "").toLowerCase().trim();
+        if (["autres", "autre", "externe", "externes", "hors_pole", "hors pole"].includes(cat)) {
+            return true;
+        }
+        if (cat === "pole" || cat === "pôle") {
+            return false;
+        }
+        return false;
     }
 
     function renderPlayers(list) {
@@ -209,12 +209,10 @@
 
         list.forEach(joueur => {
             const stats = getPlayerStats(joueur);
-            
             const card = document.createElement('a');
-            // Redirection ciblée vers autre_joueur.html avec l'ID du joueur
-            card.href = `autre_joueur.html?id=${joueur.id}`;
+            card.href = `autre_joueur.html?id=${encodeURIComponent(joueur.id)}`;
             card.className = 'player-card';
-            
+
             card.innerHTML = `
                 <div class="player-info-left">
                     <img src="${joueur.photo || 'logoce.png'}" alt="${joueur.nom}" class="player-photo" onerror="this.src='logoce.png'">
@@ -234,7 +232,7 @@
 
     window.filterPlayers = function() {
         const query = document.getElementById('searchInput').value.toLowerCase();
-        
+
         let tousLesJoueurs = [];
         if (typeof joueursData !== 'undefined') {
             const locauxAvecCategorie = joueursData.map((j, index) => ({
@@ -246,28 +244,24 @@
             tousLesJoueurs = [...joueursCloud];
         }
 
-        tousLesJoueurs = tousLesJoueurs.filter((joueur, index, self) => 
+        tousLesJoueurs = tousLesJoueurs.filter((joueur, index, self) =>
             index === self.findIndex(j => (j.id && j.id === joueur.id) || (j.nom === joueur.nom && j.prenom === joueur.prenom))
         );
 
-        // Filtrage strict pour ne garder que la catégorie "autres"
-        const listeActive = tousLesJoueurs.filter(j => {
-            const cat = j.categorie || 'pole';
-            return cat === 'autres';
-        });
+        const listeActive = tousLesJoueurs.filter(j => estAutreJoueur(j));
 
-        const filtered = listeActive.filter(j => 
-            (j.nom && j.nom.toLowerCase().includes(query)) || 
-            (j.prenom && j.prenom.toLowerCase().includes(query)) || 
+        const filtered = listeActive.filter(j =>
+            (j.nom && j.nom.toLowerCase().includes(query)) ||
+            (j.prenom && j.prenom.toLowerCase().includes(query)) ||
             (j.club && j.club.toLowerCase().includes(query))
         );
-        
+
         filtered.sort((a, b) => {
             const nomA = (a.nom || "").toLowerCase();
             const nomB = (b.nom || "").toLowerCase();
             if (nomA < nomB) return -1;
             if (nomA > nomB) return 1;
-            
+
             const prenomA = (a.prenom || "").toLowerCase();
             const prenomB = (b.prenom || "").toLowerCase();
             return prenomA.localeCompare(prenomB);
@@ -278,13 +272,16 @@
 
     async function initPage() {
         verifierRoleInterface();
+        await authPret;
         try {
             const matchsSnap = await getDocs(collection(db, "matchs"));
+            matchsCloud = [];
             matchsSnap.forEach((docSnap) => {
                 matchsCloud.push({ id: docSnap.id, ...docSnap.data() });
             });
 
             const joueursSnap = await getDocs(collection(db, "joueurs"));
+            joueursCloud = [];
             joueursSnap.forEach((docSnap) => {
                 joueursCloud.push({ id: docSnap.id, ...docSnap.data() });
             });
