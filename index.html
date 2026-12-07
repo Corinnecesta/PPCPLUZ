@@ -2,7 +2,7 @@
 <html lang="fr" data-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Pôle Performance - Connexion</title>
 
     <!-- Configuration PWA (Progressive Web App) -->
@@ -64,15 +64,18 @@
             background: var(--bg-gradient); 
             background-attachment: fixed;
             color: var(--container-text); 
-            padding: 10px; 
+            padding: calc(10px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px)); 
             display: flex; 
             justify-content: center; 
             min-height: 100vh;
+            min-height: 100dvh;
+            -webkit-text-size-adjust: 100%;
+            -webkit-tap-highlight-color: transparent;
             transition: background 0.3s, color 0.3s; 
         }
 
         .mobile-container { 
-            max-width: 420px; 
+            max-width: 720px; 
             width: 100%; 
             box-sizing: border-box; 
             padding-bottom: 20px; 
@@ -89,11 +92,11 @@
         .header-actions { display: flex; gap: 8px; align-items: center; }
 
         /* Boutons du haut en dégradé lagon */
-        .home-btn, .theme-toggle-btn, .profile-btn { 
+        .theme-toggle-btn { 
             background: var(--btn-gradient); 
             border: 1px solid var(--card-border); 
-            width: 36px; 
-            height: 36px; 
+            width: 44px; 
+            height: 44px; 
             border-radius: 50%; 
             display: flex; 
             align-items: center; 
@@ -105,7 +108,7 @@
             transition: all 0.25s ease;
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
         }
-        .home-btn:hover, .theme-toggle-btn:hover, .profile-btn:hover { 
+        .theme-toggle-btn:hover { 
             border-color: var(--accent-color); 
             background: var(--btn-hover-gradient);
             transform: translateY(-2px);
@@ -114,10 +117,65 @@
         /* Ligne de séparation */
         .separator { border: none; height: 1px; background-color: var(--card-border); margin: 2px 0; width: 100%; }
 
+        /* Bloc logo du Pôle Performance */
+        .brand { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+        .brand-logo { height: 96px; max-width: 70%; object-fit: contain; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.25)); }
+        .brand-title { font-size: 1.1rem; font-weight: 700; color: var(--container-text); }
+        .brand-subtitle { font-size: 0.8rem; color: var(--text-muted); }
+
+        /* Choix du pôle : écran divisé en deux */
+        .pole-picker {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .pole-option {
+            --pole-color: #17b890;
+            font-family: inherit;
+            color: var(--container-text);
+            background: var(--card-bg);
+            border: 2px solid var(--card-border);
+            border-radius: 16px;
+            padding: 22px 12px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            position: relative;
+            transition: all 0.25s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        .pole-option[data-pole="jeunes"] { --pole-color: #f59e0b; }
+        .pole-option:hover { transform: translateY(-2px); border-color: var(--pole-color); }
+        .pole-option:focus-visible { outline: 3px solid var(--pole-color); outline-offset: 2px; }
+        .pole-option .pole-kicker { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+        .pole-option .pole-name { font-size: 1.35rem; font-weight: 700; color: var(--pole-color); }
+        .pole-option .pole-desc { font-size: 0.75rem; color: var(--text-muted); }
+        .pole-option .pole-check {
+            position: absolute; top: 10px; right: 10px;
+            width: 20px; height: 20px; border-radius: 50%;
+            border: 2px solid var(--card-border);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.7rem; color: transparent;
+            transition: all 0.2s;
+        }
+        .pole-option.selected {
+            border-color: var(--pole-color);
+            background: var(--card-hover-bg);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--pole-color) 30%, transparent), 0 6px 18px rgba(0,0,0,0.25);
+        }
+        .pole-option.selected .pole-check { background: var(--pole-color); border-color: var(--pole-color); color: #0a192f; }
+        .pole-picker.shake { animation: shake 0.35s; }
+        @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
         /* Carte du formulaire de connexion */
         .login-card {
+            width: 100%;
+            max-width: 420px;
+            margin: 0 auto;
             background: var(--card-bg);
-            border: 2px solid #17b890;
+            border: 2px solid var(--login-accent, #17b890);
             border-radius: 16px;
             padding: 24px 20px;
             box-shadow: 0 4px 16px rgba(23, 184, 144, 0.2);
@@ -132,7 +190,7 @@
         .login-title {
             font-size: 1.25rem;
             font-weight: 700;
-            color: var(--accent-color);
+            color: var(--login-accent, var(--accent-color));
             margin-bottom: 4px;
         }
 
@@ -275,6 +333,61 @@
             box-shadow: 0 6px 18px rgba(0, 242, 254, 0.3);
         }
 
+        /* --- ADAPTATION TÉLÉPHONE --- */
+        @media (max-width: 600px) {
+            .mobile-container { gap: 14px; padding-bottom: 12px; }
+            .logo-img { height: 44px; max-width: 55%; }
+            .brand-logo { height: 84px; }
+            .brand-title { font-size: 1.05rem; }
+
+            .pole-picker { gap: 10px; }
+            .pole-option {
+                min-height: 112px;
+                padding: 16px 8px;
+                justify-content: center;
+                border-radius: 14px;
+                touch-action: manipulation;
+            }
+            .pole-option .pole-kicker { font-size: 0.68rem; letter-spacing: 0.08em; text-align: center; }
+            .pole-option .pole-name { font-size: 1.25rem; }
+            .pole-option .pole-desc { font-size: 0.72rem; text-align: center; }
+            .pole-option:hover { transform: none; }
+            .pole-option:active { transform: scale(0.97); }
+
+            .login-card { padding: 20px 16px; }
+            .login-title { font-size: 1.1rem; }
+            .login-subtitle { font-size: 0.82rem; }
+
+            /* 16px minimum : évite le zoom automatique d'iOS sur les champs */
+            .form-input { font-size: 16px; padding: 13px 14px; min-height: 48px; }
+            .password-wrapper .form-input { padding-right: 52px; }
+            .form-label { font-size: 0.82rem; }
+            .toggle-password-btn { right: 4px; width: 44px; height: 44px; font-size: 1.15rem; }
+
+            .terms-group { font-size: 0.8rem; gap: 10px; }
+            .terms-group input[type="checkbox"] { width: 22px; height: 22px; margin-top: 0; }
+            
+
+            .btn-submit { min-height: 52px; font-size: 1rem; touch-action: manipulation; }
+            .btn-submit:hover { transform: none; }
+            .error-message { font-size: 0.85rem; }
+
+            .copyright-footer { font-size: 0.7rem; }
+            .legal-link-footer { padding: 8px 0; font-size: 0.78rem; }
+        }
+
+        /* Très petits écrans : les deux blocs s'empilent */
+        @media (max-width: 340px) {
+            .pole-picker { grid-template-columns: 1fr; }
+            .pole-option { min-height: 88px; }
+        }
+
+        /* Téléphone en mode paysage : logo réduit */
+        @media (max-height: 480px) and (orientation: landscape) {
+            .brand-logo { height: 56px; }
+            .pole-option { min-height: 80px; }
+        }
+
         /* Pied de page droits d'auteur */
         .copyright-footer {
             text-align: center;
@@ -297,23 +410,41 @@
 <body>
 
 <div class="mobile-container">
-    <!-- En-tête du site -->
+    <!-- En-tête du site : logo CE + thème -->
     <div class="top-header">
-        <img src="logoce.png" alt="Logo Pôle Performance" class="logo-img">
+        <img src="logoce.png" alt="Logo CE" class="logo-img">
         <div class="header-actions">
-            <a href="index.html" class="home-btn" title="Retour Accueil">🏠</a>
             <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Changer de thème">🌙</button>
-            <a href="parametres.html" class="profile-btn" title="Mon Compte">👤</a>
         </div>
     </div>
 
-    <!-- Séparateur -->
-    <hr class="separator">
+    <!-- Logo du Pôle Performance -->
+    <div class="brand">
+        <img src="pole.png" alt="Logo Pôle Performance" class="brand-logo" id="poleLogo">
+        <div class="brand-title">Pôle Performance</div>
+        <div class="brand-subtitle">Choisissez votre espace pour vous connecter</div>
+    </div>
+
+    <!-- Choix du pôle (écran divisé en deux) -->
+    <div class="pole-picker" id="polePicker" role="radiogroup" aria-label="Choix du pôle">
+        <button type="button" class="pole-option" data-pole="seniors" role="radio" aria-checked="false">
+            <span class="pole-check">✓</span>
+            <span class="pole-kicker">Pôle</span>
+            <span class="pole-name">Seniors</span>
+            <span class="pole-desc">Accès espace seniors</span>
+        </button>
+        <button type="button" class="pole-option" data-pole="jeunes" role="radio" aria-checked="false">
+            <span class="pole-check">✓</span>
+            <span class="pole-kicker">Pôle</span>
+            <span class="pole-name">Jeunes</span>
+            <span class="pole-desc">Accès espace jeunes</span>
+        </button>
+    </div>
 
     <!-- Carte de Connexion -->
     <div class="login-card">
         <div class="login-header">
-            <div class="login-title">Connexion</div>
+            <div class="login-title" id="loginTitle">Connexion</div>
             <div class="login-subtitle">Entrez votre identifiant ou téléphone</div>
         </div>
 
@@ -448,6 +579,43 @@
         }
     }
 
+    // --- CHOIX DU PÔLE (SENIORS / JEUNES) ---
+    // Pour un logo différent par pôle, remplacez les chemins "logo" ci-dessous.
+    const POLES = {
+        seniors: { label: 'Seniors', color: '#17b890', logo: 'pole.png' },
+        jeunes:  { label: 'Jeunes',  color: '#f59e0b', logo: 'pole.png' }
+    };
+    let poleChoisi = null;
+
+    const polePicker = document.getElementById('polePicker');
+    const poleOptions = polePicker.querySelectorAll('.pole-option');
+    const loginTitle = document.getElementById('loginTitle');
+    const loginCard = document.querySelector('.login-card');
+    const poleLogo = document.getElementById('poleLogo');
+
+    function choisirPole(cle) {
+        if (!POLES[cle]) return;
+        poleChoisi = cle;
+        poleOptions.forEach(btn => {
+            const actif = btn.dataset.pole === cle;
+            btn.classList.toggle('selected', actif);
+            btn.setAttribute('aria-checked', actif ? 'true' : 'false');
+        });
+        loginTitle.textContent = 'Connexion — Pôle ' + POLES[cle].label;
+        loginCard.style.setProperty('--login-accent', POLES[cle].color);
+        poleLogo.src = POLES[cle].logo;
+        errorAlert.style.display = 'none';
+        try { localStorage.setItem('cesta_pole', cle); } catch (e) {}
+    }
+
+    poleOptions.forEach(btn => btn.addEventListener('click', () => choisirPole(btn.dataset.pole)));
+
+    // Réutilise le dernier pôle choisi sur cet appareil
+    try {
+        const poleMemorise = localStorage.getItem('cesta_pole');
+        if (poleMemorise) choisirPole(poleMemorise);
+    } catch (e) {}
+
     // --- GESTION DE LA SOUMISSION DU FORMULAIRE ---
     const loginForm = document.getElementById('loginForm');
     const userInput = document.getElementById('userInput');
@@ -457,6 +625,15 @@
     loginForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         errorAlert.style.display = 'none';
+
+        if (!poleChoisi) {
+            afficherErreur("Veuillez choisir votre pôle : Seniors ou Jeunes.");
+            polePicker.classList.remove('shake');
+            void polePicker.offsetWidth;
+            polePicker.classList.add('shake');
+            polePicker.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+        }
 
         if (!acceptTermsCheckbox.checked) {
             afficherErreur("Veuillez accepter les Conditions Générales d'Utilisation pour vous connecter.");
@@ -482,6 +659,7 @@
 
                 localStorage.setItem('cesta_cgu_accepted', 'true');
                 localStorage.setItem('cesta_user_role', role);
+                localStorage.setItem('cesta_pole', poleChoisi);
                 localStorage.setItem('cesta_user_email', user.email);
                 localStorage.setItem('cesta_user_uid', user.uid);
                 localStorage.setItem('cesta_user_id', user.uid);
