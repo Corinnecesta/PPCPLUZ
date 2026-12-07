@@ -166,6 +166,14 @@
             box-shadow: 0 0 0 3px color-mix(in srgb, var(--pole-color) 30%, transparent), 0 6px 18px rgba(0,0,0,0.25);
         }
         .pole-option.selected .pole-check { background: var(--pole-color); border-color: var(--pole-color); color: #0a192f; }
+        .pole-option.locked {
+            opacity: 0.55;
+            cursor: not-allowed;
+            filter: grayscale(0.6);
+            box-shadow: none;
+        }
+        .pole-option.locked:hover, .pole-option.locked:active { transform: none; border-color: var(--card-border); }
+        .pole-option.locked .pole-check { font-size: 0.7rem; color: var(--text-muted); border-color: transparent; }
         .pole-picker.shake { animation: shake 0.35s; }
         @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 
@@ -422,7 +430,7 @@
     <div class="brand">
         <img src="pole.png" alt="Logo Pôle Performance" class="brand-logo" id="poleLogo">
         <div class="brand-title">Pôle Performance</div>
-        <div class="brand-subtitle">Choisissez votre espace pour vous connecter</div>
+        <div class="brand-subtitle" id="brandSubtitle">Choisissez votre espace pour vous connecter</div>
     </div>
 
     <!-- Choix du pôle (écran divisé en deux) -->
@@ -610,11 +618,39 @@
 
     poleOptions.forEach(btn => btn.addEventListener('click', () => choisirPole(btn.dataset.pole)));
 
-    // Réutilise le dernier pôle choisi sur cet appareil
-    try {
-        const poleMemorise = localStorage.getItem('cesta_pole');
-        if (poleMemorise) choisirPole(poleMemorise);
-    } catch (e) {}
+    // --- ACCÈS AU PÔLE JEUNES : RÉSERVÉ À L'ADMIN ---
+    // Rôles autorisés (valeur du champ "role" dans Firestore, collection "users").
+    const ROLES_ADMIN = ['admin'];
+    const estRoleAdmin = (role) => ROLES_ADMIN.includes((role || '').toLowerCase());
+
+    const brandSubtitle = document.getElementById('brandSubtitle');
+    const optionJeunes = polePicker.querySelector('[data-pole="jeunes"]');
+
+    // Pôle Jeunes visible par tous mais verrouillé, sauf sur un appareil où un admin
+    // s'est déjà connecté, ou en ouvrant la page avec #admin (premier accès de l'admin).
+    function adminDetecte() {
+        try {
+            if (estRoleAdmin(localStorage.getItem('cesta_user_role'))) return true;
+        } catch (e) {}
+        return location.hash === '#admin';
+    }
+
+    function majAccesPoles() {
+        const admin = adminDetecte();
+        const descJeunes = optionJeunes.querySelector('.pole-desc');
+        const checkJeunes = optionJeunes.querySelector('.pole-check');
+        optionJeunes.classList.toggle('locked', !admin);
+        optionJeunes.disabled = !admin;
+        optionJeunes.setAttribute('aria-disabled', admin ? 'false' : 'true');
+        descJeunes.textContent = admin ? 'Accès espace jeunes' : 'Bientôt disponible';
+        checkJeunes.textContent = admin ? '✓' : '🔒';
+
+        let memo = null;
+        try { memo = localStorage.getItem('cesta_pole'); } catch (e) {}
+        choisirPole(memo === 'jeunes' && admin ? 'jeunes' : 'seniors');
+    }
+    majAccesPoles();
+    window.addEventListener('hashchange', majAccesPoles);
 
     // --- GESTION DE LA SOUMISSION DU FORMULAIRE ---
     const loginForm = document.getElementById('loginForm');
@@ -657,6 +693,14 @@
                 const userData = userDoc.data();
                 const role = userData.role || 'joueur';
 
+                // Pôle Jeunes : réservé à l'admin
+                if (poleChoisi === 'jeunes' && !estRoleAdmin(role)) {
+                    await auth.signOut();
+                    const refus = new Error("Le pôle Jeunes n'est pas accessible pour le moment.");
+                    refus.accesRefuse = true;
+                    throw refus;
+                }
+
                 localStorage.setItem('cesta_cgu_accepted', 'true');
                 localStorage.setItem('cesta_user_role', role);
                 localStorage.setItem('cesta_pole', poleChoisi);
@@ -674,7 +718,7 @@
 
         } catch (error) {
             console.error("Erreur de connexion :", error);
-            afficherErreur("Identifiant ou mot de passe incorrect, ou profil introuvable.");
+            afficherErreur(error.accesRefuse ? error.message : "Identifiant ou mot de passe incorrect, ou profil introuvable.");
             submitBtn.textContent = 'Se connecter';
             submitBtn.disabled = false;
         }
