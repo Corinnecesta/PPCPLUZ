@@ -547,6 +547,13 @@
         <img src="titre.png" alt="Illustration Pôle Performance Cesta Punta" class="hero-img">
     </div>
 
+    <!-- BLOC SUR UNE SEULE LIGNE : Connexions (visible uniquement par admin, au-dessus d'Échanges / AIA / Prochain entraînement) -->
+    <a href="connexions.html" onclick="localStorage.setItem('cesta_admin_last_read_connexions', String(Date.now())); const b = document.getElementById('badgeConnexions'); if (b) b.classList.remove('active');" id="connexionsAccessCard" class="stats-all-players-card full-width-block" aria-label="Suivi des connexions" style="display: none;">
+        <span class="stats-all-players-icon" aria-hidden="true">📈</span>
+        <span class="stats-all-players-label">Connexions</span>
+        <span class="notification-badge connexions-badge" id="badgeConnexions">0</span>
+    </a>
+
     <!-- CONTENEUR SUR UNE SEULE LIGNE : Échanges + AIA (Admin/Entraîneurs/JoueurPlus) + Prochain entraînement -->
     <div class="top-widgets-grid" id="topWidgetsGrid">
         <a href="echanges.html" onclick="localStorage.setItem('dernier_clic_echanges', Date.now())" class="mini-chat-card full-width-block" aria-label="Accéder au tchat et aux échanges">
@@ -570,13 +577,6 @@
             <div class="event-details skeleton-loader" id="nextTrainingDetails" style="margin-top: 4px;">Chargement...</div>
         </a>
     </div>
-
-    <!-- BLOC SUR UNE SEULE LIGNE : Connexions (visible uniquement par admin, placé juste au-dessus de Statistiques tous joueurs) -->
-    <a href="connexions.html" onclick="localStorage.setItem('cesta_admin_last_read_connexions', String(Date.now())); const b = document.getElementById('badgeConnexions'); if (b) b.classList.remove('active');" id="connexionsAccessCard" class="stats-all-players-card full-width-block" aria-label="Suivi des connexions" style="display: none;">
-        <span class="stats-all-players-icon" aria-hidden="true">📈</span>
-        <span class="stats-all-players-label">Connexions</span>
-        <span class="notification-badge connexions-badge" id="badgeConnexions">0</span>
-    </a>
 
     <!-- BLOC SUR UNE SEULE LIGNE : Statistiques tous joueurs (visible par tout le monde) -->
     <a href="cartes.html" id="statsAllPlayersCard" class="stats-all-players-card full-width-block" aria-label="Statistiques tous joueurs">
