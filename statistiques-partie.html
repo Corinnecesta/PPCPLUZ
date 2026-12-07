@@ -3,60 +3,60 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cesta Punta - Statistiques du Match</title>
+    <title>Cesta Punta - Statistiques Générales de la Partie</title>
     <link rel="stylesheet" href="style.css">
     <style>
-        .section-title { font-size: 0.85rem; color: var(--accent-color); text-transform: uppercase; font-weight: 700; margin-bottom: 12px; letter-spacing: 0.5px; }
-        
-        .match-details-card { background: var(--card-bg); border: 2px solid var(--card-border); border-radius: 16px; padding: 16px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(23, 184, 144, 0.2); }
-        .match-header-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-        .match-title { font-weight: bold; font-size: 1rem; color: var(--accent-color); }
-        .match-badge { font-size: 0.75rem; color: var(--accent-color); background: rgba(0, 242, 254, 0.1); padding: 4px 10px; border-radius: 8px; border: 1px solid rgba(0, 242, 254, 0.2); font-weight: 600; }
-        
-        .score-board { display: flex; justify-content: space-around; align-items: center; background: rgba(15, 76, 92, 0.2); padding: 12px; border-radius: 12px; margin-bottom: 14px; text-align: center; }
-        .team-block { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-        .team-name { font-weight: bold; font-size: 0.95rem; color: var(--container-text); }
-        .team-score { font-size: 1.1rem; font-weight: 800; padding: 0 10px; }
-
+        .section-title { font-size: 0.85rem; color: var(--accent-color); text-transform: uppercase; font-weight: 700; margin-bottom: 12px; letter-spacing: 0.5px; text-align: center; }
+        .match-details-card { background: var(--card-bg); border: 2px solid var(--card-border); border-radius: 16px; padding: 16px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(23, 184, 144, 0.2); text-align: center; }
         .stats-section { margin-top: 15px; }
-        .stat-item { background: rgba(15, 76, 92, 0.15); border: 1px solid var(--card-border); border-radius: 10px; padding: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; }
-        
-        .footer-info { display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: var(--text-muted); border-top: 1px solid var(--card-border); padding-top: 10px; margin-top: 12px; }
+        .stat-item { background: rgba(15, 76, 92, 0.15); border: 1px solid var(--card-border); border-radius: 10px; padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; }
         .no-result { text-align: center; color: var(--text-muted); font-size: 0.85rem; padding: 30px; }
-
-        .back-link {
-            display: inline-block;
-            margin-bottom: 15px;
-            font-size: 0.8rem;
-            color: var(--accent-color);
-            text-decoration: none;
-            font-weight: 600;
-        }
+        .back-link { display: inline-block; margin-bottom: 15px; font-size: 0.8rem; color: var(--accent-color); text-decoration: none; font-weight: 600; }
         .back-link:hover { text-decoration: underline; }
 
-        .action-buttons {
-            display: flex;
-            gap: 8px;
-            justify-content: flex-end;
-            margin-top: 12px;
-            flex-wrap: wrap;
-        }
+        /* Frise d'évolution du score */
+        .frise-box { margin: 4px 0 18px; text-align: center; }
+        .frise-scroll { overflow-x: auto; padding-bottom: 4px; }
+        .frise-track { display: flex; align-items: stretch; height: 84px; }
+        .frise-col { flex: 1 0 18px; display: flex; flex-direction: column; }
+        .frise-half { flex: 1; display: flex; }
+        .frise-pt { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 0.6rem; font-weight: 800; color: #fff; border-right: 1px solid rgba(0, 0, 0, 0.35); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); }
+        .frise-pt.t1 { background: var(--c1, #2563eb); color: var(--t1, #fff); }
+        .frise-pt.t2 { background: var(--c2, #7e22ce); color: var(--t2, #fff); }
+        .palette { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 4px; }
+        .swatch { width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; outline: none; }
+        .swatch[data-hex="#ffffff"] { border-color: rgba(128, 128, 128, 0.7); }
+        .swatch.actif { border-color: var(--container-text, #fff); box-shadow: 0 0 0 2px var(--card-bg, #000); transform: scale(1.12); }
+        .frise-sep { flex: 0 0 6px; background: var(--container-text, #888); }
+        .frise-pelote { flex: 0 0 0; border-left: 2px dashed var(--cp, #f59e0b); margin: 0 1px; }
+        .frise-legend { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 0.7rem; color: var(--text-muted); }
+        .frise-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+        .frise-legend i.dash { width: 0; height: 12px; border-radius: 0; border-left: 2px dashed var(--cp, #f59e0b); vertical-align: -2px; }
+        .frise-manches { margin-top: 6px; font-size: 0.72rem; color: var(--text-muted); }
+        .form-hint { font-size: 0.68rem; color: var(--text-muted); margin-top: 4px; line-height: 1.4; }
 
-        .btn-action {
-            display: inline-block;
-            font-size: 0.75rem;
-            font-weight: 600;
-            color: var(--accent-color);
-            background: rgba(0, 242, 254, 0.1);
-            padding: 6px 12px;
-            border-radius: 8px;
-            border: 1px solid rgba(0, 242, 254, 0.3);
-            text-decoration: none;
-            transition: background 0.2s;
-        }
-        .btn-action:hover {
-            background: rgba(0, 242, 254, 0.2);
-        }
+        /* Styles du formulaire admin masqué par défaut */
+        .admin-form-container { background: rgba(0, 242, 254, 0.05); border: 2px dashed var(--accent-color); border-radius: 16px; padding: 16px; margin-bottom: 20px; display: none; text-align: center; }
+        .form-group { margin-bottom: 10px; text-align: center; }
+        .form-group label { display: block; font-size: 0.78rem; color: var(--accent-color); font-weight: 600; margin-bottom: 3px; text-align: center; }
+        .form-control { width: 100%; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--card-border); background: var(--card-bg); color: var(--container-text); font-size: 0.8rem; box-sizing: border-box; text-align: center; }
+        .form-row { display: flex; gap: 6px; margin-bottom: 6px; align-items: center; justify-content: center; }
+        .form-row label { flex: 1.2; text-align: center; margin-bottom: 0; font-size: 0.75rem; color: var(--container-text); }
+        .form-row input { flex: 0.7; text-align: center; }
+        
+        .btn-edit-toggle { background: transparent; border: 2px solid var(--accent-color); color: var(--accent-color); font-weight: bold; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; margin-bottom: 15px; width: 100%; display: none; text-align: center; }
+        .btn-edit-toggle:hover { background: var(--accent-color); color: #000; }
+
+        .btn-submit { background: var(--accent-color); color: #000; font-weight: bold; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; width: 100%; font-size: 0.85rem; margin-top: 15px; transition: opacity 0.2s; text-align: center; }
+        .btn-submit:hover { opacity: 0.9; }
+
+        .stat-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.75rem; margin-bottom: 15px; overflow-x: auto; display: table; }
+        .stat-table th, .stat-table td { border: 1px solid var(--card-border); padding: 5px 6px; text-align: center; vertical-align: middle; }
+        .stat-table th { background: rgba(15, 76, 92, 0.4); color: var(--accent-color); text-align: center; }
+        
+        .team-section-title { font-size: 0.85rem; color: var(--accent-color); font-weight: bold; margin-top: 15px; margin-bottom: 8px; border-bottom: 1px solid var(--card-border); padding-bottom: 4px; text-transform: uppercase; text-align: center; }
+        .grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; justify-items: center; }
+        @media(max-width: 600px) { .grid-2col { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
@@ -65,7 +65,7 @@
     <div class="top-header">
         <img src="logoce.png" alt="Logo Cesta Punta" class="logo-img">
         <div class="header-actions">
-            <a href="match.html" class="home-btn" title="Retour aux parties">🏠</a>
+            <a href="match.html" class="home-btn" title="Accueil">🏠</a>
             <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()">🌙</button>
             <a href="parametres.html" class="profile-btn" title="Mon Compte">👤</a>
         </div>
@@ -73,21 +73,167 @@
 
     <hr class="separator">
 
-    <a href="match.html" class="back-link">◀ Retour aux parties</a>
+    <a id="backToMatchDetail" href="#" class="back-link">◀ Retour aux détails du match</a>
 
-    <div class="section-title">📊 Statistiques Détaillées</div>
+    <div class="section-title">📊 Statistiques Générales de la Partie</div>
 
-    <div id="matchDetailContainer">
-        <div class="no-result">Chargement des statistiques...</div>
+    <!-- BOUTON MODIFICATION RÉSERVÉ ADMIN -->
+    <button id="toggleEditBtn" class="btn-edit-toggle">✏️ Modifier les données de la partie</button>
+
+    <!-- FORMULAIRE DE SAISIE RÉSERVÉ ADMIN -->
+    <div id="adminFormSection" class="admin-form-container">
+        <div class="section-title" style="margin-bottom: 10px;">⚙️ Saisie Détaillée des Statistiques</div>
+        <form id="generalStatsForm">
+            <div class="form-group">
+                <label>Nom de la compétition</label>
+                <input type="text" id="adminCompetition" class="form-control" placeholder="Ex: Winter Series">
+            </div>
+            <div class="form-row" style="margin-bottom: 8px;">
+                <div class="form-group" style="flex:1;"><label>Équipe 1</label><input type="text" id="adminEquipe1" class="form-control" placeholder="Nom équipe 1"></div>
+                <div class="form-group" style="flex:1;"><label>Équipe 2</label><input type="text" id="adminEquipe2" class="form-control" placeholder="Nom équipe 2"></div>
+            </div>
+            <div class="form-row" style="margin-bottom: 8px;">
+                <div class="form-group" style="flex:1;"><label>Lieu</label><input type="text" id="adminLieu" class="form-control" placeholder="Lieu"></div>
+                <div class="form-group" style="flex:1;"><label>Date</label><input type="text" id="adminDate" class="form-control" placeholder="JJ/MM/AAAA"></div>
+                <div class="form-group" style="flex:1;"><label>Heure</label><input type="text" id="adminHeure" class="form-control" placeholder="HH:MM"></div>
+            </div>
+            <div class="form-row" style="margin-bottom: 8px;">
+                <div class="form-group" style="flex:1;"><label>Temps de jeu total</label><input type="text" id="adminTempsTotal" class="form-control" placeholder="1h15"></div>
+                <div class="form-group" style="flex:1;"><label>Temps effectif</label><input type="text" id="adminTempsEffectif" class="form-control" placeholder="45m"></div>
+            </div>
+
+            <div class="form-group">
+                <label>📈 Déroulement des points</label>
+                <textarea id="adminDeroulement" class="form-control" rows="3" placeholder="Ex : 2 2 1 2 P 1 1 2 2 2 / 1 2 2 1 P 2 2 ..."></textarea>
+                <div class="form-hint"><strong>1</strong> = point équipe 1 • <strong>2</strong> = point équipe 2 • <strong>P</strong> = changement de pelote • <strong>/</strong> = nouvelle manche. Les espaces sont ignorés.</div>
+            </div>
+
+            <div class="form-group">
+                <label>🎨 Couleur équipe 1</label>
+                <div id="paletteEq1" class="palette"></div>
+            </div>
+            <div class="form-group">
+                <label>🎨 Couleur équipe 2</label>
+                <div id="paletteEq2" class="palette"></div>
+            </div>
+
+            <!-- BUTS (Inversion Avant / Arrière) -->
+            <div class="team-section-title">🎯 Buts</div>
+            <div class="grid-2col">
+                <div style="width: 100%;">
+                    <label style="color:var(--accent-color); font-size:0.75rem; margin-bottom:4px; display:block; text-align:center;">Équipe 1</label>
+                    <div class="form-row"><label>Ace</label><input type="number" id="b1_ace" class="form-control" placeholder="0"></div>
+                    <div class="form-row"><label>Avant</label><input type="number" id="b1_ar" class="form-control" placeholder="0"></div>
+                    <div class="form-row"><label>Arrière</label><input type="number" id="b1_av" class="form-control" placeholder="0"></div>
+                    <div class="form-row"><label>Pasa</label><input type="number" id="b1_pasa" class="form-control" placeholder="0"></div>
+                    <div class="form-row"><label>Falta</label><input type="number" id="b1_falta" class="form-control" placeholder="0"></div>
+                </div>
+                <div style="width: 100%;">
+                    <label style="color:var(--accent-color); font-size:0.75rem; margin-bottom:4px; display:block; text-align:center;">Équipe 2</label>
+                    <div class="form-row"><label>Ace</label><input type="number" id="b2_ace" class="form-control" placeholder="0"></div>
+                    <div class="form-row"><label>Avant</label><input type="number" id="b2_ar" class="form-control" placeholder="0"></div>
+                    <div class="form-row"><label>Arrière</label><input type="number" id="b2_av" class="form-control" placeholder="0"></div>
+                    <div class="form-row"><label>Pasa</label><input type="number" id="b2_pasa" class="form-control" placeholder="0"></div>
+                    <div class="form-row"><label>Falta</label><input type="number" id="b2_falta" class="form-control" placeholder="0"></div>
+                </div>
+            </div>
+
+            <!-- RÉCEPTIONS (Sans neutre : T | + | -) -->
+            <div class="team-section-title">🛡️ Réceptions (Total / Positif / Négatif)</div>
+            <div class="form-row" style="margin-bottom: 10px;">
+                <div class="form-group" style="flex:1;"><label>Éq1 Résultat (%)</label><input type="text" id="rec_res1" class="form-control" placeholder="ex: 96%"></div>
+                <div class="form-group" style="flex:1;"><label>Éq2 Résultat (%)</label><input type="text" id="rec_res2" class="form-control" placeholder="ex: 94%"></div>
+            </div>
+            <div class="grid-2col">
+                <div style="width: 100%;">
+                    <label style="color:var(--accent-color); font-size:0.75rem; margin-bottom:4px; display:block; text-align:center;">Équipe 1 (T | + | -)</label>
+                    <script>
+                        const recKeys = ['aire', 'bote', 'bcorr', 'bpro', 'ere', 'pumpa'];
+                        recKeys.forEach(k => {
+                            document.write(`
+                                <div class="form-row" style="margin-bottom:4px;">
+                                    <label style="font-size:0.7rem;">${k}</label>
+                                    <input type="text" id="r1_${k}_t" class="form-control" placeholder="T">
+                                    <input type="text" id="r1_${k}_p" class="form-control" placeholder="+">
+                                    <input type="text" id="r1_${k}_m" class="form-control" placeholder="-">
+                                </div>
+                            `);
+                        });
+                    </script>
+                </div>
+                <div style="width: 100%;">
+                    <label style="color:var(--accent-color); font-size:0.75rem; margin-bottom:4px; display:block; text-align:center;">Équipe 2 (T | + | -)</label>
+                    <script>
+                        recKeys.forEach(k => {
+                            document.write(`
+                                <div class="form-row" style="margin-bottom:4px;">
+                                    <label style="font-size:0.7rem;">${k}</label>
+                                    <input type="text" id="r2_${k}_t" class="form-control" placeholder="T">
+                                    <input type="text" id="r2_${k}_p" class="form-control" placeholder="+">
+                                    <input type="text" id="r2_${k}_m" class="form-control" placeholder="-">
+                                </div>
+                            `);
+                        });
+                    </script>
+                </div>
+            </div>
+
+            <!-- FRAPPES -->
+            <div class="team-section-title">💥 Frappes (Total / Positif / Négatif / Neutre)</div>
+            <div class="form-row" style="margin-bottom: 10px;">
+                <div class="form-group" style="flex:1;"><label>Éq1 Résultat (%)</label><input type="text" id="fra_res1" class="form-control" placeholder="ex: 100%"></div>
+                <div class="form-group" style="flex:1;"><label>Éq2 Résultat (%)</label><input type="text" id="fra_res2" class="form-control" placeholder="ex: 98%"></div>
+            </div>
+            <div class="grid-2col">
+                <div style="width: 100%;">
+                    <label style="color:var(--accent-color); font-size:0.75rem; margin-bottom:4px; display:block; text-align:center;">Équipe 1 (T | + | - | N)</label>
+                    <script>
+                        const fraKeys = ['clas', 'pic', 'dej', 'txik', 'txu', 'cort', 'gg', 'gd', '2m'];
+                        fraKeys.forEach(k => {
+                            document.write(`
+                                <div class="form-row" style="margin-bottom:4px;">
+                                    <label style="font-size:0.7rem;">${k}</label>
+                                    <input type="text" id="f1_${k}_t" class="form-control" placeholder="T">
+                                    <input type="text" id="f1_${k}_p" class="form-control" placeholder="+">
+                                    <input type="text" id="f1_${k}_m" class="form-control" placeholder="-">
+                                    <input type="text" id="f1_${k}_n" class="form-control" placeholder="N">
+                                </div>
+                            `);
+                        });
+                    </script>
+                </div>
+                <div style="width: 100%;">
+                    <label style="color:var(--accent-color); font-size:0.75rem; margin-bottom:4px; display:block; text-align:center;">Équipe 2 (T | + | - | N)</label>
+                    <script>
+                        fraKeys.forEach(k => {
+                            document.write(`
+                                <div class="form-row" style="margin-bottom:4px;">
+                                    <label style="font-size:0.7rem;">${k}</label>
+                                    <input type="text" id="f2_${k}_t" class="form-control" placeholder="T">
+                                    <input type="text" id="f2_${k}_p" class="form-control" placeholder="+">
+                                    <input type="text" id="f2_${k}_m" class="form-control" placeholder="-">
+                                    <input type="text" id="f2_${k}_n" class="form-control" placeholder="N">
+                                </div>
+                            `);
+                        });
+                    </script>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit">💾 Enregistrer les statistiques</button>
+        </form>
+    </div>
+
+    <!-- CONTENEUR D'AFFICHAGE GLOBAL -->
+    <div id="generalStatsContainer">
+        <div class="no-result">Chargement des statistiques globales...</div>
     </div>
 </div>
 
-<script src="joueurs-data.js"></script>
-
 <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
+    import { getFirestore, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyBTujsGZneEGx1_V27zgRNf9-qM9zFFHQA",
@@ -101,12 +247,9 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    const auth = getAuth(app);
-    const authPret = new Promise((resolve) => {
-        const stop = onAuthStateChanged(auth, (user) => {
-            stop();
-            resolve(user || null);
-        });
+    // Attend que Firebase ait restauré la session de l'utilisateur avant toute lecture/écriture
+    const authPret = new Promise(resolve => {
+        const stop = onAuthStateChanged(getAuth(app), user => { stop(); resolve(user); });
     });
 
     const savedTheme = localStorage.getItem('cesta_theme') || 'dark';
@@ -120,197 +263,401 @@
         document.getElementById('themeToggleBtn').innerHTML = (t === 'light') ? '☀️' : '🌙';
     }
 
+    function verifierRoleInterface() {
+        const roleActuel = localStorage.getItem('user_role') || localStorage.getItem('cesta_user_role');
+        const toggleEditBtn = document.getElementById('toggleEditBtn');
+        if (toggleEditBtn) {
+            toggleEditBtn.style.display = (roleActuel === 'admin') ? 'block' : 'none';
+        }
+    }
+
+    const toggleEditBtn = document.getElementById('toggleEditBtn');
+    const adminFormSection = document.getElementById('adminFormSection');
+
+    toggleEditBtn.addEventListener('click', () => {
+        const roleActuel = localStorage.getItem('user_role') || localStorage.getItem('cesta_user_role');
+        if (roleActuel !== 'admin') return;
+
+        if (adminFormSection.style.display === 'block') {
+            adminFormSection.style.display = 'none';
+            toggleEditBtn.innerText = '✏️ Modifier les données de la partie';
+        } else {
+            adminFormSection.style.display = 'block';
+            toggleEditBtn.innerText = '❌ Masquer le formulaire de modification';
+        }
+    });
+
     const urlParams = new URLSearchParams(window.location.search);
     const matchId = urlParams.get('id');
 
-    function determinerVainqueur(s1, s2) {
-        if (s1 === undefined || s2 === undefined) return 0;
-        let str1 = String(s1).trim();
-        let str2 = String(s2).trim();
-
-        let sets1 = str1.split(/[\/\s-]+/).map(Number).filter(n => !isNaN(n));
-        let sets2 = str2.split(/[\/\s-]+/).map(Number).filter(n => !isNaN(n));
-
-        if (sets1.length > 0 && sets2.length > 0) {
-            let wins1 = 0;
-            let wins2 = 0;
-            for (let i = 0; i < Math.min(sets1.length, sets2.length); i++) {
-                if (sets1[i] > sets2[i]) wins1++;
-                else if (sets2[i] > sets1[i]) wins2++;
-            }
-            if (wins1 > wins2) return 1;
-            if (wins2 > wins1) return 2;
-
-            let sum1 = sets1.reduce((a, b) => a + b, 0);
-            let sum2 = sets2.reduce((a, b) => a + b, 0);
-            if (sum1 > sum2) return 1;
-            if (sum2 > sum1) return 2;
-        }
-
-        let num1 = parseFloat(str1);
-        let num2 = parseFloat(str2);
-        if (!isNaN(num1) && !isNaN(num2)) {
-            if (num1 > num2) return 1;
-            if (num2 > num1) return 2;
-        }
-
-        return 0;
+    if (matchId) {
+        document.getElementById('backToMatchDetail').href = `detail_match.html?id=${matchId}`;
     }
 
-    async function chargerDetailsMatch() {
-        const container = document.getElementById('matchDetailContainer');
+    const recKeysList = ['aire', 'bote', 'bcorr', 'bpro', 'ere', 'pumpa'];
+    const fraKeysList = ['clas', 'pic', 'dej', 'txik', 'txu', 'cort', 'gg', 'gd', '2m'];
+
+    // --- COULEURS DES ÉQUIPES ---
+    const PALETTE = [
+        { nom: 'Bleu', hex: '#2563eb' },
+        { nom: 'Violet', hex: '#7e22ce' },
+        { nom: 'Rouge', hex: '#dc2626' },
+        { nom: 'Vert', hex: '#16a34a' },
+        { nom: 'Rose', hex: '#db2777' },
+        { nom: 'Turquoise', hex: '#0d9488' },
+        { nom: 'Gris', hex: '#475569' },
+        { nom: 'Marron', hex: '#92400e' },
+        { nom: 'Jaune', hex: '#facc15' },
+        { nom: 'Orange', hex: '#f97316' },
+        { nom: 'Blanc', hex: '#ffffff' },
+        { nom: 'Noir', hex: '#000000' }
+    ];
+    const COULEURS_PROCHES_PELOTE = ['#facc15', '#f97316'];
+
+    // Texte foncé sur fond clair (jaune), blanc sinon
+    function couleurTexte(hex) {
+        const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+        return (0.299 * r + 0.587 * g + 0.114 * b) > 160 ? '#111827' : '#ffffff';
+    }
+    const couleursEquipes = { 1: '#2563eb', 2: '#7e22ce' };
+
+    function selectionnerCouleur(eq, hex) {
+        couleursEquipes[eq] = hex;
+        document.querySelectorAll(`#paletteEq${eq} .swatch`).forEach(b => {
+            b.classList.toggle('actif', b.dataset.hex === hex);
+        });
+    }
+
+    function construirePalettes() {
+        [1, 2].forEach(eq => {
+            const conteneur = document.getElementById(`paletteEq${eq}`);
+            conteneur.innerHTML = '';
+            PALETTE.forEach(c => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'swatch';
+                b.title = c.nom;
+                b.dataset.hex = c.hex;
+                b.style.background = c.hex;
+                b.addEventListener('click', () => selectionnerCouleur(eq, c.hex));
+                conteneur.appendChild(b);
+            });
+            selectionnerCouleur(eq, couleursEquipes[eq]);
+        });
+    }
+    construirePalettes();
+
+    // --- FRISE D'ÉVOLUTION DU SCORE ---
+    // Code : 1 / 2 = point de l'équipe, P = changement de pelote, / ou | = nouvelle manche
+    function parserDeroulement(code) {
+        const manches = [[]];
+        for (const c of String(code || '').toUpperCase()) {
+            if (c === '1' || c === '2') manches[manches.length - 1].push({ type: 'pt', team: Number(c) });
+            else if (c === 'P') manches[manches.length - 1].push({ type: 'pelote' });
+            else if (c === '/' || c === '|') {
+                if (manches[manches.length - 1].length > 0) manches.push([]);
+            }
+        }
+        if (manches[manches.length - 1].length === 0) manches.pop();
+        return manches;
+    }
+
+    function construireFriseScore(code, eq1, eq2, c1, c2) {
+        const manches = parserDeroulement(code);
+        if (manches.length === 0) return '';
+
+        let html = '<div class="frise-sep"></div>';
+        let largeurMin = 6;
+        const recap = [];
+
+        manches.forEach(manche => {
+            const score = [0, 0];
+            manche.forEach(el => {
+                if (el.type === 'pelote') {
+                    html += '<div class="frise-pelote" title="Changement de pelote"></div>';
+                    largeurMin += 4;
+                } else {
+                    score[el.team - 1]++;
+                    const bloc = `<span class="frise-pt t${el.team}">${score[el.team - 1]}</span>`;
+                    html += `<div class="frise-col"><div class="frise-half">${el.team === 1 ? bloc : ''}</div><div class="frise-half">${el.team === 2 ? bloc : ''}</div></div>`;
+                    largeurMin += 18;
+                }
+            });
+            html += '<div class="frise-sep"></div>';
+            largeurMin += 6;
+            recap.push(`Manche ${recap.length + 1} : ${score[0]} - ${score[1]}`);
+        });
+
+        return `
+            <div class="frise-box" style="--c1:${c1}; --c2:${c2}; --t1:${couleurTexte(c1)}; --t2:${couleurTexte(c2)}; --cp:${(COULEURS_PROCHES_PELOTE.includes(c1) || COULEURS_PROCHES_PELOTE.includes(c2)) ? 'var(--container-text, #fff)' : '#f59e0b'};">
+                <div class="section-title">📈 Évolution du score</div>
+                <div class="frise-scroll">
+                    <div class="frise-track" style="min-width:${largeurMin}px; width:100%;">${html}</div>
+                </div>
+                <div class="frise-legend">
+                    <span><i style="background:var(--c1)"></i>${eq1}</span>
+                    <span><i style="background:var(--c2)"></i>${eq2}</span>
+                    <span><i class="dash"></i>Changement de pelote</span>
+                </div>
+                <div class="frise-manches">${recap.join(' &nbsp;•&nbsp; ')}</div>
+            </div>
+        `;
+    }
+
+    async function chargerStatistiquesGenerales() {
+        const container = document.getElementById('generalStatsContainer');
 
         if (!matchId) {
-            container.innerHTML = `<div class="no-result">Aucun identifiant de match spécifié.</div>`;
+            container.innerHTML = `<div class="no-result">Aucun match spécifié.</div>`;
             return;
         }
 
         try {
-            const user = await authPret;
-            if (!user) {
-                container.innerHTML = `<div class="no-result">Veuillez vous connecter pour consulter les détails de la partie.</div>`;
-                return;
-            }
-
             const docRef = doc(db, "matchs", matchId);
+            await authPret;
             const docSnap = await getDoc(docRef);
 
             if (!docSnap.exists()) {
-                container.innerHTML = `<div class="no-result">Ce match est introuvable dans la base de données.</div>`;
+                container.innerHTML = `<div class="no-result">Partie introuvable.</div>`;
                 return;
             }
 
             const match = docSnap.data();
-
-            let actionButtonsHTML = "";
-            let link = match.lienVideo || match.videoUrl || "";
             
-            let videoBtnHTML = "";
-            if (link.trim() !== "") {
-                videoBtnHTML = `<a href="${link}" target="_blank" class="btn-action">📺 Voir la vidéo de la partie</a>`;
-            }
+            document.getElementById('adminCompetition').value = match.competition || match.titre || '';
+            document.getElementById('adminEquipe1').value = match.equipe1 || '';
+            document.getElementById('adminEquipe2').value = match.equipe2 || '';
+            document.getElementById('adminLieu').value = match.lieu || '';
+            document.getElementById('adminDate').value = match.date || '';
+            document.getElementById('adminHeure').value = match.heure || '';
+            document.getElementById('adminTempsTotal').value = match.tempsTotal || '';
+            document.getElementById('adminTempsEffectif').value = match.tempsEffectif || '';
+            document.getElementById('adminDeroulement').value = match.deroulementPoints || '';
+            selectionnerCouleur(1, match.couleurEquipe1 || '#2563eb');
+            selectionnerCouleur(2, match.couleurEquipe2 || '#7e22ce');
 
-            let statsPartieBtnHTML = `<a href="statistiques-partie.html?id=${encodeURIComponent(matchId)}" class="btn-action">📈 Statistique de la partie</a>`;
+            ['ace', 'ar', 'av', 'pasa', 'falta'].forEach(k => {
+                document.getElementById(`b1_${k}`).value = match[`b1_${k}`] || '';
+                document.getElementById(`b2_${k}`).value = match[`b2_${k}`] || '';
+            });
 
-            if (videoBtnHTML || statsPartieBtnHTML) {
-                actionButtonsHTML = `<div class="action-buttons">${statsPartieBtnHTML}${videoBtnHTML}</div>`;
-            }
-
-            let statsJoueursHTML = "";
+            document.getElementById('rec_res1').value = match.rec_res1 || '';
+            document.getElementById('rec_res2').value = match.rec_res2 || '';
             
-            if (match.joueursStats && Array.isArray(match.joueursStats) && match.joueursStats.length > 0) {
-                for (let js of match.joueursStats) {
-                    const nomJ = js.nom || 'Joueur';
-                    statsJoueursHTML += `
+            recKeysList.forEach(k => {
+                ['t', 'p', 'm'].forEach(sub => {
+                    document.getElementById(`r1_${k}_${sub}`).value = match[`r1_${k}_${sub}`] || '';
+                    document.getElementById(`r2_${k}_${sub}`).value = match[`r2_${k}_${sub}`] || '';
+                });
+            });
+
+            document.getElementById('fra_res1').value = match.fra_res1 || '';
+            document.getElementById('fra_res2').value = match.fra_res2 || '';
+            
+            fraKeysList.forEach(k => {
+                ['t', 'p', 'm', 'n'].forEach(sub => {
+                    document.getElementById(`f1_${k}_${sub}`).value = match[`f1_${k}_${sub}`] || '';
+                    document.getElementById(`f2_${k}_${sub}`).value = match[`f2_${k}_${sub}`] || '';
+                });
+            });
+
+            const titre = match.competition || match.titre || 'Partie';
+            const s1 = match.scoreEquipe1 !== undefined ? match.scoreEquipe1 : (match.scoreEquipe1Score || match.equipe1Score || '-');
+            const s2 = match.scoreEquipe2 !== undefined ? match.scoreEquipe2 : (match.scoreEquipe2Score || match.equipe2Score || '-');
+            const eq1Nom = match.equipe1 || 'Équipe 1';
+            const eq2Nom = match.equipe2 || 'Équipe 2';
+
+            let statsHtml = "";
+            if (match.joueursStats && Array.isArray(match.joueursStats)) {
+                match.joueursStats.forEach(js => {
+                    statsHtml += `
                         <div class="stat-item">
-                            <span>
-                                👤 <a href="statistiques-joueur.html?idMatch=${encodeURIComponent(matchId)}&nom=${encodeURIComponent(nomJ)}" style="color: var(--accent-color); text-decoration: none; font-weight: bold;">
-                                    ${nomJ}
-                                </a>
-                            </span>
+                            <span>👤 <strong>${js.nom || 'Joueur'}</strong></span>
                             <span>Points : <strong>${js.points || 0}</strong> | Fautes : <strong>${js.fautes || 0}</strong></span>
                         </div>
                     `;
-                }
-            } else {
-                let listeNomsJoueurs = [];
-                if (match.equipe1) {
-                    match.equipe1.split('-').forEach(n => {
-                        let nomNettoye = n.trim();
-                        if (nomNettoye) listeNomsJoueurs.push({ nom: nomNettoye, equipe: match.equipe1 });
-                    });
-                }
-                if (match.equipe2) {
-                    match.equipe2.split('-').forEach(n => {
-                        let nomNettoye = n.trim();
-                        if (nomNettoye) listeNomsJoueurs.push({ nom: nomNettoye, equipe: match.equipe2 });
-                    });
-                }
-
-                if (listeNomsJoueurs.length > 0) {
-                    for (let j of listeNomsJoueurs) {
-                        statsJoueursHTML += `
-                            <div class="stat-item">
-                                <span>
-                                    👤 <a href="statistiques-joueur.html?idMatch=${encodeURIComponent(matchId)}&nom=${encodeURIComponent(j.nom)}" style="color: var(--accent-color); text-decoration: none; font-weight: bold;">
-                                        ${j.nom}
-                                    </a>
-                                </span>
-                                <span style="font-size: 0.75rem; color: var(--text-muted);">(${j.equipe})</span>
-                            </div>
-                        `;
-                    }
-                } else {
-                    statsJoueursHTML = `<div style="font-size:0.8rem; color:var(--text-muted);">Aucun joueur associé à cette partie.</div>`;
-                }
+                });
             }
 
-            const titreCompetition = match.competition || match.titre || 'Partie de poule';
-            const score1 = match.scoreEquipe1 !== undefined ? match.scoreEquipe1 : (match.equipe1Score || '-');
-            const score2 = match.scoreEquipe2 !== undefined ? match.scoreEquipe2 : (match.equipe2Score || '-');
-            
-            let equipe1Nom = match.equipe1 || 'Équipe 1';
-            let equipe2Nom = match.equipe2 || 'Équipe 2';
-            let color1 = 'inherit';
-            let color2 = 'inherit';
-            let badgeTexte = match.resultat || match.nombreManches || 'Détails';
+            let recTableRows = "";
+            const recLabels = { aire: 'Aire', bote: 'Bote', bcorr: 'Bote corrido', bpro: 'Bote pronto', ere: 'Erebote', pumpa: 'Pumpa' };
+            recKeysList.forEach(k => {
+                recTableRows += `<tr>
+                    <td>${match[`r1_${k}_t`] || 0}</td>
+                    <td>${match[`r1_${k}_p`] || 0}</td>
+                    <td>${match[`r1_${k}_m`] || 0}</td>
+                    <td><strong>${recLabels[k]}</strong></td>
+                    <td>${match[`r2_${k}_t`] || 0}</td>
+                    <td>${match[`r2_${k}_p`] || 0}</td>
+                    <td>${match[`r2_${k}_m`] || 0}</td>
+                </tr>`;
+            });
 
-            const vainqueur = determinerVainqueur(score1, score2);
-
-            if (vainqueur === 1) {
-                color1 = '#10B981';
-                color2 = '#EF4444';
-                equipe1Nom = `🏆<br>${equipe1Nom}`;
-                badgeTexte = 'Victoire';
-            } else if (vainqueur === 2) {
-                color1 = '#EF4444';
-                color2 = '#10B981';
-                equipe2Nom = `🏆<br>${equipe2Nom}`;
-                badgeTexte = 'Victoire';
-            }
+            let fraTableRows = "";
+            const fraLabels = { clas: 'Classique', pic: 'Picada', dej: 'Dejada', txik: 'Txik Txak', txu: 'Txula', cort: 'Cortada', gg: 'Gauche gauche', gd: 'Gauche droite', '2m': '2 murs' };
+            fraKeysList.forEach(k => {
+                fraTableRows += `<tr>
+                    <td>${match[`f1_${k}_t`] || 0}</td>
+                    <td>${match[`f1_${k}_p`] || 0}</td>
+                    <td>${match[`f1_${k}_m`] || 0}</td>
+                    <td>${match[`f1_${k}_n`] || 0}</td>
+                    <td><strong>${fraLabels[k]}</strong></td>
+                    <td>${match[`f2_${k}_t`] || 0}</td>
+                    <td>${match[`f2_${k}_p`] || 0}</td>
+                    <td>${match[`f2_${k}_m`] || 0}</td>
+                    <td>${match[`f2_${k}_n`] || 0}</td>
+                </tr>`;
+            });
 
             container.innerHTML = `
                 <div class="match-details-card">
-                    <div class="match-header-info">
-                        <span class="match-title">${titreCompetition}</span>
-                        <span class="match-badge">${badgeTexte}</span>
+                    <div style="font-weight: bold; color: var(--accent-color); margin-bottom: 8px; text-align: center;">${titre}</div>
+                    <div style="font-size: 0.9rem; margin-bottom: 10px; text-align: center;">
+                        <strong>${eq1Nom}</strong> (${s1}) <span style="color: var(--text-muted);">vs</span> <strong>${eq2Nom}</strong> (${s2})
+                    </div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 15px; text-align: center;">
+                        📍 ${match.lieu || 'Lieu non spécifié'} | 📅 ${match.date || ''} ${match.heure ? 'à ' + match.heure : ''}
+                        ${match.tempsTotal ? `<br>⏱️ Temps de jeu : ${match.tempsTotal} (Effectif :${match.tempsEffectif || 'N/C'})` : ''}
                     </div>
 
-                    <div class="score-board">
-                        <div class="team-block">
-                            <div class="team-name" style="text-align: center;">${equipe1Nom}</div>
+                    ${construireFriseScore(match.deroulementPoints, eq1Nom, eq2Nom, couleursEquipes[1], couleursEquipes[2])}
+
+                    ${statsHtml ? `
+                        <div class="section-title">Récapitulatif des joueurs</div>
+                        <div class="stats-section" style="margin-bottom: 15px;">
+                            ${statsHtml}
                         </div>
-                        <div class="team-score">
-                            <span style="color: ${color1};">${score1}</span>
-                            <span style="color: var(--text-muted); margin: 0 6px; font-weight: normal;">-</span>
-                            <span style="color: ${color2};">${score2}</span>
-                        </div>
-                        <div class="team-block">
-                            <div class="team-name" style="text-align: center;">${equipe2Nom}</div>
-                        </div>
-                    </div>
+                    ` : ''}
 
-                    <div class="stats-section">
-                        <div class="section-title" style="margin-bottom: 8px;">Joueurs de la partie</div>
-                        ${statsJoueursHTML}
-                    </div>
+                    <div class="section-title">🎯 Buts</div>
+                    <table class="stat-table">
+                        <tr><th>Type de But</th><th>${eq1Nom}</th><th>${eq2Nom}</th></tr>
+                        <tr><td>Ace</td><td>${match.b1_ace || 0}</td><td>${match.b2_ace || 0}</td></tr>
+                        <tr><td>Avant</td><td>${match.b1_ar || 0}</td><td>${match.b2_ar || 0}</td></tr>
+                        <tr><td>Arrière</td><td>${match.b1_av || 0}</td><td>${match.b2_av || 0}</td></tr>
+                        <tr><td>Pasa</td><td>${match.b1_pasa || 0}</td><td>${match.b2_pasa || 0}</td></tr>
+                        <tr><td>Falta</td><td>${match.b1_falta || 0}</td><td>${match.b2_falta || 0}</td></tr>
+                    </table>
 
-                    ${actionButtonsHTML}
-
-                    <div class="footer-info">
-                        <span>📍 ${match.lieu || 'Lieu non spécifié'}</span>
-                        <span>📅 ${match.date || 'Date non spécifiée'}</span>
+                    <div class="section-title" style="margin-top:20px;">🛡️ Réceptions</div>
+                    <div style="display:flex; justify-content:space-between; font-size:0.85rem; background: rgba(15, 76, 92, 0.2); padding: 8px 12px; border-radius: 8px; margin-bottom: 8px; text-align: center;">
+                        <span style="flex:1;"><strong>${eq1Nom} :</strong> ${match.rec_res1 || 'N/C'}</span>
+                        <span style="flex:1;"><strong>${eq2Nom} :</strong> ${match.rec_res2 || 'N/C'}</span>
                     </div>
+                    <table class="stat-table">
+                        <tr>
+                            <th colspan="3">${eq1Nom}</th>
+                            <th rowspan="2">Type Réception</th>
+                            <th colspan="3">${eq2Nom}</th>
+                        </tr>
+                        <tr>
+                            <th>T</th><th>+</th><th>-</th>
+                            <th>T</th><th>+</th><th>-</th>
+                        </tr>
+                        ${recTableRows}
+                    </table>
+
+                    <div class="section-title" style="margin-top:20px;">💥 Frappes</div>
+                    <div style="display:flex; justify-content:space-between; font-size:0.85rem; background: rgba(15, 76, 92, 0.2); padding: 8px 12px; border-radius: 8px; margin-bottom: 8px; text-align: center;">
+                        <span style="flex:1;"><strong>${eq1Nom} :</strong> ${match.fra_res1 || 'N/C'}</span>
+                        <span style="flex:1;"><strong>${eq2Nom} :</strong> ${match.fra_res2 || 'N/C'}</span>
+                    </div>
+                    <table class="stat-table">
+                        <tr>
+                            <th colspan="4">${eq1Nom}</th>
+                            <th rowspan="2">Type Frappe</th>
+                            <th colspan="4">${eq2Nom}</th>
+                        </tr>
+                        <tr>
+                            <th>T</th><th>+</th><th>-</th><th>N</th>
+                            <th>T</th><th>+</th><th>-</th><th>N</th>
+                        </tr>
+                        ${fraTableRows}
+                    </table>
                 </div>
             `;
-
         } catch (error) {
-            console.error("Erreur lors du chargement des détails du match :", error);
-            container.innerHTML = `<div class="no-result">Erreur lors de la récupération des détails.</div>`;
+            console.error("Erreur chargement stats globales :", error);
+            container.innerHTML = `<div class="no-result">Erreur lors du chargement des statistiques.</div>`;
         }
     }
 
-    chargerDetailsMatch();
+    document.getElementById('generalStatsForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const roleActuel = localStorage.getItem('user_role') || localStorage.getItem('cesta_user_role');
+        if (roleActuel !== 'admin') {
+            alert("Accès refusé.");
+            return;
+        }
+
+        if (!matchId) return;
+
+        const codeDeroulement = document.getElementById('adminDeroulement').value.trim();
+        if (/[^12P\/|\s,;]/i.test(codeDeroulement)) {
+            alert("Déroulement des points : seuls 1, 2, P, / sont autorisés (les espaces sont ignorés).");
+            return;
+        }
+
+        if (couleursEquipes[1] === couleursEquipes[2]) {
+            alert("Choisissez deux couleurs différentes pour les équipes.");
+            return;
+        }
+
+        try {
+            const docRef = doc(db, "matchs", matchId);
+            const dataToUpdate = {
+                deroulementPoints: codeDeroulement,
+                couleurEquipe1: couleursEquipes[1],
+                couleurEquipe2: couleursEquipes[2],
+                competition: document.getElementById('adminCompetition').value,
+                equipe1: document.getElementById('adminEquipe1').value,
+                equipe2: document.getElementById('adminEquipe2').value,
+                lieu: document.getElementById('adminLieu').value,
+                date: document.getElementById('adminDate').value,
+                heure: document.getElementById('adminHeure').value,
+                tempsTotal: document.getElementById('adminTempsTotal').value,
+                tempsEffectif: document.getElementById('adminTempsEffectif').value,
+                rec_res1: document.getElementById('rec_res1').value,
+                rec_res2: document.getElementById('rec_res2').value,
+                fra_res1: document.getElementById('fra_res1').value,
+                fra_res2: document.getElementById('fra_res2').value
+            };
+
+            ['ace', 'ar', 'av', 'pasa', 'falta'].forEach(k => {
+                dataToUpdate[`b1_${k}`] = document.getElementById(`b1_${k}`).value;
+                dataToUpdate[`b2_${k}`] = document.getElementById(`b2_${k}`).value;
+            });
+
+            recKeysList.forEach(k => {
+                ['t', 'p', 'm'].forEach(sub => {
+                    dataToUpdate[`r1_${k}_${sub}`] = document.getElementById(`r1_${k}_${sub}`).value;
+                    dataToUpdate[`r2_${k}_${sub}`] = document.getElementById(`r2_${k}_${sub}`).value;
+                });
+            });
+
+            fraKeysList.forEach(k => {
+                ['t', 'p', 'm', 'n'].forEach(sub => {
+                    dataToUpdate[`f1_${k}_${sub}`] = document.getElementById(`f1_${k}_${sub}`).value;
+                    dataToUpdate[`f2_${k}_${sub}`] = document.getElementById(`f2_${k}_${sub}`).value;
+                });
+            });
+
+            await authPret;
+            await updateDoc(docRef, dataToUpdate);
+
+            alert("Statistiques générales mises à jour avec succès !");
+            adminFormSection.style.display = 'none';
+            toggleEditBtn.innerText = '✏️ Modifier les données de la partie';
+            chargerStatistiquesGenerales();
+        } catch (err) {
+            console.error("Erreur mise à jour :", err);
+            alert("Erreur lors de l'enregistrement.");
+        }
+    });
+
+    verifierRoleInterface();
+    chargerStatistiquesGenerales();
 </script>
 </body>
 </html>

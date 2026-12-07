@@ -82,12 +82,12 @@
     </div>
 </div>
 
-<!-- Inclusion des données de joueurs locales -->
 <script src="joueurs-data.js"></script>
 
 <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
-    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyBTujsGZneEGx1_V27zgRNf9-qM9zFFHQA",
@@ -101,6 +101,13 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const auth = getAuth(app);
+    const authPret = new Promise((resolve) => {
+        const stop = onAuthStateChanged(auth, (user) => {
+            stop();
+            resolve(user || null);
+        });
+    });
 
     const savedTheme = localStorage.getItem('cesta_theme') || 'dark';
     document.documentElement.setAttribute('data-theme', savedTheme);
@@ -159,6 +166,12 @@
         }
 
         try {
+            const user = await authPret;
+            if (!user) {
+                container.innerHTML = `<div class="no-result">Veuillez vous connecter pour consulter les détails de la partie.</div>`;
+                return;
+            }
+
             const docRef = doc(db, "matchs", matchId);
             const docSnap = await getDoc(docRef);
 
@@ -177,7 +190,7 @@
                 videoBtnHTML = `<a href="${link}" target="_blank" class="btn-action">📺 Voir la vidéo de la partie</a>`;
             }
 
-            let statsPartieBtnHTML = `<a href="statistiques-partie.html?id=${matchId}" class="btn-action">📈 Statistique de la partie</a>`;
+            let statsPartieBtnHTML = `<a href="statistiques-partie.html?id=${encodeURIComponent(matchId)}" class="btn-action">📈 Statistique de la partie</a>`;
 
             if (videoBtnHTML || statsPartieBtnHTML) {
                 actionButtonsHTML = `<div class="action-buttons">${statsPartieBtnHTML}${videoBtnHTML}</div>`;
@@ -191,7 +204,7 @@
                     statsJoueursHTML += `
                         <div class="stat-item">
                             <span>
-                                👤 <a href="statistiques-joueur.html?idMatch=${matchId}&nom=${encodeURIComponent(nomJ)}" style="color: var(--accent-color); text-decoration: none; font-weight: bold;">
+                                👤 <a href="statistiques-joueur.html?idMatch=${encodeURIComponent(matchId)}&nom=${encodeURIComponent(nomJ)}" style="color: var(--accent-color); text-decoration: none; font-weight: bold;">
                                     ${nomJ}
                                 </a>
                             </span>
@@ -201,24 +214,25 @@
                 }
             } else {
                 let listeNomsJoueurs = [];
-                // joueursEquipe1/2 : un ID par nom, dans le même ordre que equipe1/equipe2 ("" si inconnu)
-                const ajouterEquipe = (texte, ids) => {
-                    if (!texte) return;
-                    const noms = texte.split('-').map(n => n.trim());
-                    const idsOk = Array.isArray(ids) && ids.length === noms.length;
-                    noms.forEach((nom, i) => {
-                        if (nom) listeNomsJoueurs.push({ nom: nom, equipe: texte, id: idsOk ? (ids[i] || "") : "" });
+                if (match.equipe1) {
+                    match.equipe1.split('-').forEach(n => {
+                        let nomNettoye = n.trim();
+                        if (nomNettoye) listeNomsJoueurs.push({ nom: nomNettoye, equipe: match.equipe1 });
                     });
-                };
-                ajouterEquipe(match.equipe1, match.joueursEquipe1);
-                ajouterEquipe(match.equipe2, match.joueursEquipe2);
+                }
+                if (match.equipe2) {
+                    match.equipe2.split('-').forEach(n => {
+                        let nomNettoye = n.trim();
+                        if (nomNettoye) listeNomsJoueurs.push({ nom: nomNettoye, equipe: match.equipe2 });
+                    });
+                }
 
                 if (listeNomsJoueurs.length > 0) {
                     for (let j of listeNomsJoueurs) {
                         statsJoueursHTML += `
                             <div class="stat-item">
                                 <span>
-                                    👤 <a href="statistiques-joueur.html?idMatch=${matchId}${j.id ? '&id=' + encodeURIComponent(j.id) : ''}&nom=${encodeURIComponent(j.nom)}" style="color: var(--accent-color); text-decoration: none; font-weight: bold;">
+                                    👤 <a href="statistiques-joueur.html?idMatch=${encodeURIComponent(matchId)}&nom=${encodeURIComponent(j.nom)}" style="color: var(--accent-color); text-decoration: none; font-weight: bold;">
                                         ${j.nom}
                                     </a>
                                 </span>
