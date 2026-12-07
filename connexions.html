@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pôle Performance - Suivi des connexions</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0a192f 0%, #0f4c5c 50%, #17b890 100%);
+            --container-text: #f8fafc;
+            --card-bg: linear-gradient(135deg, #0d1b2a 0%, #0f4c5c 100%);
+            --card-border: #17b890;
+            --card-hover-bg: linear-gradient(135deg, #132238 0%, #125c6e 100%);
+            --accent-color: #00f2fe;
+            --text-muted: #94a3b8;
+            --btn-gradient: linear-gradient(135deg, #0f4c5c 0%, #125c6e 100%);
+            --btn-hover-gradient: linear-gradient(135deg, #125c6e 0%, #17b890 100%);
+            --row-bg: rgba(13, 27, 42, 0.55);
+        }
+
+        [data-theme="light"] {
+            --bg-gradient: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            --container-text: #0f172a;
+            --card-bg: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            --card-border: #cbd5e1;
+            --card-hover-bg: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            --accent-color: #0284c7;
+            --text-muted: #64748b;
+            --btn-gradient: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
+            --btn-hover-gradient: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+            --row-bg: rgba(241, 245, 249, 0.85);
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--container-text);
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .mobile-container {
+            max-width: 480px;
+            width: 100%;
+            box-sizing: border-box;
+            padding-bottom: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo-img { height: 50px; object-fit: contain; }
+        .header-actions { display: flex; gap: 8px; align-items: center; }
+
+        .home-btn, .theme-toggle-btn, .profile-btn {
+            background: var(--btn-gradient);
+            border: 1px solid var(--card-border);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            text-decoration: none;
+            color: var(--container-text);
+            font-size: 0.95rem;
+            transition: all 0.25s ease;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        }
+        .home-btn:hover, .theme-toggle-btn:hover, .profile-btn:hover {
+            border-color: var(--accent-color);
+            background: var(--btn-hover-gradient);
+            transform: translateY(-2px);
+        }
+
+        .separator { border: none; height: 1px; background-color: var(--card-border); margin: 2px 0; width: 100%; }
+
+        .card-block {
+            width: 100%;
+            box-sizing: border-box;
+            background: var(--card-bg);
+            border: 2px solid #17b890;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(23, 184, 144, 0.2);
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .section-title {
+            font-size: 0.95rem;
+            color: var(--accent-color);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .kpi-box {
+            background: var(--row-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 10px 6px;
+            text-align: center;
+        }
+
+        .kpi-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--accent-color);
+        }
+
+        .kpi-label {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .search-input, .sort-select {
+            padding: 9px 11px;
+            border-radius: 10px;
+            border: 1px solid var(--card-border);
+            background: var(--btn-gradient);
+            color: var(--container-text);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.82rem;
+            box-sizing: border-box;
+        }
+        .search-input { flex: 1; }
+        .search-input:focus, .sort-select:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        .user-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .user-row {
+            background: var(--row-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 11px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .user-row-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .user-identity {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        .user-name {
+            font-weight: 700;
+            font-size: 0.88rem;
+            color: var(--container-text);
+            word-break: break-word;
+        }
+
+        .user-email {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            word-break: break-all;
+        }
+
+        .role-pill {
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: rgba(0, 242, 254, 0.14);
+            border: 1px solid var(--accent-color);
+            color: var(--accent-color);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .user-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            padding-top: 6px;
+            border-top: 1px dashed rgba(148, 163, 184, 0.25);
+            font-size: 0.73rem;
+        }
+
+        .metric-item span {
+            display: block;
+            color: var(--text-muted);
+            font-size: 0.66rem;
+        }
+
+        .metric-item strong {
+            color: var(--container-text);
+            font-size: 0.8rem;
+        }
+
+        .last-seen-line {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .refresh-btn {
+            background: var(--btn-gradient);
+            border: 1px solid var(--accent-color);
+            color: var(--container-text);
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .denied-box {
+            text-align: center;
+            padding: 24px 14px;
+            color: #fca5a5;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="mobile-container">
+    <div class="top-header">
+        <img src="logoce.png" alt="Logo Cesta Punta" class="logo-img">
+        <div class="header-actions">
+            <a href="accueil.html" class="home-btn" title="Retour Accueil">🏠</a>
+            <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Changer de thème">🌙</button>
+            <a href="parametres.html" class="profile-btn" title="Mon Compte">👤</a>
+        </div>
+    </div>
+
+    <hr class="separator">
+
+    <div id="loadingCard" class="card-block">
+        <div class="section-title">🔐 Vérification des droits administrateur...</div>
+        <div style="font-size: 0.82rem; color: var(--text-muted);">Chargement en cours...</div>
+    </div>
+
+    <div id="deniedCard" class="card-block" style="display: none;">
+        <div class="denied-box">
+            ⛔ Accès réservé uniquement à l'administrateur.<br><br>
+            <a href="accueil.html" style="color: var(--accent-color); text-decoration: underline;">Retourner à l'accueil</a>
+        </div>
+    </div>
+
+    <div id="adminDashboard" style="display: none; flex-direction: column; gap: 10px;">
+        <div class="card-block">
+            <div class="section-title">
+                <span>📊 Connexions & Fréquence</span>
+                <button type="button" class="refresh-btn" onclick="chargerStatistiquesConnexions()">🔄 Actualiser</button>
+            </div>
+            <div style="font-size: 0.78rem; color: var(--text-muted);">
+                Suivi des membres hors administrateur (1 session enregistrée max / heure par utilisateur).
+            </div>
+
+            <div class="kpi-grid">
+                <div class="kpi-box">
+                    <div class="kpi-value" id="kpiActifs7j">-</div>
+                    <div class="kpi-label">Actifs (7 jours)</div>
+                </div>
+                <div class="kpi-box">
+                    <div class="kpi-value" id="kpiSessions7j">-</div>
+                    <div class="kpi-label">Connexions (7j)</div>
+                </div>
+                <div class="kpi-box">
+                    <div class="kpi-value" id="kpiSessions30j">-</div>
+                    <div class="kpi-label">Connexions (30j)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-block">
+            <div class="filter-row">
+                <input type="text" id="searchInput" class="search-input" placeholder="Rechercher un nom ou e-mail..." oninput="filtrerEtAfficher()">
+                <select id="sortSelect" class="sort-select" onchange="filtrerEtAfficher()">
+                    <option value="lastSeen">Dernière visite</option>
+                    <option value="count7d">Fréquence (7j)</option>
+                    <option value="count30d">Fréquence (30j)</option>
+                    <option value="total">Total cumulé</option>
+                </select>
+            </div>
+
+            <div class="user-list" id="usersStatsList">
+                <div style="font-size: 0.82rem; color: var(--text-muted);">Chargement des données...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="joueurs-data.js"></script>
+<script src="staffe-data.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyBTujsGZneEGx1_V27zgRNf9-qM9zFFHQA",
+        authDomain: "ppcestapunta64500.firebaseapp.com",
+        projectId: "ppcestapunta64500",
+        storageBucket: "ppcestapunta64500.firebasestorage.app",
+        messagingSenderId: "80945272911",
+        appId: "1:80945272911:web:154437e054b190e7ebb23a",
+        measurementId: "G-SCYGWMW7VF"
+    };
+
+    if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+    }
+
+    const db = firebase.firestore();
+    const auth = firebase.auth();
+
+    // Gestion du thème
+    const htmlElement = document.documentElement;
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const savedTheme = localStorage.getItem('cesta_theme');
+    if (savedTheme) {
+        htmlElement.setAttribute('data-theme', savedTheme);
+        themeToggleBtn.innerHTML = savedTheme === 'light' ? '☀️' : '🌙';
+    }
+
+    function toggleTheme() {
+        const currentTheme = htmlElement.getAttribute('data-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        htmlElement.setAttribute('data-theme', newTheme);
+        localStorage.setItem('cesta_theme', newTheme);
+        themeToggleBtn.innerHTML = newTheme === 'light' ? '☀️' : '🌙';
+    }
+
+    function normaliserRole(role) {
+        return String(role || '')
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/\+/g, 'plus')
+            .replace(/[\s_-]+/g, '')
+            .trim();
+    }
+
+    function trouverNomEtRoleDepuisFichiers(email) {
+        const emailClean = (email || '').trim().toLowerCase();
+        if (!emailClean) return null;
+
+        if (typeof staffData !== 'undefined') {
+            const s = staffData.find(item => item.email && item.email.trim().toLowerCase() === emailClean);
+            if (s) return { nom: `${s.prenom || ''} ${s.nom || ''}`.trim(), role: s.role || 'Staff' };
+        }
+        if (typeof joueursData !== 'undefined') {
+            const j = joueursData.find(item => item.email && item.email.trim().toLowerCase() === emailClean);
+            if (j) return { nom: `${j.prenom || ''} ${j.nom || ''}`.trim(), role: j.role || 'Joueur' };
+        }
+        return null;
+    }
+
+    function extraireTimestamp(val) {
+        if (!val) return 0;
+        if (val.toMillis) return val.toMillis();
+        if (val.toDate) return val.toDate().getTime();
+        const t = new Date(val).getTime();
+        return isNaN(t) ? 0 : t;
+    }
+
+    function formaterDateFr(ts) {
+        if (!ts) return "Jamais enregistrée";
+        const d = new Date(ts);
+        return d.toLocaleDateString('fr-FR', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+    }
+
+    let statistiquesUtilisateurs = [];
+
+    auth.onAuthStateChanged(async (user) => {
+        const loadingCard = document.getElementById('loadingCard');
+        const deniedCard = document.getElementById('deniedCard');
+        const adminDashboard = document.getElementById('adminDashboard');
+
+        if (!user) {
+            loadingCard.style.display = 'none';
+            deniedCard.style.display = 'block';
+            return;
+        }
+
+        try {
+            const docSnap = await db.collection("users").doc(user.uid).get();
+            const roleFirestore = docSnap.exists ? normaliserRole(docSnap.data().role) : "";
+            const estAdmin = (roleFirestore === 'admin' || roleFirestore === 'administrateur');
+
+            loadingCard.style.display = 'none';
+
+            if (!estAdmin) {
+                deniedCard.style.display = 'block';
+                return;
+            }
+
+            adminDashboard.style.display = 'flex';
+            await chargerStatistiquesConnexions();
+        } catch (err) {
+            console.error("Erreur vérification admin :", err);
+            loadingCard.style.display = 'none';
+            deniedCard.style.display = 'block';
+        }
+    });
+
+    async function chargerStatistiquesConnexions() {
+        const listEl = document.getElementById('usersStatsList');
+        listEl.innerHTML = '<div style="font-size: 0.82rem; color: var(--text-muted);">Calcul des fréquences en cours...</div>';
+
+        const maintenant = Date.now();
+        const ilYa7Jours = maintenant - (7 * 24 * 60 * 60 * 1000);
+        const ilYa30Jours = maintenant - (30 * 24 * 60 * 60 * 1000);
+
+        try {
+            const [usersSnap, logsSnap] = await Promise.all([
+                db.collection("users").get(),
+                db.collection("connexions").where("createdAt", ">=", new Date(ilYa30Jours)).get()
+            ]);
+
+            const logsParUid = {};
+            let totalSessions7j = 0;
+            let totalSessions30j = 0;
+            const actifs7jSet = new Set();
+
+            logsSnap.forEach((doc) => {
+                const d = doc.data();
+                const roleNorm = normaliserRole(d.role);
+                if (roleNorm === 'admin' || roleNorm === 'administrateur') return;
+
+                const uid = d.uid || d.email || doc.id;
+                const ts = extraireTimestamp(d.createdAt);
+                if (!logsParUid[uid]) {
+                    logsParUid[uid] = { count7d: 0, count30d: 0, lastLogTs: 0 };
+                }
+
+                if (ts >= ilYa30Jours) {
+                    logsParUid[uid].count30d++;
+                    totalSessions30j++;
+                }
+                if (ts >= ilYa7Jours) {
+                    logsParUid[uid].count7d++;
+                    totalSessions7j++;
+                    actifs7jSet.add(uid);
+                }
+                if (ts > logsParUid[uid].lastLogTs) {
+                    logsParUid[uid].lastLogTs = ts;
+                }
+            });
+
+            const liste = [];
+            usersSnap.forEach((doc) => {
+                const u = doc.data();
+                const roleNorm = normaliserRole(u.role);
+                // Exclure l'admin des statistiques
+                if (roleNorm === 'admin' || roleNorm === 'administrateur') return;
+
+                const email = u.email || "";
+                const infosLocales = trouverNomEtRoleDepuisFichiers(email);
+                const nomAffiche = (infosLocales && infosLocales.nom) || u.prenom || u.pseudo || email || "Utilisateur";
+                const roleAffiche = (infosLocales && infosLocales.role) || u.role || "Membre";
+
+                const statsLogs = logsParUid[doc.id] || { count7d: 0, count30d: 0, lastLogTs: 0 };
+                const lastSeenTs = Math.max(extraireTimestamp(u.lastSeen), statsLogs.lastLogTs);
+                const totalCumule = Math.max(Number(u.sessionCount || 0), statsLogs.count30d);
+
+                if (lastSeenTs >= ilYa7Jours) {
+                    actifs7jSet.add(doc.id);
+                }
+
+                liste.push({
+                    uid: doc.id,
+                    nom: nomAffiche,
+                    email: email || "E-mail non renseigné",
+                    role: roleAffiche,
+                    count7d: statsLogs.count7d,
+                    count30d: statsLogs.count30d,
+                    total: totalCumule,
+                    lastSeen: lastSeenTs
+                });
+            });
+
+            document.getElementById('kpiActifs7j').textContent = actifs7jSet.size;
+            document.getElementById('kpiSessions7j').textContent = totalSessions7j;
+            document.getElementById('kpiSessions30j').textContent = totalSessions30j;
+
+            statistiquesUtilisateurs = liste;
+            filtrerEtAfficher();
+        } catch (err) {
+            console.error("Erreur chargement stats connexions :", err);
+            listEl.innerHTML = `<div style="color: #fca5a5; font-size: 0.82rem;">Impossible de charger les connexions : ${err.message}</div>`;
+        }
+    }
+
+    function filtrerEtAfficher() {
+        const query = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+        const sortBy = document.getElementById('sortSelect').value;
+        const listEl = document.getElementById('usersStatsList');
+
+        let resultats = statistiquesUtilisateurs.filter((item) =>
+            item.nom.toLowerCase().includes(query) ||
+            item.email.toLowerCase().includes(query) ||
+            item.role.toLowerCase().includes(query)
+        );
+
+        resultats.sort((a, b) => (b[sortBy] || 0) - (a[sortBy] || 0));
+
+        if (resultats.length === 0) {
+            listEl.innerHTML = '<div style="font-size: 0.82rem; color: var(--text-muted); text-align: center; padding: 12px;">Aucun utilisateur trouvé.</div>';
+            return;
+        }
+
+        listEl.innerHTML = resultats.map((u) => `
+            <div class="user-row">
+                <div class="user-row-top">
+                    <div class="user-identity">
+                        <div class="user-name">${u.nom}</div>
+                        <div class="user-email">${u.email}</div>
+                    </div>
+                    <span class="role-pill">${u.role}</span>
+                </div>
+                <div class="user-metrics">
+                    <div class="metric-item">
+                        <span>7 derniers j.</span>
+                        <strong>${u.count7d} fois</strong>
+                    </div>
+                    <div class="metric-item">
+                        <span>30 derniers j.</span>
+                        <strong>${u.count30d} fois</strong>
+                    </div>
+                    <div class="metric-item">
+                        <span>Total cumulé</span>
+                        <strong>${u.total}</strong>
+                    </div>
+                </div>
+                <div class="last-seen-line">🕒 Dernière connexion : <strong>${formaterDateFr(u.lastSeen)}</strong></div>
+            </div>
+        `).join('');
+    }
+</script>
+
+</body>
+</html>

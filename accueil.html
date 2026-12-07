@@ -590,6 +590,12 @@
             <div class="admin-action-label">Joueur</div>
             <div class="admin-action-title">Ajouter un joueur</div>
         </a>
+
+        <a href="connexions.html" class="admin-action-card" style="grid-column: 1 / -1;">
+            <div class="admin-action-icon" aria-hidden="true">📈</div>
+            <div class="admin-action-label">Connexions</div>
+            <div class="admin-action-title">Suivi et fréquence des utilisateurs</div>
+        </a>
     </nav>
 
     <nav aria-label="Navigation principale" style="display: flex; flex-direction: column; gap: 12px;">
@@ -911,6 +917,37 @@
         }
     }
 
+    async function enregistrerConnexionSession(user, roleEffectif = "") {
+        if (!user || !user.uid) return;
+
+        const cle = `cesta_last_session_log_${user.uid}`;
+        const maintenant = Date.now();
+        if (maintenant - Number(localStorage.getItem(cle) || 0) < 60 * 60 * 1000) return;
+
+        localStorage.setItem(cle, String(maintenant));
+
+        const email = user.email || localStorage.getItem("cesta_user_email") || "";
+        const role = roleEffectif || localStorage.getItem("cesta_user_role") || "";
+
+        try {
+            await db.collection("users").doc(user.uid).set({
+                email,
+                role,
+                lastSeen: firebase.firestore.FieldValue.serverTimestamp(),
+                sessionCount: firebase.firestore.FieldValue.increment(1)
+            }, { merge: true });
+
+            await db.collection("connexions").add({
+                uid: user.uid,
+                email,
+                role,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+        } catch (err) {
+            console.error("Erreur enregistrement session :", err);
+        }
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
         effacerBadgeApplication();
         appliquerDroitsAcces();
@@ -942,10 +979,12 @@
             if ("Notification" in window && Notification.permission === "granted") {
                 synchroniserJetonFCM(true);
             }
+            let roleFirestore = "";
             try {
                 const userDoc = await db.collection("users").doc(user.uid).get();
                 const docData = userDoc.exists ? userDoc.data() : null;
                 if (docData && docData.role) {
+                    roleFirestore = docData.role;
                     localStorage.setItem('cesta_user_role', docData.role);
                 }
                 appliquerDroitsAcces(docData);
@@ -953,6 +992,7 @@
                 appliquerDroitsAcces();
             }
 
+            await enregistrerConnexionSession(user, roleFirestore);
             initialiserBadgesTempsReel();
         } else {
             appliquerDroitsAcces();
@@ -1248,3 +1288,6 @@
 
 </body>
 </html>
+```[cite: 1]
+
+Pensez également à publier les règles Firestore sur `users` et `connexions` dans la console Firebase afin que la lecture des statistiques reste strictement réservée à l'administrateur.
