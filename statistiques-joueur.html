@@ -199,7 +199,6 @@
 
     <hr class="separator">
 
-    <!-- Lien Page précédente à gauche, et photo du joueur centrée -->
     <div class="back-link-container">
         <a href="javascript:history.back()" class="back-link">← Page précédente</a>
     </div>
@@ -224,7 +223,7 @@
         </div>
 
         <div id="fullMatchTitleDisplay" class="full-match-title-box">
-            Sélectionnez une partie
+            Chargement des parties...
         </div>
 
         <div class="match-actions-bar" id="matchActionsBar" style="display: none;">
@@ -248,7 +247,8 @@
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, collection, getDocs, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getFirestore, collection, getDocs, doc, getDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyBTujsGZneEGx1_V27zgRNf9-qM9zFFHQA",
@@ -262,54 +262,91 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    const authPret = new Promise((resolve) => {
+        const stop = onAuthStateChanged(auth, (user) => {
+            stop();
+            resolve(user || null);
+        });
+    });
 
     window.db = db;
     window.matchsCloudCharges = [];
     window.tousLesJoueurs = [];
+    window.erreurFirestoreMsg = "";
+
+    function formaterDocMatch(idDoc, data) {
+        return {
+            id: idDoc,
+            isCloud: true,
+            competition: data.competition || data.titre || "Match Cloud",
+            date: data.date || "",
+            lieu: data.lieu || "",
+            equipe1: data.equipe1 || "",
+            equipe2: data.equipe2 || "",
+            scoreEquipe1: data.scoreEquipe1 !== undefined ? data.scoreEquipe1 : data.equipe1Score,
+            scoreEquipe2: data.scoreEquipe2 !== undefined ? data.scoreEquipe2 : data.equipe2Score,
+            joueurId: data.joueurId || null,
+            statsParJoueur: data.statsParJoueur || null,
+            joueursStats: data.joueursStats || null,
+            stats: data.stats || data
+        };
+    }
 
     async function chargerDonneesFirebase() {
-        // 1. Charger les joueurs depuis Firebase
+        const user = await authPret;
+        const urlP = new URLSearchParams(window.location.search);
+        const idMatchDirect = urlP.get('idMatch') || "";
+
+        if (!user) {
+            window.erreurFirestoreMsg = "Utilisateur non connecté à Firebase Auth.";
+            if (typeof joueursData !== 'undefined') {
+                window.tousLesJoueurs = joueursData;
+                if (typeof window.mettreAJourJoueurActif === 'function') window.mettreAJourJoueurActif();
+            }
+            if (typeof window.initialiserPageStats === 'function') window.initialiserPageStats();
+            return;
+        }
+
         try {
             const joueursSnap = await getDocs(collection(db, "joueurs"));
+            window.tousLesJoueurs = [];
             joueursSnap.forEach((docSnap) => {
                 window.tousLesJoueurs.push({ ...docSnap.data(), id: docSnap.id });
             });
         } catch (error) {
-            console.error("Erreur lors de la récupération des joueurs sur Firebase :", error);
+            console.error("Erreur récupération joueurs :", error);
         }
 
-        // Si aucun joueur trouvé sur Firebase, on utilise le fichier local (joueurs-data.js)
         if (window.tousLesJoueurs.length === 0 && typeof joueursData !== 'undefined') {
             window.tousLesJoueurs = joueursData;
         }
 
-        // Mettre à jour le joueur courant avec les données fraîchement chargées
         if (typeof window.mettreAJourJoueurActif === 'function') {
             window.mettreAJourJoueurActif();
         }
 
-        // 2. Charger les matchs depuis Firebase
+        window.matchsCloudCharges = [];
         try {
             const querySnapshot = await getDocs(collection(db, "matchs"));
             querySnapshot.forEach((docSnap) => {
-                const data = docSnap.data();
-                window.matchsCloudCharges.push({
-                    id: docSnap.id,
-                    isCloud: true,
-                    competition: data.competition || data.titre || "Match Cloud",
-                    date: data.date || "",
-                    lieu: data.lieu || "",
-                    equipe1: data.equipe1 || "",
-                    equipe2: data.equipe2 || "",
-                    scoreEquipe1: data.scoreEquipe1 !== undefined ? data.scoreEquipe1 : data.equipe1Score,
-                    scoreEquipe2: data.scoreEquipe2 !== undefined ? data.scoreEquipe2 : data.equipe2Score,
-                    joueurId: data.joueurId || null,
-                    statsParJoueur: data.statsParJoueur || null,
-                    stats: data.stats || data
-                });
+                window.matchsCloudCharges.push(formaterDocMatch(docSnap.id, docSnap.data()));
             });
         } catch (error) {
-            console.error("Erreur lors de la récupération des matchs sur Firebase :", error);
+            console.error("Erreur récupération collection matchs :", error);
+            window.erreurFirestoreMsg = error.code || error.message || "Erreur lecture collection matchs";
+        }
+
+        if (idMatchDirect && !window.matchsCloudCharges.some(m => m.id === idMatchDirect)) {
+            try {
+                const singleSnap = await getDoc(doc(db, "matchs", idMatchDirect));
+                if (singleSnap.exists()) {
+                    window.matchsCloudCharges.push(formaterDocMatch(singleSnap.id, singleSnap.data()));
+                }
+            } catch (e) {
+                console.error("Erreur getDoc direct :", e);
+            }
         }
 
         if (typeof window.mettreAJourJoueurActif === 'function') {
@@ -362,7 +399,7 @@
         }
 
         const urlParams = new URLSearchParams(window.location.search);
-        const currentId = urlParams.get('id') || urlParams.get('idJoueur');
+        const currentId = urlParams.get('id') || urlParams.get('idJoueur') || urlParams.get('nom');
 
         const statsRecup = {
             pelotesJouees: Number(document.getElementById('editPelotesJouees').value || 0),
@@ -466,7 +503,7 @@
             lieu: document.getElementById('editLieu').value
         };
 
-        if (matchCloud && matchCloud.statsParJoueur) {
+        if (matchCloud && matchCloud.statsParJoueur && currentId) {
             matchCloud.statsParJoueur[currentId] = statsRecup;
             payload.statsParJoueur = matchCloud.statsParJoueur;
         } else {
@@ -502,6 +539,7 @@
     const urlParams = new URLSearchParams(window.location.search);
     const playerId = urlParams.get('id') || urlParams.get('idJoueur') || "";
     const nomUrl = urlParams.get('nom') || "";
+    const equipeUrl = urlParams.get('equipe') || "";
     const matchIdUrl = urlParams.get('idMatch') || "";
 
     let joueur = {
@@ -511,32 +549,41 @@
         photo: "logoce.png"
     };
 
+    function normaliserTexte(txt) {
+        return String(txt || "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, " ")
+            .trim();
+    }
+
     window.mettreAJourJoueurActif = function() {
-        const nzs = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-        const prenomUrl = new URLSearchParams(window.location.search).get('prenom') || "";
+        const nzs = normaliserTexte;
+        const prenomUrl = urlParams.get('prenom') || "";
         const liste = (window.tousLesJoueurs && window.tousLesJoueurs.length > 0)
             ? window.tousLesJoueurs
             : (typeof joueursData !== 'undefined' ? joueursData : []);
         let trouve = null;
         window.joueurAHomonyme = false;
 
-        // 1) par ID (paramètre id=)
         if (playerId) {
             trouve = liste.find(j => String(j.id).toLowerCase() === String(playerId).toLowerCase()) || null;
         }
 
-        // 2) par nom (paramètre nom=), en gérant les homonymes (ex. "Sorozabal G." / "Sorozabal J.")
         if (!trouve && nomUrl) {
             const cible = nzs(nomUrl);
-            let cands = liste.filter(j => j.nom && (nzs(j.nom) === cible || nzs(j.nom).split(" ")[0] === cible));
+            let cands = liste.filter(j => {
+                const jn = nzs(j.nom);
+                const jp = nzs(j.prenom);
+                return jn === cible || jn.split(" ")[0] === cible || jp === cible;
+            });
             window.joueurAHomonyme = cands.length > 1;
 
-            // 2a) départage par prénom (paramètre prenom=)
             if (cands.length > 1 && prenomUrl) {
                 const c2 = cands.filter(j => nzs(j.prenom).startsWith(nzs(prenomUrl)) || nzs(j.nom).split(" ").slice(1).join(" ").startsWith(nzs(prenomUrl)));
                 if (c2.length) cands = c2;
             }
-            // 2b) départage par la partie : le joueur dont l'ID figure dans statsParJoueur de cette partie
             if (cands.length > 1 && matchIdUrl) {
                 const m = (window.matchsCloudCharges || []).find(x => String(x.id) === String(matchIdUrl));
                 if (m && m.statsParJoueur) {
@@ -559,8 +606,42 @@
         `;
     };
 
-    // Premier affichage immédiat
     window.mettreAJourJoueurActif();
+
+    function trouverCleStatsJoueur(match) {
+        if (!match || !match.statsParJoueur || typeof match.statsParJoueur !== "object") {
+            return null;
+        }
+        const cles = Object.keys(match.statsParJoueur);
+        if (cles.length === 0) return null;
+
+        const candidats = [
+            normaliserTexte(joueur.id),
+            normaliserTexte(playerId),
+            normaliserTexte(nomUrl),
+            normaliserTexte(`${joueur.prenom || ""} ${joueur.nom || ""}`),
+            normaliserTexte(`${joueur.nom || ""} ${joueur.prenom || ""}`),
+            normaliserTexte(joueur.nom),
+            normaliserTexte(joueur.prenom)
+        ].filter(Boolean);
+
+        for (const cand of candidats) {
+            const exacte = cles.find(k => normaliserTexte(k) === cand);
+            if (exacte) return exacte;
+        }
+
+        const nomNorm = normaliserTexte(joueur.nom);
+        const prenomNorm = normaliserTexte(joueur.prenom);
+        if (nomNorm) {
+            const partielle = cles.find(k => {
+                const kn = normaliserTexte(k);
+                return kn.includes(nomNorm) && (!prenomNorm || kn.includes(prenomNorm) || kn.split(" ").includes(nomNorm));
+            });
+            if (partielle) return partielle;
+        }
+
+        return null;
+    }
 
     function determinerVainqueur(s1, s2) {
         if (s1 === undefined || s2 === undefined) return 0;
@@ -596,185 +677,221 @@
         return 0;
     }
 
+    function collecterTousLesMatchs() {
+        const fusion = [];
+        const vus = new Set();
+
+        (window.matchsCloudCharges || []).forEach((m, idx) => {
+            const idU = m.id || ('cloud_' + idx);
+            vus.add(String(idU));
+            fusion.push({ ...m, idUnique: idU, isCloud: true });
+        });
+
+        const sourcesLocales = [];
+        if (typeof matchsData !== 'undefined' && Array.isArray(matchsData)) sourcesLocales.push(...matchsData);
+        if (typeof statsData !== 'undefined' && Array.isArray(statsData)) sourcesLocales.push(...statsData);
+
+        sourcesLocales.forEach((m, idx) => {
+            const idU = m.id || ('local_' + idx);
+            if (!vus.has(String(idU))) {
+                vus.add(String(idU));
+                fusion.push({ ...m, idUnique: idU, isCloud: false });
+            }
+        });
+
+        return fusion;
+    }
+
     window.obtenirMatchsEnrichis = function() {
-        const listeMatchs = window.matchsCloudCharges || [];
-        const currentIdStr = String(playerId).trim().toLowerCase();
-        const currentNomUrl = String(nomUrl).trim().toLowerCase();
-        const nomJoueur = (joueur.nom || "").trim().toLowerCase();
-        const prenomJoueur = (joueur.prenom || "").trim().toLowerCase();
-        const nomComplet1 = `${prenomJoueur} ${nomJoueur}`.trim();
-        const nomComplet2 = `${nomJoueur} ${prenomJoueur}`.trim();
-        const joueurIdStr = String(joueur.id || "").trim().toLowerCase();
+        const listeMatchs = collecterTousLesMatchs();
+        const currentIdStr = normaliserTexte(playerId);
+        const nomJoueur = normaliserTexte(joueur.nom);
+        const joueurIdStr = normaliserTexte(joueur.id);
 
         return listeMatchs.map((match, index) => {
             let sourceBrute = {};
-            
-            if (match.statsParJoueur) {
-                const cles = Object.keys(match.statsParJoueur);
-                // 1) correspondance stricte sur l'ID du document joueur (ou l'id de l'URL)
-                let foundKey = cles.find(k => {
-                    const kl = String(k).trim().toLowerCase();
-                    return (joueurIdStr && kl === joueurIdStr) || (currentIdStr && kl === currentIdStr);
-                });
-                // 2) sinon, anciennes correspondances par nom
-                if (!foundKey) foundKey = cles.find(k => {
-                    const keyLower = String(k).trim().toLowerCase();
-                    return keyLower === currentIdStr || 
-                           keyLower === currentNomUrl || 
-                           keyLower === nomJoueur || 
-                           keyLower === prenomJoueur ||
-                           keyLower === nomComplet1 ||
-                           keyLower === nomComplet2 ||
-                           (nomJoueur && keyLower.includes(nomJoueur));
-                });
+            const foundKey = trouverCleStatsJoueur(match);
 
-                if (foundKey) {
-                    sourceBrute = match.statsParJoueur[foundKey];
+            if (foundKey) {
+                sourceBrute = match.statsParJoueur[foundKey] || {};
+            } else if (Array.isArray(match.joueursStats)) {
+                const js = match.joueursStats.find(item => {
+                    const n = normaliserTexte(item.nom || item.id);
+                    return n && (n === nomJoueur || n === normaliserTexte(nomUrl) || n.includes(nomJoueur));
+                });
+                if (js) sourceBrute = js.stats || js;
+            } else if (match.stats && typeof match.stats === "object") {
+                const jIdMatch = normaliserTexte(match.joueurId);
+                if (
+                    (joueurIdStr && jIdMatch === joueurIdStr) ||
+                    (currentIdStr && jIdMatch === currentIdStr) ||
+                    (nomJoueur && normaliserTexte(match.equipe1).includes(nomJoueur)) ||
+                    (nomJoueur && normaliserTexte(match.equipe2).includes(nomJoueur))
+                ) {
+                    sourceBrute = match.stats;
                 }
             }
-            
-            if (!Object.keys(sourceBrute).length) {
-                sourceBrute = { ...(match.stats || {}), ...match };
-            }
+
+            const s = { ...(match.stats || {}), ...(sourceBrute || {}) };
 
             return {
                 ...match,
                 scoreEquipe1: match.scoreEquipe1 !== undefined ? match.scoreEquipe1 : match.equipe1Score,
                 scoreEquipe2: match.scoreEquipe2 !== undefined ? match.scoreEquipe2 : match.equipe2Score,
-                idUnique: match.id || ('cloud_' + index),
+                idUnique: match.idUnique || match.id || ('cloud_' + index),
                 stats: {
-                    pelotesJouees: Number(sourceBrute.pelotesJouees || sourceBrute.pelotes || 0),
-                    pelotesTotales: Number(sourceBrute.pelotesTotales || 100),
-                    ptsGagnes: Number(sourceBrute.ptsGagnes || sourceBrute.pointsGagnes || 0),
-                    ptsGagnesTotaux: Number(sourceBrute.ptsGagnesTotaux || 50),
-                    ptsPerdus: Number(sourceBrute.ptsPerdus || sourceBrute.pointsPerdus || 0),
-                    ptsPerdusTotaux: Number(sourceBrute.ptsPerdusTotaux || 50),
-                    receptionsCoupDroitPct: Number(sourceBrute.coupDroitGlobalPct ?? sourceBrute.receptionsCoupDroitPct ?? sourceBrute.coupDroitPct ?? 50),
-                    
-                    butsTotal: Number(sourceBrute.butsTotal || sourceBrute.buts || 0),
-                    butsSurArriere: Number(sourceBrute.butsSurArriere || 0),
-                    butsSurAvant: Number(sourceBrute.butsSurAvant || 0),
-                    butsAce: Number(sourceBrute.butsAce || 0),
-                    butsPasa: Number(sourceBrute.butsPasa || 0),
-                    butsFalta: Number(sourceBrute.butsFalta || 0),
+                    pelotesJouees: Number(s.pelotesJouees || s.pelotes || 0),
+                    pelotesTotales: Number(s.pelotesTotales || 100),
+                    ptsGagnes: Number(s.ptsGagnes || s.pointsGagnes || s.points || 0),
+                    ptsGagnesTotaux: Number(s.ptsGagnesTotaux || 50),
+                    ptsPerdus: Number(s.ptsPerdus || s.pointsPerdus || s.fautes || 0),
+                    ptsPerdusTotaux: Number(s.ptsPerdusTotaux || 50),
+                    receptionsCoupDroitPct: Number(s.coupDroitGlobalPct ?? s.receptionsCoupDroitPct ?? s.coupDroitPct ?? 50),
 
-                    aireTotal: Number(sourceBrute.aireTotal || 0),
-                    airePositif: Number(sourceBrute.airePositif || 0),
-                    aireNegatif: Number(sourceBrute.aireNegatif || 0),
+                    butsTotal: Number(s.butsTotal || s.buts || 0),
+                    butsSurArriere: Number(s.butsSurArriere || 0),
+                    butsSurAvant: Number(s.butsSurAvant || 0),
+                    butsAce: Number(s.butsAce || 0),
+                    butsPasa: Number(s.butsPasa || 0),
+                    butsFalta: Number(s.butsFalta || 0),
 
-                    boteTotal: Number(sourceBrute.boteTotal || 0),
-                    botePositif: Number(sourceBrute.botePositif || 0),
-                    boteNegatif: Number(sourceBrute.boteNegatif || 0),
+                    aireTotal: Number(s.aireTotal || 0),
+                    airePositif: Number(s.airePositif || 0),
+                    aireNegatif: Number(s.aireNegatif || 0),
 
-                    boteCorridoTotal: Number(sourceBrute.boteCorridoTotal || 0),
-                    boteCorridoPositif: Number(sourceBrute.boteCorridoPositif || 0),
-                    boteCorridoNegatif: Number(sourceBrute.boteCorridoNegatif || 0),
+                    boteTotal: Number(s.boteTotal || 0),
+                    botePositif: Number(s.botePositif || 0),
+                    boteNegatif: Number(s.boteNegatif || 0),
 
-                    boteProntoTotal: Number(sourceBrute.boteProntoTotal || 0),
-                    boteProntoPositif: Number(sourceBrute.boteProntoPositif || 0),
-                    boteProntoNegatif: Number(sourceBrute.boteProntoNegatif || 0),
+                    boteCorridoTotal: Number(s.boteCorridoTotal || 0),
+                    boteCorridoPositif: Number(s.boteCorridoPositif || 0),
+                    boteCorridoNegatif: Number(s.boteCorridoNegatif || 0),
 
-                    ereboteTotal: Number(sourceBrute.ereboteTotal || 0),
-                    erebotePositif: Number(sourceBrute.erebotePositif || 0),
-                    ereboteNegatif: Number(sourceBrute.ereboteNegatif || 0),
+                    boteProntoTotal: Number(s.boteProntoTotal || 0),
+                    boteProntoPositif: Number(s.boteProntoPositif || 0),
+                    boteProntoNegatif: Number(s.boteProntoNegatif || 0),
 
-                    pumpa: Number(sourceBrute.pumpa || sourceBrute.pumpaTotal || 0),
-                    pumpaPositif: Number(sourceBrute.pumpaPositif || 0),
-                    pumpaNegatif: Number(sourceBrute.pumpaNegatif || 0),
+                    ereboteTotal: Number(s.ereboteTotal || 0),
+                    erebotePositif: Number(s.erebotePositif || 0),
+                    ereboteNegatif: Number(s.ereboteNegatif || 0),
 
-                    frappesClassiquesTotal: Number(sourceBrute.frappesClassiquesTotal || 0),
-                    frappesClassiquesPos: Number(sourceBrute.frappesClassiquesPos || 0),
-                    frappesClassiquesNeutre: Number(sourceBrute.frappesClassiquesNeutre || 0),
-                    frappesClassiquesNeg: Number(sourceBrute.frappesClassiquesNeg || 0),
+                    pumpa: Number(s.pumpa || s.pumpaTotal || 0),
+                    pumpaPositif: Number(s.pumpaPositif || 0),
+                    pumpaNegatif: Number(s.pumpaNegatif || 0),
 
-                    frappesAttaqueTotal: Number(sourceBrute.frappesAttaqueTotal || 0),
-                    frappesAttaquePos: Number(sourceBrute.frappesAttaquePos || 0),
-                    frappesAttaqueNeutre: Number(sourceBrute.frappesAttaqueNeutre || 0),
-                    frappesAttaqueNeg: Number(sourceBrute.frappesAttaqueNeg || 0),
+                    frappesClassiquesTotal: Number(s.frappesClassiquesTotal || 0),
+                    frappesClassiquesPos: Number(s.frappesClassiquesPos || 0),
+                    frappesClassiquesNeutre: Number(s.frappesClassiquesNeutre || 0),
+                    frappesClassiquesNeg: Number(s.frappesClassiquesNeg || 0),
 
-                    picadaTotal: Number(sourceBrute.picadaTotal || 0),
-                    picadaPos: Number(sourceBrute.picadaPos || 0),
-                    picadaNeutre: Number(sourceBrute.picadaNeutre || 0),
-                    picadaNeg: Number(sourceBrute.picadaNeg || 0),
+                    frappesAttaqueTotal: Number(s.frappesAttaqueTotal || 0),
+                    frappesAttaquePos: Number(s.frappesAttaquePos || 0),
+                    frappesAttaqueNeutre: Number(s.frappesAttaqueNeutre || 0),
+                    frappesAttaqueNeg: Number(s.frappesAttaqueNeg || 0),
 
-                    dejadaTotal: Number(sourceBrute.dejadaTotal || 0),
-                    dejadaPos: Number(sourceBrute.dejadaPos || 0),
-                    dejadaNeutre: Number(sourceBrute.dejadaNeutre || 0),
-                    dejadaNeg: Number(sourceBrute.dejadaNeg || 0),
+                    picadaTotal: Number(s.picadaTotal || 0),
+                    picadaPos: Number(s.picadaPos || 0),
+                    picadaNeutre: Number(s.picadaNeutre || 0),
+                    picadaNeg: Number(s.picadaNeg || 0),
 
-                    txikTxakTotal: Number(sourceBrute.txikTxakTotal || 0),
-                    txikTxakPos: Number(sourceBrute.txikTxakPos || 0),
-                    txikTxakNeutre: Number(sourceBrute.txikTxakNeutre || 0),
-                    txikTxakNeg: Number(sourceBrute.txikTxakNeg || 0),
+                    dejadaTotal: Number(s.dejadaTotal || 0),
+                    dejadaPos: Number(s.dejadaPos || 0),
+                    dejadaNeutre: Number(s.dejadaNeutre || 0),
+                    dejadaNeg: Number(s.dejadaNeg || 0),
 
-                    txulaTotal: Number(sourceBrute.txulaTotal || 0),
-                    txulaPos: Number(sourceBrute.txulaPos || 0),
-                    txulaNeutre: Number(sourceBrute.txulaNeutre || 0),
-                    txulaNeg: Number(sourceBrute.txulaNeg || 0),
+                    txikTxakTotal: Number(s.txikTxakTotal || 0),
+                    txikTxakPos: Number(s.txikTxakPos || 0),
+                    txikTxakNeutre: Number(s.txikTxakNeutre || 0),
+                    txikTxakNeg: Number(s.txikTxakNeg || 0),
 
-                    cortadaTotal: Number(sourceBrute.cortadaTotal || 0),
-                    cortadaPos: Number(sourceBrute.cortadaPos || 0),
-                    cortadaNeutre: Number(sourceBrute.cortadaNeutre || 0),
-                    cortadaNeg: Number(sourceBrute.cortadaNeg || 0),
+                    txulaTotal: Number(s.txulaTotal || 0),
+                    txulaPos: Number(s.txulaPos || 0),
+                    txulaNeutre: Number(s.txulaNeutre || 0),
+                    txulaNeg: Number(s.txulaNeg || 0),
 
-                    gaucheGaucheTotal: Number(sourceBrute.gaucheGaucheTotal || 0),
-                    gaucheGauchePos: Number(sourceBrute.gaucheGauchePos || 0),
-                    gaucheGaucheNeutre: Number(sourceBrute.gaucheGaucheNeutre || 0),
-                    gaucheGaucheNeg: Number(sourceBrute.gaucheGaucheNeg || 0),
+                    cortadaTotal: Number(s.cortadaTotal || 0),
+                    cortadaPos: Number(s.cortadaPos || 0),
+                    cortadaNeutre: Number(s.cortadaNeutre || 0),
+                    cortadaNeg: Number(s.cortadaNeg || 0),
 
-                    gaucheDroiteTotal: Number(sourceBrute.gaucheDroiteTotal || 0),
-                    gaucheDroitePos: Number(sourceBrute.gaucheDroitePos || 0),
-                    gaucheDroiteNeutre: Number(sourceBrute.gaucheDroiteNeutre || 0),
-                    gaucheDroiteNeg: Number(sourceBrute.gaucheDroiteNeg || 0),
+                    gaucheGaucheTotal: Number(s.gaucheGaucheTotal || 0),
+                    gaucheGauchePos: Number(s.gaucheGauchePos || 0),
+                    gaucheGaucheNeutre: Number(s.gaucheGaucheNeutre || 0),
+                    gaucheGaucheNeg: Number(s.gaucheGaucheNeg || 0),
 
-                    deuxMursTotal: Number(sourceBrute.deuxMursTotal || 0),
-                    deuxMursPos: Number(sourceBrute.deuxMursPos || 0),
-                    deuxMursNeutre: Number(sourceBrute.deuxMursNeutre || 0),
-                    deuxMursNeg: Number(sourceBrute.deuxMursNeg || 0)
+                    gaucheDroiteTotal: Number(s.gaucheDroiteTotal || 0),
+                    gaucheDroitePos: Number(s.gaucheDroitePos || 0),
+                    gaucheDroiteNeutre: Number(s.gaucheDroiteNeutre || 0),
+                    gaucheDroiteNeg: Number(s.gaucheDroiteNeg || 0),
+
+                    deuxMursTotal: Number(s.deuxMursTotal || 0),
+                    deuxMursPos: Number(s.deuxMursPos || 0),
+                    deuxMursNeutre: Number(s.deuxMursNeutre || 0),
+                    deuxMursNeg: Number(s.deuxMursNeg || 0)
                 }
             };
         });
     };
 
     function estMatchDuJoueur(m) {
-        const currentIdStr = String(playerId).trim().toLowerCase();
-        const currentNomStr = String(nomUrl).trim().toLowerCase();
-        const nomRecherche = (joueur.nom || "").toLowerCase().trim(); 
-        const prenomRecherche = (joueur.prenom || "").toLowerCase().trim();
-        const nc1 = `${prenomRecherche} ${nomRecherche}`.trim();
-        const nc2 = `${nomRecherche} ${prenomRecherche}`.trim();
-        const joueurIdStr = String(joueur.id || "").trim().toLowerCase();
-        
-        if (window.joueurAHomonyme && joueurIdStr && m.statsParJoueur && Object.keys(m.statsParJoueur).length) {
-            return Object.keys(m.statsParJoueur).some(k => String(k).trim().toLowerCase() === joueurIdStr);
-        }
-        
-        if (m.statsParJoueur) {
-            for (let key in m.statsParJoueur) {
-                const kLower = String(key).trim().toLowerCase();
-                if ((joueurIdStr && kLower === joueurIdStr) || kLower === currentIdStr || kLower === currentNomStr || kLower === nomRecherche || kLower === prenomRecherche || kLower === nc1 || kLower === nc2 || (nomRecherche && kLower.includes(nomRecherche))) {
-                    return true;
-                }
+        const matchIdCible = normaliserTexte(matchIdUrl);
+        if (matchIdCible) {
+            const docIdNorm = normaliserTexte(m.id);
+            const idUniqueNorm = normaliserTexte(m.idUnique);
+            if ((docIdNorm && docIdNorm === matchIdCible) || (idUniqueNorm && idUniqueNorm === matchIdCible)) {
+                return true;
             }
         }
-        
-        if (m.joueurId !== undefined && m.joueurId !== null) {
-            const jIdStr = String(m.joueurId).trim().toLowerCase();
-            if (jIdStr === currentIdStr || jIdStr === currentNomStr) return true;
+
+        const currentIdStr = normaliserTexte(playerId);
+        const currentNomStr = normaliserTexte(nomUrl);
+        const nomRecherche = normaliserTexte(joueur.nom);
+        const prenomRecherche = normaliserTexte(joueur.prenom);
+        const nc1 = normaliserTexte(`${prenomRecherche} ${nomRecherche}`);
+        const nc2 = normaliserTexte(`${nomRecherche} ${prenomRecherche}`);
+        const joueurIdStr = normaliserTexte(joueur.id);
+
+        if (window.joueurAHomonyme && joueurIdStr && m.statsParJoueur && Object.keys(m.statsParJoueur).length) {
+            return Object.keys(m.statsParJoueur).some(k => normaliserTexte(k) === joueurIdStr);
         }
 
-        const e1 = (m.equipe1 || "").toLowerCase();
-        const e2 = (m.equipe2 || "").toLowerCase();
-        
-        return (nomRecherche && (e1.includes(nomRecherche) || e2.includes(nomRecherche))) ||
-               (prenomRecherche && (e1.includes(prenomRecherche) || e2.includes(prenomRecherche)));
+        if (trouverCleStatsJoueur(m) !== null) {
+            return true;
+        }
+
+        if (Array.isArray(m.joueursStats)) {
+            const trouveJS = m.joueursStats.some(js => {
+                const n = normaliserTexte(js.nom || js.id);
+                return n && (n === nomRecherche || n === currentNomStr || n.includes(nomRecherche));
+            });
+            if (trouveJS) return true;
+        }
+
+        if (m.joueurId !== undefined && m.joueurId !== null) {
+            const jIdStr = normaliserTexte(m.joueurId);
+            if (
+                (joueurIdStr && jIdStr === joueurIdStr) ||
+                (currentIdStr && jIdStr === currentIdStr) ||
+                (currentNomStr && jIdStr === currentNomStr)
+            ) {
+                return true;
+            }
+        }
+
+        const e1 = normaliserTexte(m.equipe1);
+        const e2 = normaliserTexte(m.equipe2);
+        const comp = normaliserTexte(m.competition || m.titre);
+        const clesStats = m.statsParJoueur ? Object.keys(m.statsParJoueur).map(normaliserTexte).join(" ") : "";
+        const termes = [nomRecherche, prenomRecherche, nc1, nc2, currentNomStr].filter(Boolean);
+
+        return termes.some(t => e1.includes(t) || e2.includes(t) || comp.includes(t) || clesStats.includes(t));
     }
 
     function getEquipeJoueur(m) {
-        const nomRecherche = (joueur.nom || "").toLowerCase().trim();
-        const prenomRecherche = (joueur.prenom || "").toLowerCase().trim();
-        const e1 = (m.equipe1 || "").toLowerCase();
-        const e2 = (m.equipe2 || "").toLowerCase();
+        const nomRecherche = normaliserTexte(joueur.nom || nomUrl);
+        const prenomRecherche = normaliserTexte(joueur.prenom);
+        const e1 = normaliserTexte(m.equipe1);
+        const e2 = normaliserTexte(m.equipe2);
 
         const dansE1 = (nomRecherche && e1.includes(nomRecherche)) || (prenomRecherche && e1.includes(prenomRecherche));
         const dansE2 = (nomRecherche && e2.includes(nomRecherche)) || (prenomRecherche && e2.includes(prenomRecherche));
@@ -1187,7 +1304,7 @@
         const linkContainer = document.getElementById('matchLinkContainer');
         if (linkContainer) {
             const nomCompetition = match.competition || match.titre || 'Partie de poule';
-            const eqJoueur = getEquipeJoueur(match) === 1 ? match.equipe1 : match.equipe2;
+            const eqJoueur = equipeUrl || (getEquipeJoueur(match) === 1 ? match.equipe1 : match.equipe2);
             linkContainer.innerHTML = `
                 <a href="detail_match.html?id=${match.id || ''}" class="match-link-box">
                     <div style="font-size: 0.8rem; color: var(--accent-color); font-weight: bold; margin-bottom: 4px;">Compétition / Match : ${nomCompetition}</div>
@@ -1382,7 +1499,17 @@
             document.getElementById('fullMatchTitleDisplay').textContent = "Aucune partie disponible";
             const actionsBar = document.getElementById('matchActionsBar');
             if (actionsBar) actionsBar.style.display = 'none';
-            document.getElementById('statsParPartieContenu').innerHTML = `<div class="card-item"><div class="item-sub">Aucune donnée disponible pour cette recherche.</div></div>`;
+            const nbTotalCloud = (window.matchsCloudCharges || []).length;
+            const errInfo = window.erreurFirestoreMsg ? `<br><strong>Info Firebase :</strong> ${window.erreurFirestoreMsg}` : "";
+            document.getElementById('statsParPartieContenu').innerHTML = `
+                <div class="card-item">
+                    <div class="item-sub">
+                        Aucune donnée disponible pour cette recherche.<br>
+                        <strong>Joueur :</strong> ${joueur.prenom || ""} ${joueur.nom || ""} (nom="${nomUrl || "-"}", idMatch="${matchIdUrl || "-"}")<br>
+                        <strong>Matchs chargés (Cloud + local) :</strong> ${matchsEnrichis.length} (Firestore : ${nbTotalCloud})${errInfo}
+                    </div>
+                </div>
+            `;
             return;
         }
 
@@ -1589,14 +1716,6 @@
         window.filtrerMatchsParRecherche();
         afficherStatsTotales();
     };
-
-    document.addEventListener("DOMContentLoaded", () => {
-        setTimeout(() => {
-            if (document.getElementById('matchSelect') && document.getElementById('matchSelect').children.length === 0) {
-                window.initialiserPageStats();
-            }
-        }, 800);
-    });
 </script>
 
 </body>
