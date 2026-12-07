@@ -1040,7 +1040,6 @@
 <!-- Scripts de données -->
 <script src="joueurs-data.js?v=7"></script>
 <script src="staffe-data.js"></script>
-<script src="statsdata.js"></script>
 <script src="matchs-data.js"></script>
 
 <!-- Script Principal Firebase et Logique -->
@@ -1412,27 +1411,44 @@
 
     function obtenirMatchsEnrichisPourJoueur(jId, jObj) {
         const listeMatchs = window.matchsCloudCharges || [];
-        const currentIdStr = String(jId).trim().toLowerCase();
-        const nomJoueur = (jObj.nom || "").trim().toLowerCase();
-        const prenomJoueur = (jObj.prenom || "").trim().toLowerCase();
+        const currentIdStr = String(jId || '').trim().toLowerCase();
+        const nomJoueur = String(jObj.nom || '').trim().toLowerCase();
+        const prenomJoueur = String(jObj.prenom || '').trim().toLowerCase();
+        const ciblesNorm = new Set([
+            currentIdStr,
+            nomJoueur,
+            prenomJoueur,
+            normaliserNom(`${prenomJoueur} ${nomJoueur}`),
+            normaliserNom(`${nomJoueur} ${prenomJoueur}`),
+            normaliserNom(jObj.id),
+            normaliserNom(jObj.firebaseId),
+            normaliserNom(jObj.docId)
+        ].filter(Boolean));
 
         return listeMatchs.map(match => {
             let sourceBrute = {};
-            if (match.statsParJoueur) {
-                let foundKey = Object.keys(match.statsParJoueur).find(k => {
+            let cleTrouveeDansStats = false;
+
+            if (match.statsParJoueur && typeof match.statsParJoueur === 'object') {
+                const foundKey = Object.keys(match.statsParJoueur).find(k => {
                     const keyLower = String(k).trim().toLowerCase();
-                    return keyLower === currentIdStr || keyLower === nomJoueur || keyLower === prenomJoueur;
+                    const keyNorm = normaliserNom(k);
+                    return ciblesNorm.has(keyLower) || ciblesNorm.has(keyNorm);
                 });
-                if (foundKey) sourceBrute = match.statsParJoueur[foundKey];
+                if (foundKey && match.statsParJoueur[foundKey] && typeof match.statsParJoueur[foundKey] === 'object') {
+                    sourceBrute = match.statsParJoueur[foundKey];
+                    cleTrouveeDansStats = true;
+                }
             }
-            if (!Object.keys(sourceBrute).length) {
+
+            if (!cleTrouveeDansStats) {
                 sourceBrute = { ...(match.stats || {}), ...match };
             }
 
-            const e1 = (match.equipe1 || "").toLowerCase();
-            const e2 = (match.equipe2 || "").toLowerCase();
-            const estConcerne = (match.statsParJoueur && Object.keys(match.statsParJoueur).some(k => String(k).toLowerCase() === currentIdStr || String(k).toLowerCase() === nomJoueur)) ||
-                                (match.joueurId && String(match.joueurId).toLowerCase() === currentIdStr) ||
+            const e1 = String(match.equipe1 || "").toLowerCase();
+            const e2 = String(match.equipe2 || "").toLowerCase();
+            const estConcerne = cleTrouveeDansStats ||
+                                (match.joueurId && ciblesNorm.has(String(match.joueurId).trim().toLowerCase())) ||
                                 (nomJoueur && (e1.includes(nomJoueur) || e2.includes(nomJoueur))) ||
                                 (prenomJoueur && (e1.includes(prenomJoueur) || e2.includes(prenomJoueur)));
 
@@ -1470,9 +1486,13 @@
             const pumpaPos = Number(sourceBrute.pumpaPositif || 0);
             const pumpaNeg = Number(sourceBrute.pumpaNegatif || 0);
 
-            const recTot = aireTot + boteTot + boteCorridoTot + boteProntoTot + ereboteTot + pumpaTot;
-            const recPos = airePos + botePos + boteCorridoPos + boteProntoPos + erebotePos + pumpaPos;
-            const recNeg = aireNeg + boteNeg + boteCorridoNeg + boteProntoNeg + ereboteNeg + pumpaNeg;
+            const recCalculeTot = aireTot + boteTot + boteCorridoTot + boteProntoTot + ereboteTot + pumpaTot;
+            const recCalculePos = airePos + botePos + boteCorridoPos + boteProntoPos + erebotePos + pumpaPos;
+            const recCalculeNeg = aireNeg + boteNeg + boteCorridoNeg + boteProntoNeg + ereboteNeg + pumpaNeg;
+
+            const recTot = recCalculeTot > 0 ? recCalculeTot : Number(sourceBrute.recTotal || sourceBrute.receptionsTotal || 0);
+            const recPos = recCalculePos > 0 ? recCalculePos : Number(sourceBrute.recPositif || sourceBrute.receptionsPositif || 0);
+            const recNeg = recCalculeNeg > 0 ? recCalculeNeg : Number(sourceBrute.recNegatif || sourceBrute.receptionsNegatif || 0);
 
             const typesFrappesKeys = [
                 ['frappesClassiquesTotal', 'frappesClassiquesPos', 'frappesClassiquesNeg'],
@@ -1487,12 +1507,16 @@
                 ['deuxMursTotal', 'deuxMursPos', 'deuxMursNeg']
             ];
 
-            let fTot = 0, fPos = 0, fNeg = 0;
+            let fCalculeTot = 0, fCalculePos = 0, fCalculeNeg = 0;
             typesFrappesKeys.forEach(([tKey, pKey, nKey]) => {
-                fTot += Number(sourceBrute[tKey] || 0);
-                fPos += Number(sourceBrute[pKey] || 0);
-                fNeg += Number(sourceBrute[nKey] || 0);
+                fCalculeTot += Number(sourceBrute[tKey] || 0);
+                fCalculePos += Number(sourceBrute[pKey] || 0);
+                fCalculeNeg += Number(sourceBrute[nKey] || 0);
             });
+
+            const fTot = fCalculeTot > 0 ? fCalculeTot : Number(sourceBrute.frappesTotal || 0);
+            const fPos = fCalculePos > 0 ? fCalculePos : Number(sourceBrute.frappesPositif || sourceBrute.frappesPos || 0);
+            const fNeg = fCalculeNeg > 0 ? fCalculeNeg : Number(sourceBrute.frappesNegatif || sourceBrute.frappesNeg || 0);
 
             const attaquesTot = Number(sourceBrute.frappesAttaqueTotal || sourceBrute.attaquesTotal || 0);
             const attaquesPos = Number(sourceBrute.frappesAttaquePos || sourceBrute.attaquesPositif || 0);
@@ -1516,8 +1540,8 @@
                     ptsPerdus: Number(sourceBrute.ptsPerdus || sourceBrute.pointsPerdus || 0),
                     ptsPerdusTotaux: Number(sourceBrute.ptsPerdusTotaux || 50),
                     butsTotal: Number(sourceBrute.butsTotal || sourceBrute.buts || 0),
-                    butsSurArriere: Number(sourceBrute.butsSurArriere || 0),
-                    butsSurAvant: Number(sourceBrute.butsSurAvant || 0),
+                    butsSurArriere: Number(sourceBrute.butsSurArriere ?? sourceBrute.butsArriere ?? 0),
+                    butsSurAvant: Number(sourceBrute.butsSurAvant ?? sourceBrute.butsAvant ?? 0),
                     recTotal: recTot,
                     recPositif: recPos,
                     recNegatif: recNeg,
