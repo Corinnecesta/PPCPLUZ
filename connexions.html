@@ -291,7 +291,7 @@
                 <button type="button" class="refresh-btn" onclick="chargerStatistiquesConnexions()">🔄 Actualiser</button>
             </div>
             <div style="font-size: 0.72rem; color: var(--text-muted);">
-                Joueurs (A-Z), Entraîneurs+, Préparatrice mentale, Entraîneurs, Admin (max 1 / heure).
+                Joueurs (A-Z), Entraîneurs+, Préparatrice mentale, Entraîneurs (hors admin, max 1 / heure).
             </div>
 
             <div class="kpi-grid">
@@ -314,7 +314,7 @@
             <div class="filter-row">
                 <input type="text" id="searchInput" class="search-input" placeholder="Rechercher un nom..." oninput="filtrerEtAfficher()">
                 <select id="sortSelect" class="sort-select" onchange="filtrerEtAfficher()">
-                    <option value="hierarchy">Rôle : Joueurs → Admin</option>
+                    <option value="hierarchy">Rôle : Joueurs → Entraîneurs</option>
                     <option value="lastSeen">Dernière visite</option>
                     <option value="count7d">Fréquence (7j)</option>
                     <option value="count30d">Fréquence (30j)</option>
@@ -389,9 +389,12 @@
             .trim();
     }
 
-    // 1: Joueurs | 2: Entraîneurs+ | 3: Préparatrice mentale | 4: Entraîneurs | 5: Admin | 6: Autres
+    function estRoleAdmin(roleNorm) {
+        return roleNorm === 'admin' || roleNorm === 'administrateur';
+    }
+
+    // 1: Joueurs | 2: Entraîneurs+ | 3: Préparatrice mentale | 4: Entraîneurs | 5: Autres
     function obtenirRangCategorie(roleNorm, nomAffiche = "") {
-        if (roleNorm === 'admin' || roleNorm === 'administrateur') return 5;
         if (roleNorm.includes('entraineurplus') || roleNorm.includes('coachplus')) return 2;
         if (
             roleNorm.includes('preparatricementale') ||
@@ -411,7 +414,7 @@
             return 4;
         }
         if (roleNorm.includes('joueur')) return 1;
-        return 6;
+        return 5;
     }
 
     function trouverInfosDepuisFichiers(email) {
@@ -501,7 +504,7 @@
         try {
             const docSnap = await db.collection("users").doc(user.uid).get();
             const roleFirestore = docSnap.exists ? normaliserRole(docSnap.data().role) : "";
-            const estAdmin = (roleFirestore === 'admin' || roleFirestore === 'administrateur');
+            const estAdmin = estRoleAdmin(roleFirestore);
 
             loadingCard.style.display = 'none';
 
@@ -533,6 +536,42 @@
                 db.collection("connexions").where("createdAt", ">=", new Date(ilYa30Jours)).get()
             ]);
 
+            const adminUids = new Set();
+            const adminEmails = new Set();
+            const nonAdmins = [];
+
+            usersSnap.forEach((doc) => {
+                const u = doc.data();
+                const email = (u.email || "").trim().toLowerCase();
+                const infosLocales = trouverInfosDepuisFichiers(email);
+
+                const roleBrut = u.role || (infosLocales && infosLocales.role) || "Membre";
+                const roleNorm = normaliserRole(roleBrut);
+
+                if (estRoleAdmin(roleNorm)) {
+                    adminUids.add(doc.id);
+                    if (email) adminEmails.add(email);
+                    return;
+                }
+
+                const nomAffiche =
+                    (infosLocales && infosLocales.nom) ||
+                    [u.prenom, u.nom].filter(Boolean).join(' ').trim() ||
+                    u.pseudo ||
+                    email ||
+                    "Utilisateur";
+
+                nonAdmins.push({
+                    uid: doc.id,
+                    nom: nomAffiche,
+                    email,
+                    role: roleBrut,
+                    categoryRank: obtenirRangCategorie(roleNorm, nomAffiche),
+                    sessionCountDoc: Number(u.sessionCount || 0),
+                    lastSeenDoc: extraireTimestamp(u.lastSeen)
+                });
+            });
+
             const logsParUid = {};
             let totalSessions7j = 0;
             let totalSessions30j = 0;
@@ -541,6 +580,17 @@
             logsSnap.forEach((doc) => {
                 const d = doc.data();
                 const uid = d.uid || d.email || doc.id;
+                const logEmail = (d.email || "").trim().toLowerCase();
+                const logRoleNorm = normaliserRole(d.role);
+
+                if (
+                    estRoleAdmin(logRoleNorm) ||
+                    adminUids.has(uid) ||
+                    (logEmail && adminEmails.has(logEmail))
+                ) {
+                    return;
+                }
+
                 const ts = extraireTimestamp(d.createdAt);
                 if (!logsParUid[uid]) {
                     logsParUid[uid] = { count7d: 0, count30d: 0, lastLogTs: 0 };
@@ -560,42 +610,26 @@
                 }
             });
 
-            const liste = [];
-            usersSnap.forEach((doc) => {
-                const u = doc.data();
-                const email = u.email || "";
-                const infosLocales = trouverInfosDepuisFichiers(email);
-
-                const roleBrut = u.role || (infosLocales && infosLocales.role) || "Membre";
-                const roleNorm = normaliserRole(roleBrut);
-
-                const nomAffiche =
-                    (infosLocales && infosLocales.nom) ||
-                    [u.prenom, u.nom].filter(Boolean).join(' ').trim() ||
-                    u.pseudo ||
-                    email ||
-                    "Utilisateur";
-
-                const categoryRank = obtenirRangCategorie(roleNorm, nomAffiche);
-                const statsLogs = logsParUid[doc.id] || { count7d: 0, count30d: 0, lastLogTs: 0 };
-                const lastSeenTs = Math.max(extraireTimestamp(u.lastSeen), statsLogs.lastLogTs);
-                const totalCumule = Math.max(Number(u.sessionCount || 0), statsLogs.count30d);
+            const liste = nonAdmins.map((membre) => {
+                const statsLogs = logsParUid[membre.uid] || { count7d: 0, count30d: 0, lastLogTs: 0 };
+                const lastSeenTs = Math.max(membre.lastSeenDoc, statsLogs.lastLogTs);
+                const totalCumule = Math.max(membre.sessionCountDoc, statsLogs.count30d);
 
                 if (lastSeenTs >= ilYa7Jours) {
-                    actifs7jSet.add(doc.id);
+                    actifs7jSet.add(membre.uid);
                 }
 
-                liste.push({
-                    uid: doc.id,
-                    nom: nomAffiche,
-                    email,
-                    role: roleBrut,
-                    categoryRank,
+                return {
+                    uid: membre.uid,
+                    nom: membre.nom,
+                    email: membre.email,
+                    role: membre.role,
+                    categoryRank: membre.categoryRank,
                     count7d: statsLogs.count7d,
                     count30d: statsLogs.count30d,
                     total: totalCumule,
                     lastSeen: lastSeenTs
-                });
+                };
             });
 
             document.getElementById('kpiActifs7j').textContent = actifs7jSet.size;
