@@ -48,7 +48,7 @@
             background: var(--bg-gradient);
             background-attachment: fixed;
             color: var(--container-text);
-            padding: 10px;
+            padding: 8px;
             display: flex;
             justify-content: center;
             min-height: 100vh;
@@ -59,10 +59,10 @@
             max-width: 480px;
             width: 100%;
             box-sizing: border-box;
-            padding-bottom: 24px;
+            padding-bottom: 18px;
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 8px;
         }
 
         .top-header {
@@ -70,14 +70,14 @@
             justify-content: space-between;
             align-items: center;
         }
-        .logo-img { height: 50px; object-fit: contain; }
-        .header-actions { display: flex; gap: 8px; align-items: center; }
+        .logo-img { height: 44px; object-fit: contain; }
+        .header-actions { display: flex; gap: 6px; align-items: center; }
 
         .home-btn, .theme-toggle-btn, .profile-btn {
             background: var(--btn-gradient);
             border: 1px solid var(--card-border);
-            width: 36px;
-            height: 36px;
+            width: 34px;
+            height: 34px;
             border-radius: 50%;
             display: flex;
             align-items: center;
@@ -85,33 +85,33 @@
             cursor: pointer;
             text-decoration: none;
             color: var(--container-text);
-            font-size: 0.95rem;
-            transition: all 0.25s ease;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
         }
         .home-btn:hover, .theme-toggle-btn:hover, .profile-btn:hover {
             border-color: var(--accent-color);
             background: var(--btn-hover-gradient);
-            transform: translateY(-2px);
+            transform: translateY(-1px);
         }
 
-        .separator { border: none; height: 1px; background-color: var(--card-border); margin: 2px 0; width: 100%; }
+        .separator { border: none; height: 1px; background-color: var(--card-border); margin: 0; width: 100%; }
 
         .card-block {
             width: 100%;
             box-sizing: border-box;
             background: var(--card-bg);
             border: 2px solid #17b890;
-            border-radius: 16px;
-            box-shadow: 0 4px 12px rgba(23, 184, 144, 0.2);
-            padding: 14px;
+            border-radius: 14px;
+            box-shadow: 0 3px 10px rgba(23, 184, 144, 0.18);
+            padding: 10px 12px;
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 8px;
         }
 
         .section-title {
-            font-size: 0.95rem;
+            font-size: 0.9rem;
             color: var(--accent-color);
             font-weight: 700;
             display: flex;
@@ -123,42 +123,43 @@
         .kpi-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
+            gap: 6px;
         }
 
         .kpi-box {
             background: var(--row-bg);
             border: 1px solid var(--card-border);
-            border-radius: 12px;
-            padding: 10px 6px;
+            border-radius: 10px;
+            padding: 7px 4px;
             text-align: center;
         }
 
         .kpi-value {
-            font-size: 1.25rem;
+            font-size: 1.1rem;
             font-weight: 700;
             color: var(--accent-color);
+            line-height: 1.15;
         }
 
         .kpi-label {
-            font-size: 0.68rem;
+            font-size: 0.64rem;
             color: var(--text-muted);
             margin-top: 2px;
         }
 
         .filter-row {
             display: flex;
-            gap: 8px;
+            gap: 6px;
         }
 
         .search-input, .sort-select {
-            padding: 9px 11px;
-            border-radius: 10px;
+            padding: 7px 10px;
+            border-radius: 9px;
             border: 1px solid var(--card-border);
             background: var(--btn-gradient);
             color: var(--container-text);
             font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 0.82rem;
+            font-size: 0.78rem;
             box-sizing: border-box;
         }
         .search-input { flex: 1; }
@@ -170,50 +171,37 @@
         .user-list {
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 5px;
         }
 
         .user-row {
             background: var(--row-bg);
             border: 1px solid var(--card-border);
-            border-radius: 12px;
-            padding: 11px 12px;
+            border-radius: 10px;
+            padding: 7px 10px;
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 4px;
         }
 
         .user-row-top {
             display: flex;
             justify-content: space-between;
-            align-items: flex-start;
+            align-items: center;
             gap: 8px;
-        }
-
-        .user-identity {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-            min-width: 0;
         }
 
         .user-name {
             font-weight: 700;
-            font-size: 0.88rem;
+            font-size: 0.84rem;
             color: var(--container-text);
-            word-break: break-word;
-        }
-
-        .user-email {
-            font-size: 0.74rem;
-            color: var(--text-muted);
-            word-break: break-all;
+            line-height: 1.2;
         }
 
         .role-pill {
-            font-size: 0.68rem;
+            font-size: 0.64rem;
             font-weight: 700;
-            padding: 3px 8px;
+            padding: 2px 7px;
             border-radius: 999px;
             background: rgba(0, 242, 254, 0.14);
             border: 1px solid var(--accent-color);
@@ -225,26 +213,28 @@
         .user-metrics {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 6px;
-            padding-top: 6px;
-            border-top: 1px dashed rgba(148, 163, 184, 0.25);
-            font-size: 0.73rem;
+            gap: 4px;
+            padding-top: 4px;
+            border-top: 1px dashed rgba(148, 163, 184, 0.22);
+            font-size: 0.7rem;
+            line-height: 1.2;
         }
 
         .metric-item span {
-            display: block;
             color: var(--text-muted);
-            font-size: 0.66rem;
+            font-size: 0.64rem;
+            margin-right: 3px;
         }
 
         .metric-item strong {
             color: var(--container-text);
-            font-size: 0.8rem;
+            font-size: 0.74rem;
         }
 
         .last-seen-line {
-            font-size: 0.72rem;
+            font-size: 0.68rem;
             color: var(--text-muted);
+            line-height: 1.2;
         }
 
         .refresh-btn {
@@ -252,8 +242,8 @@
             border: 1px solid var(--accent-color);
             color: var(--container-text);
             border-radius: 8px;
-            padding: 5px 10px;
-            font-size: 0.74rem;
+            padding: 4px 9px;
+            font-size: 0.7rem;
             font-weight: 600;
             cursor: pointer;
             font-family: 'Plus Jakarta Sans', sans-serif;
@@ -261,10 +251,10 @@
 
         .denied-box {
             text-align: center;
-            padding: 24px 14px;
+            padding: 20px 12px;
             color: #fca5a5;
             font-weight: 600;
-            font-size: 0.9rem;
+            font-size: 0.86rem;
         }
     </style>
 </head>
@@ -284,7 +274,7 @@
 
     <div id="loadingCard" class="card-block">
         <div class="section-title">🔐 Vérification des droits administrateur...</div>
-        <div style="font-size: 0.82rem; color: var(--text-muted);">Chargement en cours...</div>
+        <div style="font-size: 0.78rem; color: var(--text-muted);">Chargement en cours...</div>
     </div>
 
     <div id="deniedCard" class="card-block" style="display: none;">
@@ -294,35 +284,35 @@
         </div>
     </div>
 
-    <div id="adminDashboard" style="display: none; flex-direction: column; gap: 10px;">
+    <div id="adminDashboard" style="display: none; flex-direction: column; gap: 8px;">
         <div class="card-block">
             <div class="section-title">
                 <span>📊 Connexions & Fréquence</span>
                 <button type="button" class="refresh-btn" onclick="chargerStatistiquesConnexions()">🔄 Actualiser</button>
             </div>
-            <div style="font-size: 0.78rem; color: var(--text-muted);">
-                Ordre : Joueurs (A-Z), Entraîneurs+, Préparatrice mentale, Entraîneurs, Admin (1 session max / heure).
+            <div style="font-size: 0.72rem; color: var(--text-muted);">
+                Joueurs (A-Z), Entraîneurs+, Préparatrice mentale, Entraîneurs, Admin (max 1 / heure).
             </div>
 
             <div class="kpi-grid">
                 <div class="kpi-box">
                     <div class="kpi-value" id="kpiActifs7j">-</div>
-                    <div class="kpi-label">Actifs (7 jours)</div>
+                    <div class="kpi-label">Actifs (7 j.)</div>
                 </div>
                 <div class="kpi-box">
                     <div class="kpi-value" id="kpiSessions7j">-</div>
-                    <div class="kpi-label">Connexions (7j)</div>
+                    <div class="kpi-label">Connexions (7 j.)</div>
                 </div>
                 <div class="kpi-box">
                     <div class="kpi-value" id="kpiSessions30j">-</div>
-                    <div class="kpi-label">Connexions (30j)</div>
+                    <div class="kpi-label">Connexions (30 j.)</div>
                 </div>
             </div>
         </div>
 
         <div class="card-block">
             <div class="filter-row">
-                <input type="text" id="searchInput" class="search-input" placeholder="Rechercher un nom ou e-mail..." oninput="filtrerEtAfficher()">
+                <input type="text" id="searchInput" class="search-input" placeholder="Rechercher un nom..." oninput="filtrerEtAfficher()">
                 <select id="sortSelect" class="sort-select" onchange="filtrerEtAfficher()">
                     <option value="hierarchy">Rôle : Joueurs → Admin</option>
                     <option value="lastSeen">Dernière visite</option>
@@ -333,7 +323,7 @@
             </div>
 
             <div class="user-list" id="usersStatsList">
-                <div style="font-size: 0.82rem; color: var(--text-muted);">Chargement des données...</div>
+                <div style="font-size: 0.78rem; color: var(--text-muted);">Chargement des données...</div>
             </div>
         </div>
     </div>
@@ -364,7 +354,6 @@
     const db = firebase.firestore();
     const auth = firebase.auth();
 
-    // Gestion du thème
     const htmlElement = document.documentElement;
     const themeToggleBtn = document.getElementById('themeToggleBtn');
     const savedTheme = localStorage.getItem('cesta_theme');
@@ -429,7 +418,6 @@
         const emailClean = (email || '').trim().toLowerCase();
         if (!emailClean) return null;
 
-        // 1. Recherche exacte par e-mail dans staffData (contient les vrais mails)
         if (typeof staffData !== 'undefined') {
             const s = staffData.find(item => item.email && item.email.trim().toLowerCase() === emailClean);
             if (s) {
@@ -440,9 +428,10 @@
             }
         }
 
-        // 2. Pour les comptes en @cesta.app, recherche croisée dans joueursData (sans e-mail)
-        if (typeof joueursData !== 'undefined' && emailClean.endsWith('@cesta.app')) {
-            const prefixe = normaliserTexte(emailClean.split('@')[0]);
+        if (typeof joueursData !== 'undefined') {
+            const partieAvantArobase = emailClean.split('@')[0] || '';
+            const prefixeComplet = normaliserTexte(partieAvantArobase);
+            const prefixeSansChiffres = prefixeComplet.replace(/[0-9]+$/g, '');
 
             const j = joueursData.find(item => {
                 const prenomNorm = normaliserTexte(item.prenom);
@@ -453,12 +442,15 @@
                 const prenomNom = `${prenomNorm}${nomNorm}`;
                 const nomPrenom = `${nomNorm}${prenomNorm}`;
 
-                return (
-                    prefixe === initialePrenomNom ||
-                    prefixe === prenomNom ||
-                    prefixe === nomPrenom ||
-                    (nomNorm && prefixe === nomNorm) ||
-                    (prenomNorm && prefixe === prenomNorm)
+                const candidats = [prefixeComplet, prefixeSansChiffres].filter(Boolean);
+
+                return candidats.some(pref =>
+                    pref === initialePrenomNom ||
+                    pref === prenomNom ||
+                    pref === nomPrenom ||
+                    (nomNorm && pref === nomNorm) ||
+                    (prenomNorm && pref === prenomNorm) ||
+                    (prenomNorm && prenomNorm.length >= 4 && pref.startsWith(prenomNorm))
                 );
             });
 
@@ -482,7 +474,7 @@
     }
 
     function formaterDateFr(ts) {
-        if (!ts) return "Jamais enregistrée";
+        if (!ts) return "Jamais";
         const d = new Date(ts);
         return d.toLocaleDateString('fr-FR', {
             day: '2-digit',
@@ -529,7 +521,7 @@
 
     async function chargerStatistiquesConnexions() {
         const listEl = document.getElementById('usersStatsList');
-        listEl.innerHTML = '<div style="font-size: 0.82rem; color: var(--text-muted);">Calcul des fréquences en cours...</div>';
+        listEl.innerHTML = '<div style="font-size: 0.78rem; color: var(--text-muted);">Calcul des fréquences en cours...</div>';
 
         const maintenant = Date.now();
         const ilYa7Jours = maintenant - (7 * 24 * 60 * 60 * 1000);
@@ -596,7 +588,7 @@
                 liste.push({
                     uid: doc.id,
                     nom: nomAffiche,
-                    email: email || "E-mail non renseigné",
+                    email,
                     role: roleBrut,
                     categoryRank,
                     count7d: statsLogs.count7d,
@@ -614,7 +606,7 @@
             filtrerEtAfficher();
         } catch (err) {
             console.error("Erreur chargement stats connexions :", err);
-            listEl.innerHTML = `<div style="color: #fca5a5; font-size: 0.82rem;">Impossible de charger les connexions : ${err.message}</div>`;
+            listEl.innerHTML = `<div style="color: #fca5a5; font-size: 0.78rem;">Impossible de charger les connexions : ${err.message}</div>`;
         }
     }
 
@@ -640,34 +632,22 @@
         });
 
         if (resultats.length === 0) {
-            listEl.innerHTML = '<div style="font-size: 0.82rem; color: var(--text-muted); text-align: center; padding: 12px;">Aucun utilisateur trouvé.</div>';
+            listEl.innerHTML = '<div style="font-size: 0.78rem; color: var(--text-muted); text-align: center; padding: 10px;">Aucun utilisateur trouvé.</div>';
             return;
         }
 
         listEl.innerHTML = resultats.map((u) => `
             <div class="user-row">
                 <div class="user-row-top">
-                    <div class="user-identity">
-                        <div class="user-name">${u.nom}</div>
-                        <div class="user-email">${u.email}</div>
-                    </div>
+                    <div class="user-name">${u.nom}</div>
                     <span class="role-pill">${u.role}</span>
                 </div>
                 <div class="user-metrics">
-                    <div class="metric-item">
-                        <span>7 derniers j.</span>
-                        <strong>${u.count7d} fois</strong>
-                    </div>
-                    <div class="metric-item">
-                        <span>30 derniers j.</span>
-                        <strong>${u.count30d} fois</strong>
-                    </div>
-                    <div class="metric-item">
-                        <span>Total cumulé</span>
-                        <strong>${u.total}</strong>
-                    </div>
+                    <div class="metric-item"><span>7j:</span><strong>${u.count7d}</strong></div>
+                    <div class="metric-item"><span>30j:</span><strong>${u.count30d}</strong></div>
+                    <div class="metric-item"><span>Total:</span><strong>${u.total}</strong></div>
                 </div>
-                <div class="last-seen-line">🕒 Dernière connexion : <strong>${formaterDateFr(u.lastSeen)}</strong></div>
+                <div class="last-seen-line">🕒 ${formaterDateFr(u.lastSeen)}</div>
             </div>
         `).join('');
     }
