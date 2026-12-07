@@ -920,6 +920,11 @@
     });
 
     let unsubscribesBadges = [];
+    let docsMatchsCache = [];
+    let docsPartiesRapidesCache = [];
+    let chargementInitialMatchs = true;
+    let chargementInitialRapides = true;
+    const partiesDejaNotifiees = new Set();
 
     function stopperBadgesTempsReel() {
         unsubscribesBadges.forEach((unsub) => {
@@ -1086,6 +1091,32 @@
         return 0;
     }
 
+    function declencherNotificationNouvellePartie(data, docId) {
+        if (partiesDejaNotifiees.has(docId)) return;
+        partiesDejaNotifiees.add(docId);
+
+        if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+        const titre = "🎯 Nouvelle partie ajoutée";
+        const corps = data.titre || data.affiche || (data.equipe1 && data.equipe2 ? `${data.equipe1} vs ${data.equipe2}` : "Une nouvelle partie est disponible dans l'onglet Parties.");
+
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.ready.then((swRegistration) => {
+                swRegistration.showNotification(titre, {
+                    body: corps,
+                    icon: 'pole.png',
+                    badge: 'pole.png',
+                    tag: `partie-${docId}`,
+                    vibrate: [200, 100, 200]
+                });
+            }).catch(() => {
+                new Notification(titre, { body: corps, icon: 'pole.png' });
+            });
+        } else {
+            new Notification(titre, { body: corps, icon: 'pole.png' });
+        }
+    }
+
     function initialiserBadgesTempsReel() {
         stopperBadgesTempsReel();
         const currentUser = localStorage.getItem('cesta_username') || localStorage.getItem('cesta_user_email') || "Membre";
@@ -1155,27 +1186,45 @@
             unsubscribesBadges.push(unsubEntrainements);
         } catch (e) {}
 
-        let docsMatchsCache = [];
-        let docsPartiesRapidesCache = [];
+        chargementInitialMatchs = true;
+        chargementInitialRapides = true;
 
         try {
             const unsubMatchs = db.collection("matchs").onSnapshot((snapshot) => {
                 docsMatchsCache = snapshot.docs;
+
+                if (!chargementInitialMatchs) {
+                    snapshot.docChanges().forEach((change) => {
+                        if (change.type === 'added') {
+                            declencherNotificationNouvellePartie(change.doc.data(), change.doc.id);
+                        }
+                    });
+                }
+                chargementInitialMatchs = false;
                 verifierNouveauxMatchsCombines(docsMatchsCache, docsPartiesRapidesCache);
             });
+
             const unsubRapides = db.collection("parties_rapides").onSnapshot((snapshot) => {
                 docsPartiesRapidesCache = snapshot.docs;
+
+                if (!chargementInitialRapides) {
+                    snapshot.docChanges().forEach((change) => {
+                        if (change.type === 'added') {
+                            declencherNotificationNouvellePartie(change.doc.data(), change.doc.id);
+                        }
+                    });
+                }
+                chargementInitialRapides = false;
                 verifierNouveauxMatchsCombines(docsMatchsCache, docsPartiesRapidesCache);
             });
+
             unsubscribesBadges.push(unsubMatchs, unsubRapides);
         } catch (e) {}
     }
 
     function verifierNouveauxMatchsCombines(docsMatchs, docsRapides) {
-        if (!localStorage.getItem('dernier_clic_matchs')) {
-            localStorage.setItem('dernier_clic_matchs', Date.now());
-        }
-        const dernierVisiteMatchs = Number(localStorage.getItem('dernier_clic_matchs'));
+        const septJoursEnMs = 7 * 24 * 60 * 60 * 1000;
+        const dernierVisiteMatchs = Number(localStorage.getItem('dernier_clic_matchs') || (Date.now() - septJoursEnMs));
         let nouveauxMatchs = 0;
 
         [...docsMatchs, ...docsRapides].forEach(doc => {
@@ -1199,3 +1248,9 @@
 
 </body>
 </html>
+```[cite: 1]
+
+<ElicitationsGroup message="Souhaitez-vous aller plus loin ?">
+  <Elicitation label="Notifications app fermée" query="Donne-moi le code de la Cloud Function Firebase pour envoyer une notification Push FCM quand une partie est ajoutée."/>
+  <Elicitation label="Vérifier l'ajout de partie" query="Quels champs doivent être enregistrés dans Firestore lors de l'ajout d'une partie pour que le compteur fonctionne ?"/>
+</ElicitationsGroup>
