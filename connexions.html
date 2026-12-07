@@ -291,7 +291,7 @@
                 <button type="button" class="refresh-btn" onclick="chargerStatistiquesConnexions()">🔄 Actualiser</button>
             </div>
             <div style="font-size: 0.72rem; color: var(--text-muted);">
-                Joueurs (A-Z), Entraîneurs+, Préparatrice mentale, Entraîneurs (hors admin, max 1 / heure).
+                Joueurs (A-Z), Entraîneurs+, Préparatrice mentale, Entraîneurs (hors admin, délai 15 min).
             </div>
 
             <div class="kpi-grid">
@@ -353,6 +353,7 @@
 
     const db = firebase.firestore();
     const auth = firebase.auth();
+    const CLE_DERNIERE_LECTURE_CONNEXIONS = "cesta_admin_last_read_connexions";
 
     const htmlElement = document.documentElement;
     const themeToggleBtn = document.getElementById('themeToggleBtn');
@@ -512,6 +513,9 @@
                 deniedCard.style.display = 'block';
                 return;
             }
+
+            // Marque les connexions comme consultées pour masquer la pastille rouge
+            localStorage.setItem(CLE_DERNIERE_LECTURE_CONNEXIONS, String(Date.now()));
 
             adminDashboard.style.display = 'flex';
             await chargerStatistiquesConnexions();
