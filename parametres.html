@@ -119,29 +119,6 @@
             margin-bottom: 4px;
         }
 
-        label {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            font-weight: 600;
-        }
-
-        select, input[type="text"] {
-            width: 100%;
-            padding: 10px 12px;
-            border-radius: 10px;
-            border: 1px solid var(--card-border);
-            background: var(--btn-gradient);
-            color: var(--container-text);
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 0.9rem;
-            box-sizing: border-box;
-        }
-
-        select:focus, input[type="text"]:focus {
-            outline: none;
-            border-color: var(--accent-color);
-        }
-
         .status-box {
             background: rgba(23, 184, 144, 0.1);
             border: 1px solid var(--card-border);
@@ -157,28 +134,6 @@
         .detail-line {
             font-size: 0.84rem;
             line-height: 1.4;
-        }
-
-        .action-btn {
-            background: var(--btn-gradient);
-            border: 2px solid var(--accent-color);
-            color: var(--container-text);
-            padding: 12px;
-            border-radius: 12px;
-            font-weight: 700;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            cursor: pointer;
-            text-align: center;
-            transition: all 0.25s ease;
-            box-shadow: 0 4px 12px rgba(0, 242, 254, 0.15);
-            width: 100%;
-            box-sizing: border-box;
-        }
-
-        .action-btn:hover {
-            background: var(--btn-hover-gradient);
-            transform: translateY(-2px);
-            box-shadow: 0 6px 18px rgba(0, 242, 254, 0.25);
         }
 
         .logout-btn {
@@ -199,14 +154,6 @@
         .logout-btn:hover {
             filter: brightness(1.08);
             transform: translateY(-2px);
-        }
-
-        /* MASQUÉ PAR DÉFAUT EN CSS PUR */
-        #adminRoleSection {
-            display: none !important;
-        }
-        #adminRoleSection.admin-visible {
-            display: flex !important;
         }
     </style>
 </head>
@@ -242,30 +189,6 @@
             Chargement de vos informations...
         </div>
         <button type="button" class="logout-btn" onclick="seDeconnecter()">🚪 Se déconnecter</button>
-    </div>
-
-    <!-- Bloc Formulaire de changement de rôle : Caché par défaut via CSS -->
-    <div class="settings-card" id="adminRoleSection">
-        <div class="section-title">🛡️ Outil Administrateur (Simulation de rôle)</div>
-        <div style="font-size: 0.78rem; color: var(--text-muted);">
-            En tant qu'administrateur, vous pouvez basculer de rôle pour tester l'affichage de l'application :
-        </div>
-        
-        <div>
-            <label for="roleSelect">Sélectionner un profil :</label>
-            <select id="roleSelect" onchange="gererAffichageIdJoueur()" style="margin-top: 6px;">
-                <option value="admin">Administrateur</option>
-                <option value="coach">Entraîneur / Coach</option>
-                <option value="joueur">Joueur spécifique</option>
-            </select>
-        </div>
-
-        <div id="playerIdContainer" style="display: none;">
-            <label for="playerIdInput">ID du joueur (ex: 1, 2...) :</label>
-            <input type="text" id="playerIdInput" placeholder="Entrez l'ID du joueur" style="margin-top: 6px;">
-        </div>
-
-        <button class="action-btn" onclick="appliquerChangementRole()" style="margin-top: 4px;">Enregistrer et appliquer</button>
     </div>
 </div>
 
@@ -348,8 +271,6 @@
         const emailAffichage = (localStorage.getItem('cesta_user_email') || authEmail || '').trim() || 'Non renseigné';
 
         const statusDiv = document.getElementById('statusDisplay');
-        const adminSection = document.getElementById('adminRoleSection');
-        const pageDescription = document.getElementById('pageDescription');
         const headerProfileBtn = document.getElementById('headerProfileBtn');
 
         const fiche = trouverFicheUtilisateur(emailAffichage);
@@ -371,15 +292,6 @@
             <div class="detail-line">E-mail : <strong>${emailAffichage}</strong></div>
             <div class="detail-line">Rôle : <strong>${roleAffichage}</strong></div>
         `;
-
-        // AFFICHAGE UNIQUEMENT SI ADMIN STRICT
-        if (currentRole === 'admin') {
-            adminSection.classList.add('admin-visible');
-            pageDescription.textContent = "Gérez vos paramètres et simulez les différents profils d'accès de l'application.";
-            document.getElementById('roleSelect').value = 'admin';
-        } else {
-            adminSection.classList.remove('admin-visible');
-        }
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
@@ -400,35 +312,6 @@
         }
         afficherProfilConnecte(user);
     });
-
-    function gererAffichageIdJoueur() {
-        const role = document.getElementById('roleSelect').value;
-        const container = document.getElementById('playerIdContainer');
-        container.style.display = role === 'joueur' ? 'block' : 'none';
-    }
-
-    function appliquerChangementRole() {
-        const roleSelect = document.getElementById('roleSelect').value;
-        let finalRole = roleSelect;
-        let playerId = null;
-
-        if (roleSelect === 'joueur') {
-            playerId = document.getElementById('playerIdInput').value.trim() || '1';
-            finalRole = 'joueur_' + playerId;
-        }
-
-        localStorage.setItem('cesta_current_role', finalRole);
-        localStorage.setItem('cesta_user_role', roleSelect === 'joueur' ? 'player' : roleSelect);
-        
-        if (playerId) {
-            localStorage.setItem('cesta_current_player_id', playerId);
-        } else {
-            localStorage.removeItem('cesta_current_player_id');
-        }
-
-        alert("Rôle basculé avec succès : " + finalRole);
-        location.reload();
-    }
 
     async function seDeconnecter() {
         try {
