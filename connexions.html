@@ -301,7 +301,7 @@
                 <button type="button" class="refresh-btn" onclick="chargerStatistiquesConnexions()">🔄 Actualiser</button>
             </div>
             <div style="font-size: 0.78rem; color: var(--text-muted);">
-                Suivi des membres hors administrateur (1 session enregistrée max / heure par utilisateur).
+                Ordre : Joueurs (A-Z), Entraîneurs+, Entraîneurs, Admin (1 session max / heure).
             </div>
 
             <div class="kpi-grid">
@@ -324,6 +324,7 @@
             <div class="filter-row">
                 <input type="text" id="searchInput" class="search-input" placeholder="Rechercher un nom ou e-mail..." oninput="filtrerEtAfficher()">
                 <select id="sortSelect" class="sort-select" onchange="filtrerEtAfficher()">
+                    <option value="hierarchy">Rôle : Joueurs → Admin</option>
                     <option value="lastSeen">Dernière visite</option>
                     <option value="count7d">Fréquence (7j)</option>
                     <option value="count30d">Fréquence (30j)</option>
@@ -390,17 +391,43 @@
             .trim();
     }
 
-    function trouverNomEtRoleDepuisFichiers(email) {
+    // 1: Joueurs | 2: Entraîneurs+ | 3: Entraîneurs | 4: Admin | 5: Autres
+    function obtenirRangCategorie(roleNorm) {
+        if (!roleNorm) return 5;
+        if (roleNorm === 'admin' || roleNorm === 'administrateur') return 4;
+        if (roleNorm.includes('entraineurplus') || roleNorm.includes('coachplus')) return 2;
+        if (
+            roleNorm.includes('entraineur') ||
+            roleNorm.includes('coach') ||
+            roleNorm.includes('staff')
+        ) {
+            return 3;
+        }
+        if (roleNorm.includes('joueur')) return 1;
+        return 5;
+    }
+
+    function trouverInfosDepuisFichiers(email) {
         const emailClean = (email || '').trim().toLowerCase();
         if (!emailClean) return null;
 
-        if (typeof staffData !== 'undefined') {
-            const s = staffData.find(item => item.email && item.email.trim().toLowerCase() === emailClean);
-            if (s) return { nom: `${s.prenom || ''} ${s.nom || ''}`.trim(), role: s.role || 'Staff' };
-        }
         if (typeof joueursData !== 'undefined') {
             const j = joueursData.find(item => item.email && item.email.trim().toLowerCase() === emailClean);
-            if (j) return { nom: `${j.prenom || ''} ${j.nom || ''}`.trim(), role: j.role || 'Joueur' };
+            if (j) {
+                return {
+                    nom: `${j.prenom || ''} ${j.nom || ''}`.trim(),
+                    role: j.role || 'joueur'
+                };
+            }
+        }
+        if (typeof staffData !== 'undefined') {
+            const s = staffData.find(item => item.email && item.email.trim().toLowerCase() === emailClean);
+            if (s) {
+                return {
+                    nom: `${s.prenom || ''} ${s.nom || ''}`.trim(),
+                    role: s.role || 'entraineur'
+                };
+            }
         }
         return null;
     }
@@ -480,9 +507,6 @@
 
             logsSnap.forEach((doc) => {
                 const d = doc.data();
-                const roleNorm = normaliserRole(d.role);
-                if (roleNorm === 'admin' || roleNorm === 'administrateur') return;
-
                 const uid = d.uid || d.email || doc.id;
                 const ts = extraireTimestamp(d.createdAt);
                 if (!logsParUid[uid]) {
@@ -506,14 +530,19 @@
             const liste = [];
             usersSnap.forEach((doc) => {
                 const u = doc.data();
-                const roleNorm = normaliserRole(u.role);
-                // Exclure l'admin des statistiques
-                if (roleNorm === 'admin' || roleNorm === 'administrateur') return;
-
                 const email = u.email || "";
-                const infosLocales = trouverNomEtRoleDepuisFichiers(email);
-                const nomAffiche = (infosLocales && infosLocales.nom) || u.prenom || u.pseudo || email || "Utilisateur";
-                const roleAffiche = (infosLocales && infosLocales.role) || u.role || "Membre";
+                const infosLocales = trouverInfosDepuisFichiers(email);
+
+                const roleBrut = u.role || (infosLocales && infosLocales.role) || "Membre";
+                const roleNorm = normaliserRole(roleBrut);
+                const categoryRank = obtenirRangCategorie(roleNorm);
+
+                const nomAffiche =
+                    (infosLocales && infosLocales.nom) ||
+                    [u.prenom, u.nom].filter(Boolean).join(' ').trim() ||
+                    u.pseudo ||
+                    email ||
+                    "Utilisateur";
 
                 const statsLogs = logsParUid[doc.id] || { count7d: 0, count30d: 0, lastLogTs: 0 };
                 const lastSeenTs = Math.max(extraireTimestamp(u.lastSeen), statsLogs.lastLogTs);
@@ -527,7 +556,8 @@
                     uid: doc.id,
                     nom: nomAffiche,
                     email: email || "E-mail non renseigné",
-                    role: roleAffiche,
+                    role: roleBrut,
+                    categoryRank,
                     count7d: statsLogs.count7d,
                     count30d: statsLogs.count30d,
                     total: totalCumule,
@@ -558,7 +588,15 @@
             item.role.toLowerCase().includes(query)
         );
 
-        resultats.sort((a, b) => (b[sortBy] || 0) - (a[sortBy] || 0));
+        resultats.sort((a, b) => {
+            if (sortBy === 'hierarchy') {
+                if (a.categoryRank !== b.categoryRank) {
+                    return a.categoryRank - b.categoryRank;
+                }
+                return a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base' });
+            }
+            return (b[sortBy] || 0) - (a[sortBy] || 0);
+        });
 
         if (resultats.length === 0) {
             listEl.innerHTML = '<div style="font-size: 0.82rem; color: var(--text-muted); text-align: center; padding: 12px;">Aucun utilisateur trouvé.</div>';
