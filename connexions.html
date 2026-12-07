@@ -301,7 +301,7 @@
                 <button type="button" class="refresh-btn" onclick="chargerStatistiquesConnexions()">🔄 Actualiser</button>
             </div>
             <div style="font-size: 0.78rem; color: var(--text-muted);">
-                Ordre : Joueurs (A-Z), Entraîneurs+, Entraîneurs, Admin (1 session max / heure).
+                Ordre : Joueurs (A-Z), Entraîneurs+, Préparatrice mentale, Entraîneurs, Admin (1 session max / heure).
             </div>
 
             <div class="kpi-grid">
@@ -391,35 +391,45 @@
             .trim();
     }
 
-    // 1: Joueurs | 2: Entraîneurs+ | 3: Entraîneurs | 4: Admin | 5: Autres
-    function obtenirRangCategorie(roleNorm) {
-        if (!roleNorm) return 5;
-        if (roleNorm === 'admin' || roleNorm === 'administrateur') return 4;
+    function normaliserTexte(texte) {
+        return String(texte || '')
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/[^a-z0-9]/g, "")
+            .trim();
+    }
+
+    // 1: Joueurs | 2: Entraîneurs+ | 3: Préparatrice mentale | 4: Entraîneurs | 5: Admin | 6: Autres
+    function obtenirRangCategorie(roleNorm, nomAffiche = "") {
+        if (roleNorm === 'admin' || roleNorm === 'administrateur') return 5;
         if (roleNorm.includes('entraineurplus') || roleNorm.includes('coachplus')) return 2;
+        if (
+            roleNorm.includes('preparatricementale') ||
+            roleNorm.includes('preparateurmental') ||
+            roleNorm.includes('prepamentale') ||
+            roleNorm.includes('mental') ||
+            nomAffiche.toLowerCase().includes('préparatrice mentale') ||
+            nomAffiche.toLowerCase().includes('preparatrice mentale')
+        ) {
+            return 3;
+        }
         if (
             roleNorm.includes('entraineur') ||
             roleNorm.includes('coach') ||
             roleNorm.includes('staff')
         ) {
-            return 3;
+            return 4;
         }
         if (roleNorm.includes('joueur')) return 1;
-        return 5;
+        return 6;
     }
 
     function trouverInfosDepuisFichiers(email) {
         const emailClean = (email || '').trim().toLowerCase();
         if (!emailClean) return null;
 
-        if (typeof joueursData !== 'undefined') {
-            const j = joueursData.find(item => item.email && item.email.trim().toLowerCase() === emailClean);
-            if (j) {
-                return {
-                    nom: `${j.prenom || ''} ${j.nom || ''}`.trim(),
-                    role: j.role || 'joueur'
-                };
-            }
-        }
+        // 1. Recherche exacte par e-mail dans staffData (contient les vrais mails)
         if (typeof staffData !== 'undefined') {
             const s = staffData.find(item => item.email && item.email.trim().toLowerCase() === emailClean);
             if (s) {
@@ -429,6 +439,37 @@
                 };
             }
         }
+
+        // 2. Pour les comptes en @cesta.app, recherche croisée dans joueursData (sans e-mail)
+        if (typeof joueursData !== 'undefined' && emailClean.endsWith('@cesta.app')) {
+            const prefixe = normaliserTexte(emailClean.split('@')[0]);
+
+            const j = joueursData.find(item => {
+                const prenomNorm = normaliserTexte(item.prenom);
+                const nomNorm = normaliserTexte(item.nom);
+                if (!prenomNorm && !nomNorm) return false;
+
+                const initialePrenomNom = `${prenomNorm.charAt(0)}${nomNorm}`;
+                const prenomNom = `${prenomNorm}${nomNorm}`;
+                const nomPrenom = `${nomNorm}${prenomNorm}`;
+
+                return (
+                    prefixe === initialePrenomNom ||
+                    prefixe === prenomNom ||
+                    prefixe === nomPrenom ||
+                    (nomNorm && prefixe === nomNorm) ||
+                    (prenomNorm && prefixe === prenomNorm)
+                );
+            });
+
+            if (j) {
+                return {
+                    nom: `${j.prenom || ''} ${j.nom || ''}`.trim(),
+                    role: j.role || 'joueur'
+                };
+            }
+        }
+
         return null;
     }
 
@@ -535,7 +576,6 @@
 
                 const roleBrut = u.role || (infosLocales && infosLocales.role) || "Membre";
                 const roleNorm = normaliserRole(roleBrut);
-                const categoryRank = obtenirRangCategorie(roleNorm);
 
                 const nomAffiche =
                     (infosLocales && infosLocales.nom) ||
@@ -544,6 +584,7 @@
                     email ||
                     "Utilisateur";
 
+                const categoryRank = obtenirRangCategorie(roleNorm, nomAffiche);
                 const statsLogs = logsParUid[doc.id] || { count7d: 0, count30d: 0, lastLogTs: 0 };
                 const lastSeenTs = Math.max(extraireTimestamp(u.lastSeen), statsLogs.lastLogTs);
                 const totalCumule = Math.max(Number(u.sessionCount || 0), statsLogs.count30d);
