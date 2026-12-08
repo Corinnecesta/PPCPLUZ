@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Pôle Performance Jeunes - Accueil</title>
+    <title>Pôle Performance Jeunes - Entraînements</title>
 
     <!-- Configuration PWA (Progressive Web App) -->
     <link rel="manifest" href="manifest.json">
@@ -30,9 +30,18 @@
             --surface-bg: #ffffff;
             --surface-border: #e2e8f0;
             --accent-green: #2f9e5b;
-            --accent-blue: #2b6cb0;
-            --card-shadow: 0 4px 14px rgba(15, 23, 42, 0.10);
-            --nav-height: 62px;
+            --accent-blue: #2e6db4;
+            --card-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+        }
+
+        [data-theme="dark"] {
+            --bg-outer: #050f17;
+            --app-bg: #0c1c29;
+            --text-main: #e8eef4;
+            --text-muted: #8fa3b5;
+            --surface-bg: #12283a;
+            --surface-border: #1e3a52;
+            --card-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
         }
 
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -101,7 +110,7 @@
             border: 1px solid rgba(255, 255, 255, 0.25);
             background: rgba(255, 255, 255, 0.10);
             color: #ffffff;
-            font-size: 1.25rem;
+            font-size: 1.15rem;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -111,45 +120,9 @@
         }
         .icon-btn:active { background: rgba(255, 255, 255, 0.22); }
 
-
-        /* ===== Bannière ===== */
-        .hero-section {
-            position: relative;
-            width: 100%;
-            height: 225px;
-            background: var(--navy);
-            overflow: hidden;
-        }
-
-        .hero-img {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: right bottom;
-            display: block;
-        }
-
-        .hero-overlay {
-            position: absolute;
-            inset: 0;
-            background:
-                linear-gradient(180deg, var(--navy) 0%, rgba(11, 46, 70, 0.55) 34%, rgba(11, 46, 70, 0) 62%),
-                linear-gradient(90deg, rgba(7, 29, 46, 0.75) 0%, rgba(7, 29, 46, 0.20) 58%, rgba(7, 29, 46, 0) 100%);
-            display: flex;
-            align-items: flex-start;
-            padding: 10px 16px;
-        }
-
-        .hero-heading {
-            margin: 0;
-            color: #ffffff;
-            font-size: 0.94rem;
-            font-weight: 700;
-            line-height: 1.28;
-            letter-spacing: -0.1px;
-            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+        .icon-btn.disabled-link {
+            opacity: 0.65;
+            cursor: default;
         }
 
         /* ===== Contenu ===== */
@@ -157,104 +130,416 @@
             padding: 16px 16px 8px;
             display: flex;
             flex-direction: column;
-            gap: 18px;
+            gap: 12px;
             flex: 1;
         }
 
-        .tiles-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 12px;
-        }
-
-        .action-tile {
-            border-radius: 14px;
-            padding: 20px 12px;
-            text-decoration: none;
-            color: #ffffff;
+        .page-header-row {
             display: flex;
-            flex-direction: column;
             align-items: center;
-            justify-content: center;
+            justify-content: space-between;
             gap: 10px;
-            min-height: 108px;
-            box-shadow: var(--card-shadow);
-            transition: transform 0.15s ease;
         }
-        .action-tile:active { transform: scale(0.97); }
 
-        .tile-icon { font-size: 2rem; line-height: 1; display: flex; }
-        .tile-icon .ico { stroke-width: 1.7; }
-        .tile-label { font-size: 0.92rem; font-weight: 700; }
-
-        .tile-green { background: #2f9e5b; }
-        .tile-blue  { background: #2e6db4; }
-        .tile-navy  { background: #123a5a; }
-        .tile-slate { background: #4d6a80; }
-
-        .seniors-switch-card {
-            grid-column: 1 / -1;
-            display: none;
-            align-items: center;
-            gap: 12px;
-            background: var(--surface-bg);
-            border: 1px solid var(--surface-border);
-            border-left: 4px solid var(--accent-blue);
-            border-radius: 14px;
-            padding: 13px 14px;
-            text-decoration: none;
-            color: var(--text-main);
-            box-shadow: var(--card-shadow);
-            font-size: 0.88rem;
-            font-weight: 700;
-        }
-        .seniors-switch-card:active { background: #f8fafc; }
-        .seniors-switch-card .ico { font-size: 1.3rem; color: var(--accent-blue); }
-        .seniors-switch-card .seniors-label { flex: 1; }
-        .seniors-switch-card .chev { color: var(--text-muted); }
-        [data-theme="dark"] .seniors-switch-card:active { background: #173149; }
-
-        .section-block-title {
+        .section-title {
             font-size: 1rem;
             font-weight: 800;
             color: var(--text-main);
-            margin: 0 0 10px;
+            margin: 0;
         }
 
-        .quick-list { display: flex; flex-direction: column; gap: 10px; }
-
-        .quick-card {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            background: var(--surface-bg);
-            border: 1px solid var(--surface-border);
-            border-radius: 14px;
-            padding: 12px 14px;
-            text-decoration: none;
-            color: var(--text-main);
-            box-shadow: var(--card-shadow);
-        }
-        .quick-card:active { background: #f8fafc; }
-
-        .quick-icon {
-            width: 40px;
-            height: 40px;
-            border-radius: 12px;
-            background: #e8f5ee;
+        .count-badge {
+            background: rgba(47, 158, 91, 0.14);
             color: var(--accent-green);
-            font-size: 1.3rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+        [data-theme="dark"] .count-badge {
+            background: rgba(52, 211, 153, 0.16);
+            color: #34d399;
+        }
+
+        /* Boutons d'action staff */
+        .program-btn {
+            background: var(--accent-green);
+            border: none;
+            color: #ffffff;
+            padding: 11px 14px;
+            border-radius: 14px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            cursor: default;
+            width: 100%;
+            text-align: center;
             display: flex;
             align-items: center;
             justify-content: center;
-            flex-shrink: 0;
+            gap: 8px;
+            text-decoration: none;
+            margin-bottom: 10px;
+            box-shadow: var(--card-shadow);
+            opacity: 0.88;
         }
 
-        .quick-text { flex: 1; min-width: 0; line-height: 1.3; }
-        .quick-title { font-size: 0.88rem; font-weight: 700; }
-        .quick-sub { font-size: 0.74rem; color: var(--text-muted); font-weight: 500; }
-        .quick-chevron { color: var(--text-muted); font-size: 1.2rem; }
+        .btn-toggle-form {
+            background: var(--accent-blue);
+            border: none;
+            color: #ffffff;
+            padding: 11px 14px;
+            border-radius: 14px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+        .btn-toggle-form:active { transform: scale(0.985); opacity: 0.92; }
 
+        /* Formulaire événement staff */
+        .add-event-card {
+            background: var(--surface-bg);
+            border: 1px solid var(--surface-border);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 12px;
+            box-shadow: var(--card-shadow);
+            display: none;
+        }
+
+        .add-event-title {
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .form-group { margin-bottom: 10px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+        .form-label { font-size: 0.7rem; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; display: block; }
+
+        .form-input {
+            width: 100%;
+            background: var(--app-bg);
+            border: 1px solid var(--surface-border);
+            border-radius: 10px;
+            padding: 8px 10px;
+            color: var(--text-main);
+            font-size: 0.82rem;
+            font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+            outline: none;
+        }
+        .form-input:focus { border-color: var(--accent-blue); }
+
+        .btn-save-event {
+            width: 100%;
+            background: var(--accent-green);
+            border: none;
+            color: #ffffff;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+        .btn-save-event:active { transform: scale(0.985); opacity: 0.92; }
+
+        /* Calendrier */
+        .calendar-container {
+            background: var(--surface-bg);
+            border: 1px solid var(--surface-border);
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-weight: 800;
+            color: var(--text-main);
+            font-size: 0.92rem;
+        }
+
+        .cal-nav-btn {
+            background: var(--app-bg);
+            border: 1px solid var(--surface-border);
+            color: var(--text-main);
+            padding: 6px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.8rem;
+            transition: border-color 0.2s ease;
+        }
+        .cal-nav-btn:hover { border-color: var(--accent-blue); }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            text-align: center;
+        }
+
+        .calendar-day-name {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            font-weight: 700;
+            padding-bottom: 4px;
+        }
+
+        .calendar-day {
+            background: var(--app-bg);
+            border: 1px solid var(--surface-border);
+            border-radius: 8px;
+            padding: 6px 2px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+            min-height: 38px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            transition: all 0.18s ease;
+        }
+        .calendar-day:hover { border-color: var(--accent-blue); }
+        .calendar-day.empty { background: transparent; border: none; cursor: default; }
+
+        .calendar-day.has-technique {
+            border-color: #eab308;
+            background: rgba(234, 179, 8, 0.16);
+            font-weight: 800;
+        }
+        .calendar-day.has-physique-co,
+        .calendar-day.has-physique {
+            border-color: #a855f7;
+            background: rgba(168, 85, 247, 0.16);
+            font-weight: 800;
+        }
+        .calendar-day.has-perso {
+            border-color: #ef4444;
+            background: rgba(239, 68, 68, 0.16);
+            font-weight: 800;
+        }
+        .calendar-day.has-match {
+            border-color: var(--accent-green);
+            background: rgba(47, 158, 91, 0.16);
+            font-weight: 800;
+        }
+        .calendar-day.has-info {
+            border-color: #ef4444;
+            background: rgba(239, 68, 68, 0.14);
+            font-weight: 800;
+        }
+
+        .calendar-day.selected {
+            border: 2px solid var(--accent-blue) !important;
+            box-shadow: 0 0 0 2px rgba(46, 109, 180, 0.25);
+        }
+        [data-theme="dark"] .calendar-day.selected {
+            border: 2px solid #93c5fd !important;
+        }
+
+        .event-dots-container {
+            display: flex;
+            gap: 3px;
+            justify-content: center;
+            align-items: center;
+            margin-top: 3px;
+            flex-wrap: wrap;
+            max-width: 28px;
+        }
+
+        .multi-dot { width: 5px; height: 5px; border-radius: 50%; }
+        .multi-dot.match { background-color: var(--accent-green); }
+        .multi-dot.info { background-color: #ef4444; }
+        .multi-dot.technique { background-color: #eab308; }
+        .multi-dot.physique-co,
+        .multi-dot.physique { background-color: #a855f7; }
+        .multi-dot.perso { background-color: #ef4444; }
+
+        .event-count-badge {
+            font-size: 0.56rem;
+            background: rgba(46, 109, 180, 0.18);
+            color: var(--text-main);
+            padding: 1px 4px;
+            border-radius: 4px;
+            margin-top: 2px;
+            font-weight: 800;
+        }
+
+        /* Aperçu des sessions du jour */
+        .match-preview-box {
+            background: var(--surface-bg);
+            border: 1px solid var(--surface-border);
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: var(--card-shadow);
+            display: none;
+        }
+        .match-preview-box.active { display: block; }
+
+        .card-item {
+            background: var(--app-bg);
+            border: 1px solid var(--surface-border);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        .card-item:last-child { margin-bottom: 0; }
+        .card-item.card-info { border-color: #ef4444; }
+        .card-item.card-annule {
+            border-color: #ef4444;
+            background: rgba(239, 68, 68, 0.08);
+        }
+
+        .cancelled-banner-large {
+            background: rgba(220, 38, 38, 0.90);
+            color: #ffffff;
+            border: 1px solid #fca5a5;
+            border-radius: 8px;
+            padding: 6px 10px;
+            margin-bottom: 8px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            text-align: center;
+            line-height: 1.25;
+        }
+
+        .cancelled-motif-sub {
+            display: block;
+            font-size: 0.68rem;
+            font-weight: 600;
+            text-transform: none;
+            letter-spacing: 0;
+            margin-top: 2px;
+            color: #fee2e2;
+        }
+
+        .cancelled-actions-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn-edit-reason {
+            flex: 1;
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid #eab308;
+            background: rgba(234, 179, 8, 0.16);
+            color: #facc15;
+        }
+
+        .btn-cancel-event {
+            margin-top: 10px;
+            width: 100%;
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid #f87171;
+            background: rgba(239, 68, 68, 0.18);
+            color: #fca5a5;
+        }
+
+        .btn-cancel-event-inline {
+            flex: 1;
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid #34d399;
+            background: rgba(52, 211, 153, 0.18);
+            color: #6ee7b7;
+        }
+
+        .item-title {
+            font-weight: 800;
+            font-size: 0.88rem;
+            color: var(--text-main);
+            margin-bottom: 2px;
+        }
+
+        .item-sub {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .convoques-box {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed var(--surface-border);
+        }
+
+        .convoques-title {
+            font-size: 0.74rem;
+            font-weight: 800;
+            color: var(--accent-blue);
+            margin-bottom: 4px;
+        }
+        [data-theme="dark"] .convoques-title { color: #93c5fd; }
+
+        .convoque-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.72rem;
+            padding: 5px 0;
+            color: var(--text-main);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+        }
+        .convoque-row:last-child { border-bottom: none; }
+
+        .badge-present { color: var(--accent-green); font-weight: 700; }
+        [data-theme="dark"] .badge-present { color: #34d399; }
+        .badge-absent { color: #ef4444; font-weight: 700; }
+        [data-theme="dark"] .badge-absent { color: #fb7185; }
+        .badge-attente { color: var(--text-muted); font-weight: 600; }
+
+        .staff-manage-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .btn-delete-item {
+            flex: 1;
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid #ef4444;
+            background: rgba(239, 68, 68, 0.18);
+            color: #fca5a5;
+        }
+
+        /* Pied de page */
         .copyright-footer {
             margin-top: auto;
             padding: 12px 6px calc(12px + env(safe-area-inset-bottom, 0px));
@@ -269,21 +554,8 @@
             color: var(--accent-blue);
             text-decoration: underline;
             font-weight: 600;
+            cursor: default;
         }
-
-
-        /* ===== Thème sombre ===== */
-        [data-theme="dark"] {
-            --bg-outer: #050f17;
-            --app-bg: #0c1c29;
-            --text-main: #e8eef4;
-            --text-muted: #8fa3b5;
-            --surface-bg: #12283a;
-            --surface-border: #1e3a52;
-            --card-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-        }
-        [data-theme="dark"] .quick-icon { background: rgba(47, 158, 91, 0.18); }
-        [data-theme="dark"] .quick-card:active { background: #173149; }
     </style>
 </head>
 <body>
@@ -291,21 +563,12 @@
 <!-- Icônes SVG réutilisables -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
-        <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
-        <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></symbol>
-        <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.4c2.2.7 3.5 2.5 3.5 5.6"/></symbol>
-        <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></symbol>
-        <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></symbol>
         <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7M5.5 9.8V20h13V9.8M10 20v-5.5h4V20"/></symbol>
-        <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/></symbol>
-        <symbol id="i-user-plus" viewBox="0 0 24 24"><circle cx="9.5" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-6 7-6s7 2.4 7 6M19 8v6M16 11h6"/></symbol>
-        <symbol id="i-plus-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></symbol>
-        <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
         <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/></symbol>
         <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
         <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
-        <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></symbol>
-        <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3"/></symbol>
+        <symbol id="i-calendar-plus" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M12 13v6M9 16h6"/></symbol>
+        <symbol id="i-plus-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></symbol>
     </defs>
 </svg>
 
@@ -322,89 +585,113 @@
         </div>
 
         <div class="header-actions">
+            <a class="icon-btn" href="jeunes-accueil.html" aria-label="Accueil Jeunes" title="Accueil Jeunes">
+                <svg class="ico"><use href="#i-home"/></svg>
+            </a>
             <button class="icon-btn" id="themeToggleBtn" type="button" onclick="toggleTheme()" aria-label="Passer au thème clair" title="Changer de thème">
                 <svg class="ico"><use id="themeIconUse" href="#i-moon"/></svg>
             </button>
-            <a class="icon-btn" href="parametres.html" id="profileBtnContainer" aria-label="Mon compte" title="Mon compte">
+            <span class="icon-btn disabled-link" aria-disabled="true" title="Mon compte (lien désactivé)">
                 <svg class="ico"><use href="#i-user"/></svg>
-            </a>
+            </span>
         </div>
     </header>
 
-    <!-- Bannière -->
-    <section class="hero-section">
-        <img src="entete.jpg" alt="Chistera et pelote sur le fronton du Pôle Performance Cesta Punta Jeunes" class="hero-img">
-        <div class="hero-overlay">
-            <h1 class="hero-heading">Suivi et développement<br>des jeunes joueurs</h1>
-        </div>
-    </section>
-
     <!-- Contenu -->
     <main class="content-body">
-        <nav class="tiles-grid" aria-label="Navigation principale Jeunes">
-            <a href="jeunes-entrainements.html" class="action-tile tile-green">
-                <div class="tile-icon" aria-hidden="true"><svg class="ico"><use href="#i-dumbbell"/></svg></div>
-                <div class="tile-label">Entraînements</div>
-            </a>
-            <a href="jeunes-joueurs.html" class="action-tile tile-blue">
-                <div class="tile-icon" aria-hidden="true"><svg class="ico"><use href="#i-users"/></svg></div>
-                <div class="tile-label">Joueurs</div>
-            </a>
-            <a href="jeunes-match.html" class="action-tile tile-navy">
-                <div class="tile-icon" aria-hidden="true"><svg class="ico"><use href="#i-target"/></svg></div>
-                <div class="tile-label">Parties</div>
-            </a>
-            <a href="jeunes-comparaison.html" class="action-tile tile-slate">
-                <div class="tile-icon" aria-hidden="true"><svg class="ico"><use href="#i-trophy"/></svg></div>
-                <div class="tile-label">Classement</div>
-            </a>
 
-            <!-- Pôle Performance Seniors (staff uniquement) -->
-            <a href="accueil.html" onclick="localStorage.setItem('cesta_pole', 'seniors')" id="seniorsAccessCard" class="seniors-switch-card" aria-label="Aller au Pôle Performance Seniors">
-                <svg class="ico"><use href="#i-swap"/></svg>
-                <span class="seniors-label">Pôle Performance Seniors</span>
-                <svg class="ico chev"><use href="#i-chevron"/></svg>
-            </a>
-        </nav>
+        <div class="page-header-row">
+            <h1 class="section-title">Entraînements — Pôle Jeunes</h1>
+            <span class="count-badge" id="sessionsCountBadge">0 session</span>
+        </div>
 
-        <!-- Saisie rapide -->
-        <section>
-            <h2 class="section-block-title">Saisie rapide</h2>
-            <div class="quick-list">
-                <a href="ajouter-jeunejoueur.html" id="addPlayerBtn" class="quick-card">
-                    <span class="quick-icon"><svg class="ico"><use href="#i-user-plus"/></svg></span>
-                    <span class="quick-text">
-                        <span class="quick-title" style="display:block">Ajouter un joueur</span>
-                        <span class="quick-sub" style="display:block">Nouveau profil jeune</span>
-                    </span>
-                    <svg class="ico quick-chevron"><use href="#i-chevron"/></svg>
-                </a>
-                <a href="ajouter-partiejeune.html" id="addMatchBtn" class="quick-card">
-                    <span class="quick-icon"><svg class="ico"><use href="#i-plus-circle"/></svg></span>
-                    <span class="quick-text">
-                        <span class="quick-title" style="display:block">Ajouter une partie</span>
-                        <span class="quick-sub" style="display:block">Enregistrer un résultat</span>
-                    </span>
-                    <svg class="ico quick-chevron"><use href="#i-chevron"/></svg>
-                </a>
+        <!-- Actions réservées aux admins / entraîneurs -->
+        <div id="adminActionSection" style="display: none;">
+            <span class="program-btn" aria-disabled="true" title="Lien désactivé pour l'instant">
+                <svg class="ico"><use href="#i-calendar-plus"/></svg>
+                <span>Programmer un entraînement</span>
+            </span>
+
+            <button type="button" onclick="toggleEventForm()" class="btn-toggle-form">
+                <svg class="ico"><use href="#i-plus-circle"/></svg>
+                <span>Ajouter un événement / partie</span>
+            </button>
+
+            <div id="addEventCardAdmin" class="add-event-card">
+                <div class="add-event-title">Nouvel événement ou partie</div>
+
+                <div class="form-group">
+                    <input type="text" id="eventTitleInput" class="form-input" placeholder="Titre (ex: Championnat du Pays Basque...)">
+                </div>
+
+                <div class="form-row">
+                    <div>
+                        <span class="form-label">Date de début</span>
+                        <input type="date" id="eventStartDateInput" class="form-input">
+                    </div>
+                    <div>
+                        <span class="form-label">Date de fin (optionnel)</span>
+                        <input type="date" id="eventEndDateInput" class="form-input">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div>
+                        <span class="form-label">Heure de début (optionnel)</span>
+                        <input type="time" id="eventStartTimeInput" class="form-input">
+                    </div>
+                    <div>
+                        <span class="form-label">Heure de fin (optionnel)</span>
+                        <input type="time" id="eventEndTimeInput" class="form-input">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <input type="text" id="eventLieuInput" class="form-input" placeholder="Lieu (ex: St Jean de Luz)">
+                </div>
+
+                <div class="form-group">
+                    <input type="text" id="eventDescriptionInput" class="form-input" placeholder="Détail / Affiche (ex: Garcia-Basque / Garat-Laborde)">
+                </div>
+
+                <button type="button" class="btn-save-event" onclick="ajouterEvenementAdmin()">Enregistrer dans le calendrier</button>
             </div>
+        </div>
+
+        <!-- Calendrier -->
+        <section class="calendar-container" aria-label="Calendrier des entraînements jeunes">
+            <div class="calendar-header">
+                <button type="button" class="cal-nav-btn" onclick="changerMois(-1)">◀</button>
+                <span id="calendarMonthYearTitle">Mois Année</span>
+                <button type="button" class="cal-nav-btn" onclick="changerMois(1)">▶</button>
+            </div>
+
+            <div class="calendar-grid" id="calendarGrid"></div>
         </section>
 
-        <!-- Mentions légales -->
+        <!-- Sessions du jour -->
+        <section id="matchPreviewBox" class="match-preview-box" aria-label="Détails des sessions jeunes">
+            <h2 class="section-title" id="selectedDateTitle" style="margin-bottom: 10px;">Sessions du jour</h2>
+            <div id="matchPreviewContent">Sélectionnez un jour.</div>
+        </section>
+
+        <!-- Mentions légales (lien neutralisé pour l'instant) -->
         <footer class="copyright-footer">
             <div>Copyright (c) 2026 Corinne Elissalde — Pôle Performance (PPCPLUZ).</div>
             <div>Tous droits réservés. Reproduction, copie ou diffusion interdites sans autorisation écrite.</div>
-            <div><a href="Mentions-legales.html" class="legal-link-footer">Conditions d'utilisation &amp; Mentions légales</a></div>
+            <div><span class="legal-link-footer" aria-disabled="true">Conditions d'utilisation &amp; Mentions légales</span></div>
         </footer>
     </main>
 
 </div>
 
-<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+<script src="joueurs-data.js"></script>
 
-<script>
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, collection, getDocs, addDoc, doc, getDoc, updateDoc, deleteDoc, deleteField } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
     const firebaseConfig = {
         apiKey: "AIzaSyBTujsGZneEGx1_V27zgRNf9-qM9zFFHQA",
         authDomain: "ppcestapunta64500.firebaseapp.com",
@@ -415,102 +702,53 @@
         measurementId: "G-SCYGWMW7VF"
     };
 
-    if (!firebase.apps.length) {
-        firebase.initializeApp(firebaseConfig);
-    }
-    const db = firebase.firestore();
-    const auth = firebase.auth();
-
-    const ROLES_STAFF = [
-        'admin',
-        'administrateur',
-        'entraineur',
-        'entraineurplus',
-        'entraineur_plus',
-        'entraineur+',
-        'entraineur plus'
-    ];
-
-    function normaliserTexte(val) {
-        return String(val || '')
-            .toLowerCase()
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '')
-            .trim();
-    }
-
-    function estRoleStaff(role) {
-        return ROLES_STAFF.includes(normaliserTexte(role));
-    }
-
-    function appliquerVisibiliteSeniors(role) {
-        const seniorsCard = document.getElementById('seniorsAccessCard');
-        if (!seniorsCard) return;
-        seniorsCard.style.display = estRoleStaff(role) ? 'flex' : 'none';
-    }
-
-    function estCategorieJeune(userData = {}) {
-        const valeurs = [
-            userData.pole,
-            userData.categorie,
-            userData.categoriePole,
-            userData.groupe,
-            localStorage.getItem('cesta_joueur_categorie'),
-            localStorage.getItem('cesta_pole')
-        ];
-        return valeurs.some(v => normaliserTexte(v).includes('jeun'));
-    }
-
-    function verifierAccesJeunes(userData = {}) {
-        const role = userData.role || localStorage.getItem('cesta_user_role') || 'joueur';
-        appliquerVisibiliteSeniors(role);
-        if (estRoleStaff(role)) return true;
-        if (estCategorieJeune(userData)) return true;
-        window.location.href = 'accueil.html';
-        return false;
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-        appliquerVisibiliteSeniors(localStorage.getItem('cesta_user_role') || 'joueur');
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+    const authPret = new Promise(resolve => {
+        const stop = onAuthStateChanged(auth, user => { stop(); resolve(user); });
     });
+    window.authCloud = auth;
+    window.authPret = authPret;
 
-    auth.onAuthStateChanged(async (user) => {
-        if (!user) {
-            window.location.href = 'index.html';
-            return;
+    // Collections Firestore dédiées aux entraînements et notifications Jeunes
+    const COLLECTION_JEUNES_ENTRAINEMENTS = "jeunes_entrainements";
+    const COLLECTION_JEUNES_NOTIFS = "jeunes_notifications_log";
+
+    async function effacerBadgeEntrainements() {
+        localStorage.setItem('dernier_clic_jeunes_entrainements', Date.now());
+
+        if ('clearAppBadge' in navigator) {
+            try {
+                await navigator.clearAppBadge();
+            } catch (e) {
+                console.error("Erreur effacement badge :", e);
+            }
         }
 
         try {
-            const snap = await db.collection('users').doc(user.uid).get();
-            const data = snap.exists ? (snap.data() || {}) : {};
-            if (data.role) {
-                localStorage.setItem('cesta_user_role', data.role);
-            }
-            if (!verifierAccesJeunes(data)) return;
-            localStorage.setItem('cesta_pole', 'jeunes');
-        } catch (err) {
-            console.error('Erreur vérification accès jeunes :', err);
-            verifierAccesJeunes({});
-        }
-    });
-
-    window.deconnexion = async function () {
-        await auth.signOut();
-        window.location.href = 'index.html';
-    };
+            const req = indexedDB.open('BadgeStore', 1);
+            req.onupgradeneeded = () => req.result.createObjectStore('badge');
+            req.onsuccess = () => {
+                const badgeDb = req.result;
+                const tx = badgeDb.transaction('badge', 'readwrite');
+                tx.objectStore('badge').put(0, 'count');
+            };
+        } catch (e) {}
+    }
 
     /* ----- Thème clair / sombre ----- */
     const htmlElement = document.documentElement;
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
 
     function updateButtonIcon(theme) {
         const useEl = document.getElementById('themeIconUse');
-        const btn = document.getElementById('themeToggleBtn');
         if (theme === 'light') {
-            useEl.setAttribute('href', '#i-sun');
-            btn.setAttribute('aria-label', 'Passer au thème sombre');
+            if (useEl) useEl.setAttribute('href', '#i-sun');
+            themeToggleBtn.setAttribute('aria-label', 'Passer au thème sombre');
         } else {
-            useEl.setAttribute('href', '#i-moon');
-            btn.setAttribute('aria-label', 'Passer au thème clair');
+            if (useEl) useEl.setAttribute('href', '#i-moon');
+            themeToggleBtn.setAttribute('aria-label', 'Passer au thème clair');
         }
     }
 
@@ -518,13 +756,654 @@
     htmlElement.setAttribute('data-theme', savedTheme);
     updateButtonIcon(savedTheme);
 
-    function toggleTheme() {
+    window.toggleTheme = function() {
         const currentTheme = htmlElement.getAttribute('data-theme');
         const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
         htmlElement.setAttribute('data-theme', newTheme);
         localStorage.setItem('cesta_theme', newTheme);
         updateButtonIcon(newTheme);
+    };
+
+    function normaliserRole(role) {
+        return String(role || '')
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/\+/g, 'plus')
+            .replace(/[\s_-]+/g, "")
+            .trim();
     }
+
+    function estAdminOuEntraineur() {
+        const roleNorm = normaliserRole(localStorage.getItem('cesta_user_role'));
+        return ['admin', 'administrateur', 'entraineur', 'entraineurplus'].includes(roleNorm);
+    }
+
+    function estEntrainementPhysiqueOuTechnique(event) {
+        const typeEvent = getTypeOfEvent(event);
+        return ['physique', 'physique-co', 'technique'].includes(typeEvent);
+    }
+
+    function mettreAJourVisibiliteActionsAdmin() {
+        const adminSection = document.getElementById('adminActionSection');
+        if (adminSection) {
+            adminSection.style.display = estAdminOuEntraineur() ? 'block' : 'none';
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        effacerBadgeEntrainements();
+        mettreAJourVisibiliteActionsAdmin();
+        chargerCalendrierFirebase();
+    });
+
+    window.toggleEventForm = function() {
+        const card = document.getElementById('addEventCardAdmin');
+        if (card) {
+            card.style.display = (card.style.display === 'block') ? 'none' : 'block';
+        }
+    };
+
+    let currentDate = new Date();
+    let selectedDateStr = new Date().toISOString().split('T')[0];
+    let calendrierCloudEvents = [];
+
+    async function chargerCalendrierFirebase() {
+        try {
+            await authPret;
+            const entrainementsSnap = await getDocs(collection(db, COLLECTION_JEUNES_ENTRAINEMENTS));
+            calendrierCloudEvents = [];
+            entrainementsSnap.forEach((docSnap) => {
+                calendrierCloudEvents.push({ id: docSnap.id, ...docSnap.data() });
+            });
+
+            const badge = document.getElementById('sessionsCountBadge');
+            if (badge) {
+                const total = calendrierCloudEvents.length;
+                badge.textContent = `${total} ${total > 1 ? 'sessions' : 'session'}`;
+            }
+
+            renderCalendar();
+            selectCalendarDate(selectedDateStr);
+        } catch (error) {
+            console.error("Erreur chargement Firebase :", error);
+        }
+    }
+
+    function getNomUtilisateurActuel() {
+        let userEmail = (localStorage.getItem('cesta_user_email') || "").trim();
+        let userName = (localStorage.getItem('cesta_username') || localStorage.getItem('cesta_user_name') || "").trim();
+
+        let nomFinal = userName || userEmail;
+        if (typeof joueursData !== 'undefined') {
+            const jTrouve = joueursData.find(j =>
+                (j.email && userEmail && j.email.toLowerCase() === userEmail.toLowerCase()) ||
+                (j.email && userName && j.email.toLowerCase() === userName.toLowerCase()) ||
+                (userName && `${j.prenom} ${j.nom}`.toLowerCase() === userName.toLowerCase())
+            );
+            if (jTrouve) {
+                nomFinal = `${jTrouve.prenom} ${jTrouve.nom}`;
+            }
+        }
+        return nomFinal;
+    }
+
+    function estMonNom(cNom) {
+        if (!cNom) return false;
+        cNom = cNom.trim().toLowerCase();
+        let userEmail = (localStorage.getItem('cesta_user_email') || "").trim().toLowerCase();
+        let userName = (localStorage.getItem('cesta_username') || localStorage.getItem('cesta_user_name') || "").trim().toLowerCase();
+        let emailPrefix = userEmail.includes('@') ? userEmail.split('@')[0] : userEmail;
+        let monNomCanonique = getNomUtilisateurActuel().trim().toLowerCase();
+
+        return cNom === monNomCanonique ||
+               (userName && cNom === userName) ||
+               (userEmail && cNom === userEmail) ||
+               (emailPrefix && cNom === emailPrefix);
+    }
+
+    async function envoyerNotificationEntrainement(titreNotif, corpsNotif) {
+        await authPret;
+        await addDoc(collection(db, COLLECTION_JEUNES_NOTIFS), {
+            pole: "jeunes",
+            titre: titreNotif,
+            corps: corpsNotif,
+            timestamp: new Date().toISOString(),
+            url: "./jeune-entrainements.html"
+        });
+    }
+
+    window.modifierMotifAnnulation = async function(entrainementId, motifActuel = "") {
+        if (!estAdminOuEntraineur()) {
+            alert("Action réservée à l'administrateur, aux entraîneurs et aux entraîneurs+.");
+            return;
+        }
+
+        if (!entrainementId) {
+            alert("Erreur : ID de l'entraînement manquant.");
+            return;
+        }
+
+        const eventCible = calendrierCloudEvents.find(e => e.id === entrainementId);
+        if (eventCible && !estEntrainementPhysiqueOuTechnique(eventCible)) {
+            alert("La modification du motif est réservée aux entraînements physiques et techniques.");
+            return;
+        }
+
+        const nouveauMotif = prompt(
+            "Modifier la raison de l'annulation (ex: météo, blessure, manque de présents...) :",
+            motifActuel || ""
+        );
+        if (nouveauMotif === null) return;
+
+        try {
+            const docRef = doc(db, COLLECTION_JEUNES_ENTRAINEMENTS, entrainementId);
+            const motifNettoye = nouveauMotif.trim();
+
+            await authPret;
+            await updateDoc(docRef, {
+                annule: true,
+                motifAnnulation: motifNettoye ? motifNettoye : deleteField()
+            });
+
+            alert("Raison de l'annulation mise à jour.");
+            await chargerCalendrierFirebase();
+        } catch (error) {
+            console.error("Erreur lors de la modification du motif :", error);
+            alert("Erreur lors de l'enregistrement : " + error.message);
+        }
+    };
+
+    window.basculerAnnulationEntrainement = async function(entrainementId, annuleActuel) {
+        if (!estAdminOuEntraineur()) {
+            alert("Action réservée à l'administrateur, aux entraîneurs et aux entraîneurs+.");
+            return;
+        }
+
+        if (!entrainementId) {
+            alert("Erreur : ID de l'entraînement manquant.");
+            return;
+        }
+
+        const eventCible = calendrierCloudEvents.find(e => e.id === entrainementId);
+        if (eventCible && !estEntrainementPhysiqueOuTechnique(eventCible)) {
+            alert("L'annulation est réservée aux entraînements physiques et techniques.");
+            return;
+        }
+
+        const titreEvt = eventCible?.titre || eventCible?.title || "Entraînement";
+        const dateEvt = String(eventCible?.startDate || eventCible?.date || selectedDateStr || "").substring(0, 10);
+        const lieuEvt = eventCible?.lieu ? ` (${eventCible.lieu})` : "";
+
+        try {
+            const docRef = doc(db, COLLECTION_JEUNES_ENTRAINEMENTS, entrainementId);
+
+            if (!annuleActuel) {
+                const motifSaisi = prompt(
+                    "Raison de l'annulation (optionnel — ex: météo, blessure, manque de présents) :",
+                    ""
+                );
+                if (motifSaisi === null) return;
+
+                const motifNettoye = motifSaisi.trim();
+                const payload = {
+                    annule: true,
+                    annuleLe: new Date().toISOString()
+                };
+                if (motifNettoye) {
+                    payload.motifAnnulation = motifNettoye;
+                } else {
+                    payload.motifAnnulation = deleteField();
+                }
+
+                await authPret;
+                await updateDoc(docRef, payload);
+
+                const motifPourNotif = motifNettoye ? ` — Motif : ${motifNettoye}` : "";
+                await envoyerNotificationEntrainement(
+                    `Entraînement annulé : ${titreEvt}`,
+                    `Prévu le ${dateEvt}${lieuEvt}${motifPourNotif}`
+                );
+
+                alert("L'entraînement a été marqué comme ANNULÉ et la notification a été envoyée.");
+            } else {
+                const confirmer = confirm("Voulez-vous rétablir cet entraînement ?");
+                if (!confirmer) return;
+
+                await authPret;
+                await updateDoc(docRef, {
+                    annule: false,
+                    motifAnnulation: deleteField(),
+                    annuleLe: deleteField()
+                });
+
+                await envoyerNotificationEntrainement(
+                    `Entraînement rétabli : ${titreEvt}`,
+                    `Prévu le ${dateEvt}${lieuEvt}`
+                );
+
+                alert("L'entraînement a été rétabli et la notification a été envoyée.");
+            }
+
+            await chargerCalendrierFirebase();
+        } catch (error) {
+            console.error("Erreur lors de la mise à jour de l'annulation :", error);
+            alert("Erreur lors de l'enregistrement : " + error.message);
+        }
+    };
+
+    window.supprimerItemCalendrier = async function(itemId) {
+        if (!estAdminOuEntraineur()) {
+            alert("Action réservée à l'administrateur, aux entraîneurs et aux entraîneurs+.");
+            return;
+        }
+
+        const ev = calendrierCloudEvents.find(e => e.id === itemId);
+        const titreEvt = ev?.titre || ev?.title || "cet élément";
+        const isInfo = ev ? getTypeOfEvent(ev) === 'info' : false;
+        const labelType = isInfo ? "cet événement" : "cet entraînement";
+
+        const confirme = confirm(`Voulez-vous vraiment supprimer définitivement ${labelType} (« ${titreEvt} ») ?`);
+        if (!confirme) return;
+
+        try {
+            await authPret;
+            await deleteDoc(doc(db, COLLECTION_JEUNES_ENTRAINEMENTS, itemId));
+
+            const dateEvt = String(ev?.startDate || ev?.date || selectedDateStr || "").substring(0, 10);
+            await envoyerNotificationEntrainement(
+                `${isInfo ? "Événement supprimé" : "Entraînement supprimé"} : ${titreEvt}`,
+                dateEvt ? `Prévu le ${dateEvt}` : "Supprimé du calendrier"
+            );
+
+            alert("Suppression effectuée avec succès.");
+            await chargerCalendrierFirebase();
+        } catch (error) {
+            console.error("Erreur lors de la suppression :", error);
+            alert("Erreur lors de la suppression : " + error.message);
+        }
+    };
+
+    window.repondreEntrainement = async function(entrainementId, statutChoisi) {
+        let nomFinal = getNomUtilisateurActuel();
+
+        if (!nomFinal || nomFinal === "Membre" || nomFinal === "") {
+            nomFinal = prompt("Veuillez entrer votre Prénom et Nom pour enregistrer votre réponse :");
+            if (!nomFinal || nomFinal.trim() === "") {
+                alert("Action annulée : nom requis.");
+                return;
+            }
+            nomFinal = nomFinal.trim();
+        }
+
+        if (!entrainementId) {
+            alert("Erreur : ID de l'événement manquant.");
+            return;
+        }
+
+        let motifAbsence = "";
+        if (statutChoisi === 'absent') {
+            while (true) {
+                motifAbsence = prompt("Veuillez indiquer le motif de votre absence (obligatoire) :");
+                if (motifAbsence === null) {
+                    return;
+                }
+                if (motifAbsence.trim() !== "") {
+                    motifAbsence = motifAbsence.trim();
+                    break;
+                }
+                alert("Le motif est obligatoire pour signaler une absence.");
+            }
+        }
+
+        try {
+            await authPret;
+            const docRef = doc(db, COLLECTION_JEUNES_ENTRAINEMENTS, entrainementId);
+            const docSnap = await getDoc(docRef);
+
+            if (!docSnap.exists()) {
+                alert("Entraînement introuvable dans la base de données.");
+                return;
+            }
+
+            const data = docSnap.data();
+            let convoques = data.convoques || [];
+
+            convoques = convoques.filter(c => !estMonNom(c.nom));
+            convoques.push({
+                nom: nomFinal,
+                statut: statutChoisi,
+                motif: motifAbsence
+            });
+
+            await authPret;
+            await updateDoc(docRef, {
+                convoques: convoques
+            });
+
+            alert("Votre réponse a bien été enregistrée !");
+            chargerCalendrierFirebase();
+        } catch (error) {
+            console.error("Erreur lors de la mise à jour de la convocation :", error);
+            alert("Erreur lors de l'enregistrement : " + error.message);
+        }
+    };
+
+    window.ajouterEvenementAdmin = async function() {
+        const titre = document.getElementById('eventTitleInput').value.trim();
+        const startDate = document.getElementById('eventStartDateInput').value;
+        const endDate = document.getElementById('eventEndDateInput').value;
+        const heureDebut = document.getElementById('eventStartTimeInput').value;
+        const heureFin = document.getElementById('eventEndTimeInput').value;
+        const lieu = document.getElementById('eventLieuInput').value.trim();
+        const description = document.getElementById('eventDescriptionInput').value.trim();
+
+        if (!titre || !startDate) {
+            alert("Veuillez remplir au moins le titre et la date de début.");
+            return;
+        }
+
+        try {
+            await authPret;
+            await addDoc(collection(db, COLLECTION_JEUNES_ENTRAINEMENTS), {
+                pole: "jeunes",
+                type: "info",
+                titre: titre,
+                startDate: startDate,
+                endDate: endDate || startDate,
+                heureDebut: heureDebut || "",
+                heureFin: heureFin || "",
+                lieu: lieu || "St Jean de Luz",
+                description: description || "",
+                createur: "Admin",
+                createdAt: new Date().toISOString()
+            });
+
+            await envoyerNotificationEntrainement(
+                `Nouvel événement : ${titre}`,
+                `Prévu le ${startDate} (${lieu || "St Jean de Luz"})`
+            );
+
+            alert("Événement enregistré et notification envoyée !");
+
+            document.getElementById('eventTitleInput').value = "";
+            document.getElementById('eventStartDateInput').value = "";
+            document.getElementById('eventEndDateInput').value = "";
+            document.getElementById('eventStartTimeInput').value = "";
+            document.getElementById('eventEndTimeInput').value = "";
+            document.getElementById('eventLieuInput').value = "";
+            document.getElementById('eventDescriptionInput').value = "";
+            document.getElementById('addEventCardAdmin').style.display = 'none';
+
+            chargerCalendrierFirebase();
+        } catch (e) {
+            console.error("Erreur lors de l'enregistrement :", e);
+            alert("Erreur lors de l'enregistrement dans Firebase.");
+        }
+    };
+
+    function estDansLaPlage(dateStr, event) {
+        const rawStart = event.startDate || event.date || "";
+        const rawEnd = event.endDate || rawStart;
+        if (!rawStart) return false;
+
+        const start = String(rawStart).substring(0, 10);
+        const end = String(rawEnd).substring(0, 10);
+
+        return dateStr >= start && dateStr <= end;
+    }
+
+    function getTypeOfEvent(event) {
+        const typeStr = (event.type || "").toLowerCase();
+        const titleStr = (event.titre || event.title || "").toLowerCase();
+
+        if (typeStr === 'info' || typeStr === 'perso' || titleStr.includes('partie') || titleStr.includes('championnat')) {
+            return 'info';
+        }
+        if (typeStr.includes('physique') && (typeStr.includes('co') || typeStr.includes('collectif'))) {
+            return 'physique-co';
+        }
+        if (typeStr.includes('physique') || titleStr.includes('physique') || titleStr.includes('muscu')) {
+            return 'physique';
+        }
+        return 'technique';
+    }
+
+    function renderCalendar() {
+        const year = currentDate.getFullYear();
+        const month = currentDate.getMonth();
+        const moisNoms = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+        document.getElementById('calendarMonthYearTitle').innerText = `${moisNoms[month]} ${year}`;
+
+        const firstDayIndex = (new Date(year, month, 1).getDay() + 6) % 7;
+        const totalDays = new Date(year, month + 1, 0).getDate();
+        const grid = document.getElementById('calendarGrid');
+        grid.innerHTML = `
+            <div class="calendar-day-name">Lun</div><div class="calendar-day-name">Mar</div><div class="calendar-day-name">Mer</div><div class="calendar-day-name">Jeu</div><div class="calendar-day-name">Ven</div><div class="calendar-day-name">Sam</div><div class="calendar-day-name">Dim</div>
+        `;
+
+        for (let i = 0; i < firstDayIndex; i++) {
+            grid.innerHTML += `<div class="calendar-day empty"></div>`;
+        }
+
+        for (let day = 1; day <= totalDays; day++) {
+            const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            const matchingEvents = calendrierCloudEvents.filter(e => estDansLaPlage(dateStr, e));
+
+            let matchClass = '';
+            let dotsHtml = '';
+
+            if (matchingEvents.length > 0) {
+                const hasInfo = matchingEvents.some(e => getTypeOfEvent(e) === 'info');
+                const hasPhysique = matchingEvents.some(e => getTypeOfEvent(e).includes('physique'));
+                const hasTechnique = matchingEvents.some(e => getTypeOfEvent(e).includes('technique'));
+
+                if (hasInfo) matchClass = 'has-info';
+                else if (hasPhysique) matchClass = 'has-physique';
+                else if (hasTechnique) matchClass = 'has-technique';
+
+                dotsHtml = `<div class="event-dots-container">`;
+                matchingEvents.forEach(ev => {
+                    const t = getTypeOfEvent(ev);
+                    let dotClass = 'technique';
+                    if (t === 'info') dotClass = 'info';
+                    else if (t.includes('physique')) dotClass = 'physique';
+
+                    dotsHtml += `<div class="multi-dot ${dotClass}"></div>`;
+                });
+                dotsHtml += `</div>`;
+
+                if (matchingEvents.length > 2) {
+                    dotsHtml += `<span class="event-count-badge">${matchingEvents.length}</span>`;
+                }
+            }
+
+            if (dateStr === selectedDateStr) matchClass += ' selected';
+
+            grid.innerHTML += `
+                <div class="calendar-day ${matchClass}" onclick="selectCalendarDate('${dateStr}')">
+                    ${day} ${dotsHtml}
+                </div>
+            `;
+        }
+    }
+
+    window.changerMois = function(direction) {
+        currentDate.setMonth(currentDate.getMonth() + direction);
+        renderCalendar();
+    };
+
+    window.selectCalendarDate = function(dateStr) {
+        selectedDateStr = dateStr;
+        const parts = dateStr.split('-');
+
+        const matchingEvents = calendrierCloudEvents.filter(e => estDansLaPlage(dateStr, e));
+
+        matchingEvents.sort((a, b) => {
+            const dateA = a.startDate || a.date || "";
+            const dateB = b.startDate || b.date || "";
+            if (dateA !== dateB) {
+                return dateB.localeCompare(dateA);
+            }
+            const heureA = a.heureDebut || "00:00";
+            const heureB = b.heureDebut || "00:00";
+            return heureB.localeCompare(heureA);
+        });
+
+        document.getElementById('selectedDateTitle').innerText = `Sessions du ${parts[2]}/${parts[1]}/${parts[0]}`;
+
+        renderCalendar();
+
+        const previewBox = document.getElementById('matchPreviewBox');
+        const previewContent = document.getElementById('matchPreviewContent');
+
+        if (matchingEvents.length > 0) {
+            let htmlText = "";
+            matchingEvents.forEach(ev => {
+                const isInfo = ev.type === 'info' || getTypeOfEvent(ev) === 'info';
+                const estPhysOuTech = estEntrainementPhysiqueOuTechnique(ev);
+                const titreTexte = ev.titre || ev.title || "";
+                const lieuTxt = ev.lieu ? ` • ${ev.lieu}` : '';
+                const heureTxt = ev.heureDebut ? `${ev.heureDebut}` : '';
+
+                let infoBasTxt = "";
+                if (heureTxt && lieuTxt) {
+                    infoBasTxt = `${heureTxt}${lieuTxt}`;
+                } else {
+                    infoBasTxt = `${heureTxt}${ev.lieu ? ev.lieu : ''}`;
+                }
+
+                const descTxt = ev.description ? `<div style="font-size: 0.78rem; font-weight: 700; color: var(--text-main); margin-top: 4px; margin-bottom: 4px;">${ev.description}</div>` : '';
+
+                let convoquesHtml = "";
+                if (ev.convoques && Array.isArray(ev.convoques) && ev.convoques.length > 0) {
+                    let convoquesNettoyees = [];
+                    let myEntry = null;
+
+                    ev.convoques.forEach(c => {
+                        if (estMonNom(c.nom)) {
+                            if (!myEntry || (c.statut && c.statut !== 'en_attente')) {
+                                myEntry = {
+                                    nom: getNomUtilisateurActuel(),
+                                    statut: c.statut || 'en_attente',
+                                    motif: c.motif || ''
+                                };
+                            }
+                        } else {
+                            if (!convoquesNettoyees.some(existing => existing.nom.toLowerCase() === (c.nom || "").trim().toLowerCase())) {
+                                convoquesNettoyees.push(c);
+                            }
+                        }
+                    });
+
+                    if (myEntry) {
+                        convoquesNettoyees.unshift(myEntry);
+                    }
+
+                    convoquesHtml += `
+                        <div class="convoques-box">
+                            <div class="convoques-title">Convocations &amp; Statuts</div>
+                    `;
+
+                    convoquesNettoyees.forEach(c => {
+                        const isMe = estMonNom(c.nom);
+                        const statut = c.statut ? c.statut.toLowerCase().trim() : "en_attente";
+                        let statutBadge = "";
+
+                        if (isMe && !isInfo) {
+                            let badgeActuel = `<span class="badge-attente">En attente</span>`;
+                            if (statut === 'present') badgeActuel = `<span class="badge-present">Présent</span>`;
+                            else if (statut === 'absent') {
+                                const motifTxt = c.motif ? ` (${c.motif})` : '';
+                                badgeActuel = `<span class="badge-absent">Absent${motifTxt}</span>`;
+                            }
+
+                            statutBadge = `
+                                <div style="display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: flex-end;">
+                                    ${badgeActuel}
+                                    <button type="button" onclick="repondreEntrainement('${ev.id}', 'present')" style="background: rgba(47,158,91,0.16); border: 1px solid var(--accent-green); color: var(--accent-green); padding: 2px 7px; border-radius: 6px; font-size: 0.65rem; font-weight: 700; cursor: pointer;">Présent</button>
+                                    <button type="button" onclick="repondreEntrainement('${ev.id}', 'absent')" style="background: rgba(239,68,68,0.16); border: 1px solid #ef4444; color: #ef4444; padding: 2px 7px; border-radius: 6px; font-size: 0.65rem; font-weight: 700; cursor: pointer;">Absent</button>
+                                </div>
+                            `;
+                        } else {
+                            statutBadge = `<span class="badge-attente">En attente</span>`;
+                            if (statut === 'present') {
+                                statutBadge = `<span class="badge-present">Présent</span>`;
+                            } else if (statut === 'absent') {
+                                const motifTxt = c.motif ? ` (${c.motif})` : '';
+                                statutBadge = `<span class="badge-absent">Absent${motifTxt}</span>`;
+                            }
+                        }
+
+                        convoquesHtml += `
+                            <div class="convoque-row">
+                                <span>${c.nom || "Joueur"}</span>
+                                <span>${statutBadge}</span>
+                            </div>
+                        `;
+                    });
+                    convoquesHtml += `</div>`;
+                }
+
+                const estAnnule = estPhysOuTech && Boolean(ev.annule);
+                const motifAnnulationTxt = (ev.motifAnnulation || "").trim();
+                const motifEchappe = motifAnnulationTxt.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+
+                const bannerAnnuleHtml = estAnnule
+                    ? `<div class="cancelled-banner-large">Entraînement annulé${motifAnnulationTxt ? `<span class="cancelled-motif-sub">Motif : ${motifAnnulationTxt}</span>` : ""}</div>`
+                    : "";
+
+                let boutonStaffHtml = "";
+                if (estAdminOuEntraineur()) {
+                    if (estPhysOuTech) {
+                        if (estAnnule) {
+                            boutonStaffHtml += `
+                                <div class="cancelled-actions-row">
+                                    <button type="button" class="btn-edit-reason" onclick="modifierMotifAnnulation('${ev.id}', '${motifEchappe}')">Modifier le motif</button>
+                                    <button type="button" class="btn-cancel-event-inline" onclick="basculerAnnulationEntrainement('${ev.id}', true)">Rétablir</button>
+                                </div>
+                            `;
+                        } else {
+                            boutonStaffHtml += `
+                                <button type="button" class="btn-cancel-event" onclick="basculerAnnulationEntrainement('${ev.id}', false)">Annuler l'entraînement</button>
+                            `;
+                        }
+                    }
+
+                    const libelleSuppr = isInfo ? "Supprimer l'événement" : "Supprimer l'entraînement";
+                    boutonStaffHtml += `
+                        <div class="staff-manage-row">
+                            <button type="button" class="btn-delete-item" onclick="supprimerItemCalendrier('${ev.id}')">${libelleSuppr}</button>
+                        </div>
+                    `;
+                }
+
+                const classesCarte = [
+                    "card-item",
+                    isInfo ? "card-info" : "",
+                    estAnnule ? "card-annule" : ""
+                ].filter(Boolean).join(" ");
+
+                htmlText += `
+                    <div class="${classesCarte}">
+                        ${bannerAnnuleHtml}
+                        <div class="item-title">${isInfo ? 'Événement : ' : ''}${titreTexte}</div>
+                        ${descTxt}
+                        ${infoBasTxt ? `<div class="item-sub">${infoBasTxt}</div>` : ''}
+                        ${convoquesHtml}
+                        ${boutonStaffHtml}
+                    </div>
+                `;
+            });
+            previewContent.innerHTML = htmlText;
+            previewBox.classList.add('active');
+        } else {
+            previewContent.innerHTML = `<div style="font-size: 0.78rem; color: var(--text-muted);">Aucun événement prévu ce jour-là.</div>`;
+            previewBox.classList.add('active');
+        }
+    };
+
+    chargerCalendrierFirebase();
 </script>
 
 </body>
