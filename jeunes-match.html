@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Pôle Performance Jeunes - Compétitions</title>
+
+    <!-- Configuration PWA (Progressive Web App) -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0b2e46">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Pôle Performance Jeunes">
+    <link rel="apple-touch-icon" href="pole.png">
+
+    <!-- Police Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-outer: #eef2f6;
+            --app-bg: #ffffff;
+            --navy: #0b2e46;
+            --navy-deep: #071d2e;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --surface-bg: #ffffff;
+            --surface-border: #e2e8f0;
+            --accent-green: #2f9e5b;
+            --accent-blue: #2e6db4;
+            --card-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+        }
+
+        [data-theme="dark"] {
+            --bg-outer: #050f17;
+            --app-bg: #0c1c29;
+            --text-main: #e8eef4;
+            --text-muted: #8fa3b5;
+            --surface-bg: #12283a;
+            --surface-border: #1e3a52;
+            --card-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100vh;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-outer);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+
+        .mobile-container {
+            position: relative;
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            background: var(--app-bg);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 24px rgba(15, 23, 42, 0.10);
+        }
+
+        svg.ico {
+            width: 1em;
+            height: 1em;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+
+        /* ===== En-tête ===== */
+        .top-header {
+            position: relative;
+            z-index: 30;
+            background: var(--navy);
+            color: #ffffff;
+            padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .brand-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+        .logo-img { height: 40px; width: auto; object-fit: contain; flex-shrink: 0; }
+
+        .brand-title { font-size: 0.98rem; font-weight: 800; line-height: 1.15; }
+        .brand-subtitle { font-size: 0.74rem; font-weight: 600; color: #93c5fd; line-height: 1.2; }
+
+        .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.10);
+            color: #ffffff;
+            font-size: 1.15rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            cursor: pointer;
+            padding: 0;
+        }
+        .icon-btn:active { background: rgba(255, 255, 255, 0.22); }
+
+        /* ===== Contenu ===== */
+        .content-body {
+            padding: 16px 16px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .section-title {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin: 0;
+        }
+
+        .total-parties {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .total-parties .comp-count-badge { margin-left: 4px; }
+
+        /* Liste des compétitions */
+        .comp-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .comp-card {
+            background: var(--surface-bg);
+            border: 1px solid var(--surface-border);
+            border-radius: 14px;
+            padding: 14px 16px;
+            color: var(--text-main);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.15s ease, border-color 0.2s ease;
+        }
+        .comp-card:active { transform: scale(0.985); }
+        .comp-card:hover { border-color: var(--accent-blue); }
+
+        .comp-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .comp-count-badge {
+            font-size: 0.75rem;
+            background: rgba(46, 109, 180, 0.14);
+            color: var(--accent-blue);
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        [data-theme="dark"] .comp-count-badge {
+            background: rgba(147, 197, 253, 0.14);
+            color: #93c5fd;
+        }
+
+        .comp-arrow {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        /* Pastille de non-lu */
+        .unread-dot {
+            width: 9px;
+            height: 9px;
+            background-color: #ef4444;
+            border-radius: 50%;
+            display: none;
+            box-shadow: 0 0 8px #ef4444;
+            margin-left: 2px;
+            flex-shrink: 0;
+        }
+        .unread-dot.active { display: inline-block; }
+
+        /* Bouton d'ajout rapide et formulaire admin */
+        .action-add-btn {
+            background: var(--accent-green);
+            border: none;
+            color: #ffffff;
+            padding: 12px 16px;
+            border-radius: 14px;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.86rem;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.15s ease, opacity 0.15s ease;
+            width: 100%;
+        }
+        .action-add-btn:active { transform: scale(0.98); opacity: 0.92; }
+
+        .quick-form-card {
+            background: var(--surface-bg);
+            border: 1px solid var(--accent-blue);
+            border-radius: 16px;
+            padding: 16px;
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: var(--card-shadow);
+        }
+        .quick-form-card.active { display: flex; }
+
+        .quick-form-title {
+            font-weight: 800;
+            font-size: 0.92rem;
+            color: var(--accent-blue);
+        }
+        [data-theme="dark"] .quick-form-title { color: #93c5fd; }
+
+        .form-group { display: flex; flex-direction: column; gap: 4px; }
+        .form-group label {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .form-group input, .form-group select {
+            background: var(--app-bg);
+            border: 1px solid var(--surface-border);
+            border-radius: 10px;
+            padding: 9px 12px;
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--accent-blue);
+            outline: none;
+        }
+        [data-theme="dark"] .form-group select option {
+            background: #0c1c29;
+            color: #e8eef4;
+        }
+
+        .submit-btn {
+            background: var(--accent-blue);
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            padding: 11px;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.86rem;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            margin-top: 4px;
+        }
+        .submit-btn:hover { opacity: 0.92; }
+
+        /* Pied de page */
+        .copyright-footer {
+            margin-top: auto;
+            padding: 12px 6px calc(12px + env(safe-area-inset-bottom, 0px));
+            text-align: center;
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+        .legal-link-footer {
+            display: inline-block;
+            margin-top: 4px;
+            color: var(--accent-blue);
+            text-decoration: underline;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Icônes SVG réutilisables -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+        <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7M5.5 9.8V20h13V9.8M10 20v-5.5h4V20"/></symbol>
+        <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/></symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+        <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    </defs>
+</svg>
+
+<div class="mobile-container">
+
+    <!-- En-tête -->
+    <header class="top-header">
+        <div class="brand-left">
+            <img src="logoce.png" alt="Logo Pôle Performance Cesta Punta" class="logo-img" onerror="this.style.display='none'">
+            <div>
+                <div class="brand-title">Pôle Jeunes</div>
+                <div class="brand-subtitle">Cesta Punta • SJDL</div>
+            </div>
+        </div>
+
+        <div class="header-actions">
+            <a href="jeunes-accueil.html" class="icon-btn" aria-label="Retour Accueil Jeunes" title="Accueil Jeunes">
+                <svg class="ico"><use href="#i-home"/></svg>
+            </a>
+            <button class="icon-btn" id="themeToggleBtn" type="button" onclick="toggleTheme()" aria-label="Passer au thème clair" title="Changer de thème">
+                <svg class="ico"><use id="themeIconUse" href="#i-moon"/></svg>
+            </button>
+            <a href="parametres.html" class="icon-btn" aria-label="Mon compte" title="Mon compte">
+                <svg class="ico"><use href="#i-user"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <!-- Contenu -->
+    <main class="content-body">
+
+        <!-- Bouton d'ajout rapide (Réservé strictement à l'admin) -->
+        <button type="button" class="action-add-btn admin-only" id="toggleFormBtn" onclick="toggleQuickForm()" style="display: none;">
+            ➕ Ajouter une partie (Sans stats)
+        </button>
+
+        <!-- Formulaire d'ajout rapide avec choix de la compétition et titre -->
+        <div class="quick-form-card admin-only" id="quickFormCard" style="display: none;">
+            <div class="quick-form-title">Ajouter une partie &amp; Vidéo</div>
+            <div class="form-group">
+                <label>Sélectionner la Compétition</label>
+                <select id="qCompetition">
+                    <option value="All Stars">All Stars</option>
+                    <option value="Cesta de Nadau">Cesta de Nadau</option>
+                    <option value="Cesta Pau Cup">Cesta Pau Cup</option>
+                    <option value="Championnat de France">Championnat de France</option>
+                    <option value="Championnat du Pays Basque">Championnat du Pays Basque</option>
+                    <option value="Gant d'Or de Biarritz">Gant d'Or de Biarritz</option>
+                    <option value="Internationaux de St Jean de Luz">Internationaux de St Jean de Luz</option>
+                    <option value="Jai Alai League">Jai Alai League</option>
+                    <option value="Mondial">Mondial</option>
+                    <option value="Pôle">Pôle</option>
+                    <option value="Summer League">Summer League</option>
+                    <option value="Winter Series">Winter Series</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Titre de la partie (Optionnel)</label>
+                <input type="text" id="qTitre" placeholder="Ex: Finale, Demi-finale, Poule A...">
+            </div>
+            <div class="form-group">
+                <label>Date (Format JJ-MM-AAAA)</label>
+                <input type="text" id="qDate" placeholder="Ex: 15-06-2026">
+            </div>
+            <div class="form-group">
+                <label>Heure</label>
+                <input type="time" id="qHeure">
+            </div>
+            <div class="form-group">
+                <label>Lieu</label>
+                <input type="text" id="qLieu" placeholder="Ex: Fronton Jai Alai">
+            </div>
+            <div class="form-group">
+                <label>Joueurs / Équipes (Optionnel)</label>
+                <input type="text" id="qJoueurs" placeholder="Ex: Erkiaga - Lopez vs Olharan - Basque">
+            </div>
+            <div class="form-group">
+                <label>Score (Optionnel)</label>
+                <input type="text" id="qScore" placeholder="Ex: 15-12 / 10-08">
+            </div>
+            <div class="form-group">
+                <label>Lien Vidéo (URL)</label>
+                <input type="url" id="qVideo" placeholder="https://youtube.com/...">
+            </div>
+            <button type="button" class="submit-btn" onclick="saveQuickMatch()">Enregistrer dans Firebase</button>
+        </div>
+
+        <div class="section-header">
+            <h1 class="section-title">Compétitions</h1>
+            <div class="total-parties">Parties :<span class="comp-count-badge" id="count-total">-</span></div>
+        </div>
+
+        <div class="comp-grid">
+            <a href="all-star.html" class="comp-card" onclick="marquerClicCompetition('All Stars')">
+                <div class="comp-left">
+                    <span class="comp-count-badge" id="count-all-star">-</span>
+                    <span>🏆 All Stars Quinielas</span>
+                    <span class="unread-dot" id="dot-All Stars"></span>
+                </div>
+                <span class="comp-arrow" aria-hidden="true"><svg class="ico"><use href="#i-chevron"/></svg></span>
+            </a>
+            <a href="nadau.html" class="comp-card" onclick="marquerClicCompetition('Cesta de Nadau')">
+                <div class="comp-left">
+                    <span class="comp-count-badge" id="count-nadau">-</span>
+                    <span>🏆 Cesta de Nadau</span>
+                    <span class="unread-dot" id="dot-Cesta de Nadau"></span>
+                </div>
+                <span class="comp-arrow" aria-hidden="true"><svg class="ico"><use href="#i-chevron"/></svg></span>
+            </a>
+            <a href="pau-cup.html" class="comp-card" onclick="marquerClicCompetition('Cesta Pau Cup')">
+                <div class="comp-left">
+                    <span class="comp-count-badge" id="count-pau-cup">-</span>
+                    <span>🏆 Cesta Pau Cup</span>
+                    <span class="unread-dot" id="dot-Cesta Pau Cup"></span>
+                </div>
+                <span class="comp-arrow" aria-hidden="true"><svg class="ico"><use href="#i-chevron"/></svg></span>
+            </a>
+            <a href="championnat.html" class="comp-card" onclick="marquerClicCompetition('Championnat de France')">
+                <div class="comp-left">
+                    <span class="comp-count-badge" id="count-championnat">-</span>
+                    <span>🏆 Championnat de France</span>
+                    <span class="unread-dot" id="dot-Championnat de France"></span>
+                </div>
+                <span class="comp-arrow" aria-hidden="true"><svg class="ico"><use href="#i-chevron"/></svg></span>
+            </a>
+            <a href="championnatpb.html" class="comp-card" onclick="marquerClicCompetition('Championnat du Pays Basque')">
+                <div class="comp-left">
+                    <span class="comp-count-badge" id="count-championnatpb">-</span>
+                    <span>🏆 Championnat du Pays Basque</span>
+                    <span class="unread-dot" id="dot-Championnat du Pays Basque"></span>
+                </div>
+                <span class="comp-arrow" aria-hidden="true"><svg class="ico"><use href="#i-chevron"/></svg></span>
+            </a>
+            <a href="gant-dor.html" class="comp-card" onclick="marquerClicCompetition('Gant d\'Or de Biarritz')">
+                <div class="comp-left">
+                    <span class="comp-count-badge" id="count-gant-dor">-</span>
+                    <span>🏆 Gant d'Or de Biarritz</span>
+                    <span class="unread-dot" id="dot-Gant d'Or de Biarritz"></span>
+                </div>
+                <span class="comp-arrow" aria-hidden="true"><svg class="ico"><use href="#i-chevron"/></svg></span>
+            </a>
+            <a href="internationaux.html" class="comp-card" onclick="marquerClicCompetition('Internationaux de St Jean de Luz')">
+                <div class="comp-left">
+                    <span class="comp-count-badge" id="count-internationaux">-</span>
+                    <span>🏆 Internationaux de St Jean de Luz</span>
+                    <span class="unread-dot" id="dot-Internationaux de St Jean de Luz"></span>
+                </div>
+                <span class="comp-arrow" aria-hidden="true"><svg class="ico"><use href="#i-chevron"/></svg></span>
+            </a>
+            <a href="jai-alai.html" class="comp-card" onclick="marquerClicCompetition('Jai Alai League')">
+                <div class="comp-left">
+                    <span class="comp-count-badge" id="count-jai-alai">-</span>
+                    <span>🏆 Jai Alai League</span>
+                    <span class="unread-dot" id="dot-Jai Alai League"></span>
+                </div>
+                <span class="comp-arrow" aria-hidden="true"><svg class="ico"><use href="#i-chevron"/></svg></span>
+            </a>
+            <a href="mondial.html" class="comp-card" onclick="marquerClicCompetition('Mondial')">
+                <div class="comp-left">
+                    <span class="comp-count-badge" id="count-mondial">-</span>
+                    <span>🏆 Mondial</span>
+                    <span class="unread-dot" id="dot-Mondial"></span>
+                </div>
+                <span class="comp-arrow" aria-hidden="true"><svg class="ico"><use href="#i-chevron"/></svg></span>
+            </a>
+            <a href="pole.html" class="comp-card" onclick="marquerClicCompetition('Pôle')">
+                <div class="comp-left">
+                    <span class="comp-count-badge" id="count-pole">-</span>
+                    <span>🏆 Pôle</span>
+                    <span class="unread-dot" id="dot-Pôle"></span>
+                </div>
+                <span class="comp-arrow" aria-hidden="true"><svg class="ico"><use href="#i-chevron"/></svg></span>
+            </a>
+            <a href="summer-league.html" class="comp-card" onclick="marquerClicCompetition('Summer League')">
+                <div class="comp-left">
+                    <span class="comp-count-badge" id="count-summer-league">-</span>
+                    <span>🏆 Summer League</span>
+                    <span class="unread-dot" id="dot-Summer League"></span>
+                </div>
+                <span class="comp-arrow" aria-hidden="true"><svg class="ico"><use href="#i-chevron"/></svg></span>
+            </a>
+            <a href="winter-series.html" class="comp-card" onclick="marquerClicCompetition('Winter Series')">
+                <div class="comp-left">
+                    <span class="comp-count-badge" id="count-winter-series">-</span>
+                    <span>🏆 Winter Series</span>
+                    <span class="unread-dot" id="dot-Winter Series"></span>
+                </div>
+                <span class="comp-arrow" aria-hidden="true"><svg class="ico"><use href="#i-chevron"/></svg></span>
+            </a>
+        </div>
+
+        <!-- Mentions légales -->
+        <footer class="copyright-footer">
+            <div>Copyright (c) 2026 Corinne Elissalde — Pôle Performance (PPCPLUZ).</div>
+            <div>Tous droits réservés. Reproduction, copie ou diffusion interdites sans autorisation écrite.</div>
+            <div><a href="Mentions-legales.html" class="legal-link-footer">Conditions d'utilisation &amp; Mentions légales</a></div>
+        </footer>
+    </main>
+
+</div>
+
+<!-- Firebase SDK Compat -->
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+
+<script>
+    // Enregistre le moment du clic sur une compétition spécifique
+    window.marquerClicCompetition = function(nomCompetition) {
+        localStorage.setItem('dernier_clic_comp_' + nomCompetition, Date.now());
+    };
+
+    // --- EFFACEMENT DE LA PASTILLE SUR L'ICÔNE DU TÉLÉPHONE ET MAJ DU CLIC GLOBAL ---
+    async function effacerBadgeMatchs() {
+        localStorage.setItem('dernier_clic_matchs', Date.now());
+
+        if ('clearAppBadge' in navigator) {
+            try {
+                await navigator.clearAppBadge();
+            } catch (e) {
+                console.error("Erreur effacement badge :", e);
+            }
+        }
+
+        try {
+            const req = indexedDB.open('BadgeStore', 1);
+            req.onupgradeneeded = () => req.result.createObjectStore('badge');
+            req.onsuccess = () => {
+                const badgeDb = req.result;
+                const tx = badgeDb.transaction('badge', 'readwrite');
+                tx.objectStore('badge').put(0, 'count');
+            };
+        } catch (e) {}
+    }
+
+    // Gestion du thème clair / sombre
+    const htmlElement = document.documentElement;
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+
+    function updateButtonIcon(theme) {
+        const useEl = document.getElementById('themeIconUse');
+        if (theme === 'light') {
+            if (useEl) useEl.setAttribute('href', '#i-sun');
+            themeToggleBtn.setAttribute('aria-label', 'Passer au thème sombre');
+        } else {
+            if (useEl) useEl.setAttribute('href', '#i-moon');
+            themeToggleBtn.setAttribute('aria-label', 'Passer au thème clair');
+        }
+    }
+
+    const savedTheme = localStorage.getItem('cesta_theme') || 'dark';
+    htmlElement.setAttribute('data-theme', savedTheme);
+    updateButtonIcon(savedTheme);
+
+    function toggleTheme() {
+        const currentTheme = htmlElement.getAttribute('data-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        htmlElement.setAttribute('data-theme', newTheme);
+        localStorage.setItem('cesta_theme', newTheme);
+        updateButtonIcon(newTheme);
+    }
+
+    function normaliserRole(role) {
+        return String(role || '')
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/[\s_-]+/g, '')
+            .trim();
+    }
+
+    function estAdminActif() {
+        const roleActif = localStorage.getItem('cesta_current_role') || localStorage.getItem('cesta_user_role') || '';
+        const norm = normaliserRole(roleActif);
+        return norm === 'admin' || norm === 'administrateur';
+    }
+
+    function appliquerAccesAdmin() {
+        const isAdmin = estAdminActif();
+        const toggleBtn = document.getElementById('toggleFormBtn');
+        const formCard = document.getElementById('quickFormCard');
+
+        if (toggleBtn) {
+            toggleBtn.style.display = isAdmin ? 'flex' : 'none';
+        }
+        if (formCard && !isAdmin) {
+            formCard.classList.remove('active');
+            formCard.style.display = 'none';
+        }
+    }
+
+    // Gestion des rôles et effacement du badge au chargement
+    document.addEventListener("DOMContentLoaded", () => {
+        effacerBadgeMatchs();
+        appliquerAccesAdmin();
+        chargerCompteursMatchs();
+    });
+
+    // Afficher / Masquer le formulaire rapide (réservé à l'admin)
+    function toggleQuickForm() {
+        if (!estAdminActif()) return;
+        const formCard = document.getElementById('quickFormCard');
+        if (!formCard) return;
+        const vaAfficher = !formCard.classList.contains('active');
+        formCard.classList.toggle('active', vaAfficher);
+        formCard.style.display = vaAfficher ? 'flex' : 'none';
+    }
+
+    // Initialisation Firebase
+    const firebaseConfig = {
+        apiKey: "AIzaSyBTujsGZneEGx1_V27zgRNf9-qM9zFFHQA",
+        authDomain: "ppcestapunta64500.firebaseapp.com",
+        projectId: "ppcestapunta64500",
+        storageBucket: "ppcestapunta64500.firebasestorage.app",
+        messagingSenderId: "80945272911",
+        appId: "1:80945272911:web:154437e054b190e7ebb23a",
+        measurementId: "G-SCYGWMW7VF"
+    };
+    if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+    }
+    const db = firebase.firestore();
+
+    // Attend que Firebase ait restauré la session de l'utilisateur avant toute lecture/écriture
+    const authPret = new Promise(resolve => {
+        const stop = firebase.auth().onAuthStateChanged(user => { stop(); resolve(user); });
+    });
+
+    function extraireTimestampMatch(data) {
+        const raw = data.timestamp || data.createdAt || data.dateAjout;
+        if (raw) {
+            if (raw.toMillis) return raw.toMillis();
+            if (raw.toDate) return raw.toDate().getTime();
+            const parsed = new Date(raw).getTime();
+            if (!isNaN(parsed)) return parsed;
+        }
+        if (data.date && typeof data.date === 'string') {
+            const clean = data.date.replace(/-/g, '/').split('/');
+            if (clean.length === 3 && clean[2].length === 4) {
+                return new Date(Number(clean[2]), Number(clean[1]) - 1, Number(clean[0]), 23, 59, 59).getTime();
+            }
+            const d = new Date(data.date).getTime();
+            if (!isNaN(d)) return d;
+        }
+        return 0;
+    }
+
+    function normaliserNomCompetition(nom) {
+        return String(nom || '')
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/['’]/g, "")
+            .trim();
+    }
+
+    // Fonction pour compter les parties et afficher les pastilles rouges par compétition
+    function chargerCompteursMatchs() {
+        const competitionsMap = {
+            "Winter Series": { countId: "count-winter-series", dotId: "dot-Winter Series" },
+            "Gant d'Or de Biarritz": { countId: "count-gant-dor", dotId: "dot-Gant d'Or de Biarritz" },
+            "Cesta Pau Cup": { countId: "count-pau-cup", dotId: "dot-Cesta Pau Cup" },
+            "Internationaux de St Jean de Luz": { countId: "count-internationaux", dotId: "dot-Internationaux de St Jean de Luz" },
+            "Jai Alai League": { countId: "count-jai-alai", dotId: "dot-Jai Alai League" },
+            "Championnat de France": { countId: "count-championnat", dotId: "dot-Championnat de France" },
+            "Championnat du Pays Basque": { countId: "count-championnatpb", dotId: "dot-Championnat du Pays Basque" },
+            "All Stars": { countId: "count-all-star", dotId: "dot-All Stars" },
+            "Summer League": { countId: "count-summer-league", dotId: "dot-Summer League" },
+            "Pôle": { countId: "count-pole", dotId: "dot-Pôle" },
+            "Mondial": { countId: "count-mondial", dotId: "dot-Mondial" },
+            "Cesta de Nadau": { countId: "count-nadau", dotId: "dot-Cesta de Nadau" }
+        };
+
+        Object.keys(competitionsMap).forEach(comp => {
+            if (!localStorage.getItem('dernier_clic_comp_' + comp)) {
+                localStorage.setItem('dernier_clic_comp_' + comp, Date.now());
+            }
+        });
+
+        let docsMatchs = [];
+        let docsRapides = [];
+
+        function recalculerUI() {
+            let compteurs = {};
+            let dernieresDatesComp = {};
+
+            Object.keys(competitionsMap).forEach(comp => {
+                compteurs[comp] = 0;
+                dernieresDatesComp[comp] = 0;
+            });
+
+            [...docsMatchs, ...docsRapides].forEach(doc => {
+                const data = doc.data();
+                if (!data.competition) return;
+
+                const compNorm = normaliserNomCompetition(data.competition);
+                const compCle = Object.keys(competitionsMap).find(
+                    c => normaliserNomCompetition(c) === compNorm
+                );
+
+                if (compCle) {
+                    compteurs[compCle]++;
+                    const timeVal = extraireTimestampMatch(data);
+                    if (timeVal > dernieresDatesComp[compCle]) {
+                        dernieresDatesComp[compCle] = timeVal;
+                    }
+                }
+            });
+
+            const totalEl = document.getElementById('count-total');
+            if (totalEl) {
+                totalEl.textContent = Object.values(compteurs).reduce((somme, n) => somme + n, 0);
+            }
+
+            for (let [comp, config] of Object.entries(competitionsMap)) {
+                const badgeEl = document.getElementById(config.countId);
+                if (badgeEl) {
+                    badgeEl.textContent = compteurs[comp];
+                }
+
+                const dotEl = document.getElementById(config.dotId);
+                if (dotEl) {
+                    const dernierClic = Number(localStorage.getItem('dernier_clic_comp_' + comp) || 0);
+                    if (dernieresDatesComp[comp] > dernierClic) {
+                        dotEl.classList.add('active');
+                    } else {
+                        dotEl.classList.remove('active');
+                    }
+                }
+            }
+        }
+
+        authPret.then(() => {
+            db.collection("matchs").onSnapshot((snap) => {
+                docsMatchs = snap.docs;
+                recalculerUI();
+            }, (err) => console.error("Erreur matchs :", err));
+
+            db.collection("parties_rapides").onSnapshot((snap) => {
+                docsRapides = snap.docs;
+                recalculerUI();
+            }, (err) => console.error("Erreur parties_rapides :", err));
+        });
+    }
+
+    // Enregistrer une partie rapide liée à la compétition sélectionnée dans Firebase avec le titre
+    async function saveQuickMatch() {
+        if (!estAdminActif()) {
+            alert("Action réservée à l'administrateur.");
+            return;
+        }
+
+        const competition = document.getElementById('qCompetition').value;
+        const titre = document.getElementById('qTitre').value.trim();
+        const dateInput = document.getElementById('qDate').value.trim();
+        const heure = document.getElementById('qHeure').value;
+        const lieu = document.getElementById('qLieu').value.trim();
+        const joueurs = document.getElementById('qJoueurs').value.trim();
+        const score = document.getElementById('qScore').value.trim();
+        const videoUrl = document.getElementById('qVideo').value.trim();
+
+        let dateFormatee = dateInput.replace(/-/g, '/');
+
+        try {
+            await authPret;
+            await db.collection("parties_rapides").add({
+                competition: competition,
+                titre: titre || "",
+                date: dateFormatee || "",
+                heure: heure || "",
+                lieu: lieu || "Fronton",
+                joueurs: joueurs || "",
+                score: score || "",
+                videoUrl: videoUrl || "",
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            });
+
+            await db.collection("notifications_log").add({
+                titre: `🎯 Nouvelle partie : ${competition}`,
+                corps: `${titre ? titre + ' - ' : ''}${joueurs ? joueurs : competition} (${dateFormatee || 'Aujourd\'hui'})`,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+                url: "./jeunes-match.html"
+            });
+
+            alert("Partie ajoutée avec succès à la compétition " + competition + " et notification envoyée !");
+
+            document.getElementById('qTitre').value = '';
+            document.getElementById('qDate').value = '';
+            document.getElementById('qHeure').value = '';
+            document.getElementById('qLieu').value = '';
+            document.getElementById('qJoueurs').value = '';
+            document.getElementById('qScore').value = '';
+            document.getElementById('qVideo').value = '';
+            toggleQuickForm();
+        } catch (error) {
+            console.error("Erreur lors de l'ajout : ", error);
+            alert("Erreur lors de l'enregistrement.");
+        }
+    }
+</script>
+</body>
+</html>
