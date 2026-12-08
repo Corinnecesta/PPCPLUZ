@@ -805,7 +805,8 @@
             }
         }
     
-.player-card[data-peu-parties="true"]{display:none !important}
+.player-card[data-peu-parties="true"],
+.player-card:not([data-est-pole="true"]){display:none !important}
 </style>
 </head>
 <body>
@@ -1129,7 +1130,9 @@
         gridAvants.innerHTML = '';
         gridArrieres.innerHTML = '';
 
-        listeJoueurs.forEach(joueur => {
+        listeJoueurs
+            .filter(joueur => Boolean(joueur.estDuPole))
+            .forEach(joueur => {
             const joueurId = joueur.id || joueur.firebaseId || joueur.docId;
             const posteLower = (joueur.poste || joueur.specialite || "").toLowerCase();
             const estAvant = posteLower.includes('avant');
@@ -1630,7 +1633,7 @@
     }
 
     function calculerToutesLesStatsJoueurs() {
-        const listeJoueurs = window.tousLesJoueursFusionnes || [];
+        const listeJoueurs = (window.tousLesJoueursFusionnes || []).filter(j => Boolean(j.estDuPole));
         if (!listeJoueurs.length) return;
 
         const listAvants = [];
