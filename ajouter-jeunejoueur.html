@@ -117,7 +117,9 @@
             <div class="form-group">
                 <label>Catégorie de classement</label>
                 <select id="playerCategorie" class="form-control" required>
-                    <option value="pole" selected>Pôle Performance</option>
+                    <option value="jeunes" selected>Jeunes</option>
+                    <option value="autres_jeunes">Autres jeunes</option>
+                    <option value="pole">Pôle Performance</option>
                     <option value="autres">Autres joueurs / Remplaçants</option>
                 </select>
             </div>
@@ -168,6 +170,17 @@
         localStorage.setItem('cesta_theme', newTheme);
         themeToggleBtn.innerHTML = (newTheme === 'light') ? '☀️' : '🌙';
     }
+
+    // Adapter la catégorie par défaut si l'utilisateur change de pôle
+    const poleSelect = document.getElementById('playerPole');
+    const categorieSelect = document.getElementById('playerCategorie');
+    poleSelect.addEventListener('change', () => {
+        if (poleSelect.value === 'jeunes') {
+            categorieSelect.value = 'jeunes';
+        } else if (categorieSelect.value === 'jeunes' || categorieSelect.value === 'autres_jeunes') {
+            categorieSelect.value = 'pole';
+        }
+    });
 
     // Vérification des droits d'accès restreinte uniquement à l'admin
     function verifierAcces() {
