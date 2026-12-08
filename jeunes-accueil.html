@@ -82,15 +82,39 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
+            gap: 8px;
         }
 
-        .brand-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .brand-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            min-width: 0;
+        }
 
         .logo-img { height: 40px; width: auto; object-fit: contain; flex-shrink: 0; }
 
-        .brand-title { font-size: 0.98rem; font-weight: 800; line-height: 1.15; }
-        .brand-subtitle { font-size: 0.74rem; font-weight: 600; color: #93c5fd; line-height: 1.2; }
+        .brand-heading-group {
+            flex: 1;
+            min-width: 0;
+            text-align: center;
+        }
+
+        .brand-title {
+            font-size: 0.98rem;
+            font-weight: 800;
+            line-height: 1.15;
+            white-space: nowrap;
+        }
+
+        .brand-subtitle {
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: #93c5fd;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
 
         .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
@@ -315,7 +339,7 @@
     <header class="top-header">
         <div class="brand-left">
             <img src="logoce.png" alt="Logo Pôle Performance Cesta Punta" class="logo-img" onerror="this.style.display='none'">
-            <div>
+            <div class="brand-heading-group">
                 <div class="brand-title">Pôle Jeunes</div>
                 <div class="brand-subtitle">Cesta Punta • SJDL</div>
             </div>
