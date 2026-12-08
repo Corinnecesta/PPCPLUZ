@@ -26,6 +26,19 @@
         
         .player-info-left { display: flex; align-items: center; gap: 12px; }
         .player-photo { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-color); background: rgba(0,0,0,0.2); }
+        .player-avatar-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: 2px solid var(--accent-color);
+            background: rgba(23, 184, 144, 0.12);
+            color: var(--accent-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
 
         .player-name { font-weight: bold; font-size: 0.9rem; margin-bottom: 2px; color: var(--container-text); }
         .player-club { font-size: 0.75rem; color: var(--text-muted); }
@@ -198,6 +211,21 @@
         return false;
     }
 
+    function genererAvatarJoueur(joueurObj = {}) {
+        const photoValide = String(joueurObj.photo || '').trim();
+        const estLogoParDefaut = !photoValide || photoValide.toLowerCase().includes('logoce');
+        const altTexte = `${joueurObj.nom || ''} ${joueurObj.prenom || ''}`.trim() || 'Joueur';
+
+        if (estLogoParDefaut) {
+            return `<div class="player-avatar-icon" aria-label="${altTexte}">👤</div>`;
+        }
+
+        return `
+            <img src="${photoValide}" alt="${altTexte}" class="player-photo"
+                 onerror="this.outerHTML='<div class=\\'player-avatar-icon\\' aria-label=\\'${altTexte.replace(/'/g, '')}\\'>👤</div>'">
+        `;
+    }
+
     function renderPlayers(list) {
         const container = document.getElementById('playersContainer');
         container.innerHTML = '';
@@ -215,7 +243,7 @@
 
             card.innerHTML = `
                 <div class="player-info-left">
-                    <img src="${joueur.photo || 'logoce.png'}" alt="${joueur.nom}" class="player-photo" onerror="this.src='logoce.png'">
+                    ${genererAvatarJoueur(joueur)}
                     <div>
                         <div class="player-name">${joueur.nom || ''} ${joueur.prenom || ''}</div>
                         <div class="player-club">${joueur.club || ''} • ${joueur.specialite || ''}</div>
