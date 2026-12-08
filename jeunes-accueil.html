@@ -202,7 +202,7 @@
         /* Contenu principal sur fond blanc */
         .content-body {
             background: #ffffff;
-            padding: 14px 14px 0;
+            padding: 14px;
             display: flex;
             flex-direction: column;
             gap: 14px;
@@ -338,21 +338,14 @@
             font-size: 0.9rem;
         }
 
-        /* Bloc bas adaptatif : espace réparti automatiquement avant la barre */
-        .footer-wrapper {
-            margin-top: auto;
-            display: flex;
-            flex-direction: column;
-            justify-content: flex-end;
-            padding-top: clamp(14px, 4vh, 36px);
-        }
-
+        /* Mentions légales poussées naturellement vers le bas avec ajustement automatique */
         .copyright-footer {
+            margin-top: auto;
+            padding: clamp(16px, 4vh, 36px) 6px 4px;
             text-align: center;
             font-size: 0.7rem;
             color: var(--text-muted);
             line-height: 1.45;
-            padding: 0 6px clamp(14px, 3vh, 28px);
         }
 
         .legal-link-footer {
@@ -363,7 +356,7 @@
             font-weight: 600;
         }
 
-        /* Rectangle de bas de page sans icône */
+        /* Rectangle pleine largeur en bas de page sans icône */
         .bottom-color-bar {
             width: 100%;
             min-height: 44px;
@@ -453,16 +446,16 @@
             <span class="seniors-switch-arrow">›</span>
         </a>
 
-        <!-- Mentions légales + espace adaptatif + rectangle bas de page sans icône -->
-        <div class="footer-wrapper">
-            <footer class="copyright-footer">
-                <div>Copyright (c) 2026 Corinne Elissalde — Pôle Performance (PPCPLUZ).</div>
-                <div>Tous droits réservés. Reproduction, copie ou diffusion interdites sans autorisation écrite.</div>
-                <div><a href="Mentions-legales.html" class="legal-link-footer">Conditions d'utilisation &amp; Mentions légales</a></div>
-            </footer>
-            <div class="bottom-color-bar" aria-hidden="true"></div>
-        </div>
+        <!-- Mentions légales (l'espace au-dessus s'adapte automatiquement) -->
+        <footer class="copyright-footer">
+            <div>Copyright (c) 2026 Corinne Elissalde — Pôle Performance (PPCPLUZ).</div>
+            <div>Tous droits réservés. Reproduction, copie ou diffusion interdites sans autorisation écrite.</div>
+            <div><a href="Mentions-legales.html" class="legal-link-footer">Conditions d'utilisation &amp; Mentions légales</a></div>
+        </footer>
     </main>
+
+    <!-- Rectangle pleine largeur en bas de page sans icône -->
+    <div class="bottom-color-bar" aria-hidden="true"></div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
