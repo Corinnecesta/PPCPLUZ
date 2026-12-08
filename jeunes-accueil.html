@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="dark">
+<html lang="fr" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -21,31 +21,29 @@
 
     <style>
         :root {
-            --bg-outer: #081826;
-            --app-bg: #f4f7fa;
+            --bg-outer: #f8fafc;
+            --app-bg: #ffffff;
             --header-bg: #0b2e46;
             --header-text: #ffffff;
             --text-main: #0f172a;
             --text-muted: #64748b;
-            --card-shadow: 0 6px 16px rgba(11, 46, 70, 0.14);
-            --nav-bg: #ffffff;
-            --nav-border: #e2e8f0;
+            --card-shadow: 0 6px 16px rgba(11, 46, 70, 0.12);
+            --surface-bg: #f8fafc;
+            --surface-border: #e2e8f0;
             --accent-green: #16a34a;
             --accent-blue: #1d6fd8;
-            --accent-navy: #0c3554;
-            --accent-slate: #3b698a;
         }
 
         [data-theme="dark"] {
-            --bg-outer: #050e17;
-            --app-bg: #0c1926;
-            --header-bg: #092336;
-            --header-text: #f8fafc;
-            --text-main: #f1f5f9;
-            --text-muted: #94a3b8;
-            --card-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-            --nav-bg: #0f2233;
-            --nav-border: #1e3a52;
+            --bg-outer: #eef2f6;
+            --app-bg: #ffffff;
+            --header-bg: #0b2e46;
+            --header-text: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --card-shadow: 0 6px 16px rgba(11, 46, 70, 0.12);
+            --surface-bg: #f8fafc;
+            --surface-border: #e2e8f0;
         }
 
         * {
@@ -72,8 +70,8 @@
             background: var(--app-bg);
             display: flex;
             flex-direction: column;
-            padding-bottom: 78px;
-            box-shadow: 0 0 40px rgba(0, 0, 0, 0.45);
+            padding-bottom: 24px;
+            box-shadow: 0 0 24px rgba(15, 23, 42, 0.08);
         }
 
         /* En-tête bleu marine type maquette */
@@ -175,7 +173,7 @@
         .hero-tag {
             display: inline-block;
             width: fit-content;
-            background: rgba(22, 163, 74, 0.9);
+            background: rgba(22, 163, 74, 0.92);
             color: #ffffff;
             font-size: 0.68rem;
             font-weight: 700;
@@ -202,8 +200,9 @@
             font-weight: 500;
         }
 
-        /* Contenu principal */
+        /* Contenu principal sur fond blanc */
         .content-body {
+            background: #ffffff;
             padding: 14px;
             display: flex;
             flex-direction: column;
@@ -285,8 +284,8 @@
         }
 
         .quick-pill-btn {
-            background: var(--nav-bg);
-            border: 1px solid var(--nav-border);
+            background: var(--surface-bg);
+            border: 1px solid var(--surface-border);
             color: var(--text-main);
             border-radius: 12px;
             padding: 11px 12px;
@@ -297,7 +296,7 @@
             align-items: center;
             justify-content: center;
             gap: 6px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
             transition: border-color 0.2s, transform 0.2s;
         }
 
@@ -311,14 +310,14 @@
             display: none;
             align-items: center;
             justify-content: space-between;
-            background: var(--nav-bg);
-            border: 1px solid var(--nav-border);
+            background: var(--surface-bg);
+            border: 1px solid var(--surface-border);
             border-left: 4px solid var(--accent-blue);
             border-radius: 12px;
             padding: 12px 14px;
             text-decoration: none;
             color: var(--text-main);
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
             transition: transform 0.2s;
         }
 
@@ -356,43 +355,6 @@
             text-decoration: underline;
             font-weight: 600;
         }
-
-        /* Barre de navigation basse */
-        .bottom-nav {
-            position: fixed;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 100%;
-            max-width: 430px;
-            background: var(--nav-bg);
-            border-top: 1px solid var(--nav-border);
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            padding: 6px 4px 8px;
-            z-index: 20;
-        }
-
-        .bottom-nav-item {
-            text-decoration: none;
-            color: var(--text-muted);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 2px;
-            font-size: 0.65rem;
-            font-weight: 600;
-        }
-
-        .bottom-nav-item.active {
-            color: var(--accent-green);
-            font-weight: 800;
-        }
-
-        .bottom-nav-icon {
-            font-size: 1.05rem;
-            line-height: 1.1;
-        }
     </style>
 </head>
 <body>
@@ -409,7 +371,7 @@
         </div>
 
         <div class="header-actions">
-            <button class="icon-circle-btn" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Changer le thème visuel" title="Changer de thème">🌙</button>
+            <button class="icon-circle-btn" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Changer le thème visuel" title="Changer de thème">☀️</button>
             <a href="parametres.html" class="icon-circle-btn" id="profileBtnContainer" aria-label="Accéder au compte" title="Mon Compte">👤</a>
             <button class="icon-circle-btn" onclick="deconnexion()" aria-label="Déconnexion" title="Déconnexion">🚪</button>
         </div>
@@ -484,30 +446,6 @@
             <div><a href="Mentions-legales.html" class="legal-link-footer">Conditions d'utilisation &amp; Mentions légales</a></div>
         </footer>
     </main>
-
-    <!-- Barre inférieure -->
-    <nav class="bottom-nav" aria-label="Barre de navigation">
-        <a href="jeunes-accueil.html" class="bottom-nav-item active">
-            <span class="bottom-nav-icon">🏠</span>
-            <span>Accueil</span>
-        </a>
-        <a href="jeunes-joueurs.html" class="bottom-nav-item">
-            <span class="bottom-nav-icon">👥</span>
-            <span>Joueurs</span>
-        </a>
-        <a href="jeunes-match.html" class="bottom-nav-item">
-            <span class="bottom-nav-icon">🎯</span>
-            <span>Parties</span>
-        </a>
-        <a href="jeunes-entrainements.html" class="bottom-nav-item">
-            <span class="bottom-nav-icon">🏋️</span>
-            <span>Séances</span>
-        </a>
-        <a href="jeunes-comparaison.html" class="bottom-nav-item">
-            <span class="bottom-nav-icon">🏆</span>
-            <span>Classement</span>
-        </a>
-    </nav>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
@@ -612,11 +550,9 @@
     const htmlElement = document.documentElement;
     const themeToggleBtn = document.getElementById('themeToggleBtn');
 
-    const savedTheme = localStorage.getItem('cesta_theme');
-    if (savedTheme) {
-        htmlElement.setAttribute('data-theme', savedTheme);
-        updateButtonIcon(savedTheme);
-    }
+    const savedTheme = localStorage.getItem('cesta_theme') || 'light';
+    htmlElement.setAttribute('data-theme', savedTheme);
+    updateButtonIcon(savedTheme);
 
     function toggleTheme() {
         const currentTheme = htmlElement.getAttribute('data-theme');
@@ -637,6 +573,7 @@
 
 </body>
 </html>
+
 
 
 
