@@ -239,11 +239,10 @@
         }
 
         .menu-card.add-player-card {
-            grid-column: 1 / -1;
             flex-direction: row;
             justify-content: center;
-            padding: 14px 16px;
-            gap: 10px;
+            padding: 14px 12px;
+            gap: 8px;
         }
         
         .menu-card.active-primary { 
@@ -310,7 +309,7 @@
         <span class="seniors-switch-label">Pôle Performance Seniors</span>
     </a>
 
-    <!-- BLOCS PRINCIPAUX : ENTRAÎNEMENTS, JOUEURS, PARTIES, CLASSEMENT + AJOUTER JOUEUR -->
+    <!-- BLOCS PRINCIPAUX : ENTRAÎNEMENTS, JOUEURS, PARTIES, CLASSEMENT + AJOUTER JOUEUR & AJOUTER PARTIE -->
     <nav aria-label="Navigation principale Jeunes" style="display: flex; flex-direction: column; gap: 12px;">
         <div class="menu-group-wrapper">
             <div class="menu-grid">
@@ -338,8 +337,13 @@
                 </a>
 
                 <a href="ajouter-jeunejoueur.html" id="addPlayerBtn" class="menu-card add-player-card">
-                    <div class="menu-icon-wrapper" aria-hidden="true" style="font-size: 1.4rem;">➕</div>
+                    <div class="menu-icon-wrapper" aria-hidden="true" style="font-size: 1.3rem;">➕</div>
                     <div class="menu-label">Ajouter joueur</div>
+                </a>
+
+                <a href="ajouter-partiejeune.html" id="addMatchBtn" class="menu-card add-player-card">
+                    <div class="menu-icon-wrapper" aria-hidden="true" style="font-size: 1.3rem;">➕</div>
+                    <div class="menu-label">Ajouter partie</div>
                 </a>
             </div>
         </div>
@@ -481,6 +485,7 @@
 
 </body>
 </html>
+
 
 
 
