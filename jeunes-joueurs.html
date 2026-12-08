@@ -2,109 +2,476 @@
 <html lang="fr" data-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cesta Punta - Pôle Jeunes (Joueurs)</title>
-    
-    <!-- Polices -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Pôle Performance Jeunes - Joueurs</title>
+
+    <!-- Configuration PWA (Progressive Web App) -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0b2e46">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Pôle Performance Jeunes">
+    <link rel="apple-touch-icon" href="pole.png">
+
+    <!-- Police Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <!-- Fichier de styles global -->
-    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
-        /* Styles spécifiques à la page Liste des Joueurs Jeunes */
-        .section-title { font-size: 0.85rem; color: var(--accent-color); text-transform: uppercase; font-weight: 700; margin-bottom: 12px; letter-spacing: 0.5px; }
+        :root {
+            --bg-outer: #eef2f6;
+            --app-bg: #ffffff;
+            --navy: #0b2e46;
+            --navy-deep: #071d2e;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --surface-bg: #ffffff;
+            --surface-border: #e2e8f0;
+            --accent-green: #2f9e5b;
+            --accent-blue: #2e6db4;
+            --card-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+        }
 
-        .tabs-nav { display: flex; gap: 8px; margin-bottom: 12px; }
-        .tab-btn { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 8px 12px; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); cursor: pointer; flex: 1; text-align: center; transition: all 0.2s; text-decoration: none; display: block; }
-        .tab-btn.active { background: var(--card-hover-bg); border-color: var(--accent-color); color: var(--accent-color); box-shadow: 0 2px 8px rgba(23, 184, 144, 0.2); }
+        [data-theme="dark"] {
+            --bg-outer: #050f17;
+            --app-bg: #0c1c29;
+            --text-main: #e8eef4;
+            --text-muted: #8fa3b5;
+            --surface-bg: #12283a;
+            --surface-border: #1e3a52;
+            --card-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+        }
 
-        .search-bar { background: var(--card-bg); border: 2px solid var(--card-border); border-radius: 16px; padding: 10px 15px; display: flex; align-items: center; gap: 10px; margin-bottom: 12px; color: var(--accent-color); font-size: 0.85rem; box-shadow: 0 4px 12px rgba(23, 184, 144, 0.2); transition: all 0.3s; }
-        .search-bar input { background: transparent; border: none; color: var(--container-text); outline: none; width: 100%; font-size: 0.85rem; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; }
-        .search-bar input::placeholder { color: var(--text-muted); }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-        .players-list { display: flex; flex-direction: column; gap: 10px; }
-        .player-card { background: var(--card-bg); border: 2px solid var(--card-border); border-radius: 16px; padding: 12px 15px; display: flex; align-items: center; justify-content: space-between; text-decoration: none; color: var(--container-text); box-shadow: 0 4px 12px rgba(23, 184, 144, 0.2); transition: all 0.25s ease; cursor: pointer; }
-        .player-card:hover { border-color: var(--accent-color); background: var(--card-hover-bg); transform: translateY(-2px); }
-        
-        .player-info-left { display: flex; align-items: center; gap: 12px; }
-        .player-photo { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-color); background: rgba(0,0,0,0.2); }
-        .player-avatar-icon {
-            width: 42px;
-            height: 42px;
-            border-radius: 50%;
-            border: 2px solid var(--accent-color);
-            background: rgba(23, 184, 144, 0.12);
-            color: var(--accent-color);
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100vh;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-outer);
+            color: var(--text-main);
             display: flex;
-            align-items: center;
             justify-content: center;
-            font-size: 1.2rem;
+            overflow-x: hidden;
+        }
+
+        .mobile-container {
+            position: relative;
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            background: var(--app-bg);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 24px rgba(15, 23, 42, 0.10);
+        }
+
+        svg.ico {
+            width: 1em;
+            height: 1em;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
             flex-shrink: 0;
         }
 
-        .player-name { font-weight: bold; font-size: 0.9rem; margin-bottom: 2px; color: var(--container-text); }
-        .player-club { font-size: 0.75rem; color: var(--text-muted); }
-        
-        .player-stats-right { text-align: right; font-size: 0.75rem; color: #34d399; font-weight: 600; }
+        /* ===== En-tête ===== */
+        .top-header {
+            position: relative;
+            z-index: 30;
+            background: var(--navy);
+            color: #ffffff;
+            padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
 
-        /* Masqué par défaut, affiché via JS si staff (admin / entraineur / entraineur_plus) */
-        .add-player-btn { display: none; background: var(--accent-color); color: #000; font-weight: bold; text-align: center; padding: 8px 12px; border-radius: 10px; text-decoration: none; font-size: 0.8rem; margin-bottom: 12px; width: 100%; box-sizing: border-box; }
-        .add-player-btn:hover { opacity: 0.9; }
+        .brand-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
 
-        /* Pied de page droits d'auteur */
-        .copyright-footer {
+        .logo-img { height: 40px; width: auto; object-fit: contain; flex-shrink: 0; }
+
+        .brand-title { font-size: 0.98rem; font-weight: 800; line-height: 1.15; }
+        .brand-subtitle { font-size: 0.74rem; font-weight: 600; color: #93c5fd; line-height: 1.2; }
+
+        .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.10);
+            color: #ffffff;
+            font-size: 1.15rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            cursor: pointer;
+            padding: 0;
+        }
+        .icon-btn:active { background: rgba(255, 255, 255, 0.22); }
+
+        /* ===== Contenu ===== */
+        .content-body {
+            padding: 16px 16px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .page-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .section-title {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin: 0;
+        }
+
+        .count-badge {
+            background: rgba(46, 109, 180, 0.14);
+            color: var(--accent-blue);
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+        [data-theme="dark"] .count-badge {
+            background: rgba(147, 197, 253, 0.14);
+            color: #93c5fd;
+        }
+
+        .add-player-btn {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: var(--accent-green);
+            color: #ffffff;
+            font-weight: 700;
             text-align: center;
-            font-size: 0.72rem;
+            padding: 11px 14px;
+            border-radius: 14px;
+            text-decoration: none;
+            font-size: 0.86rem;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+        .add-player-btn:active { transform: scale(0.98); opacity: 0.92; }
+
+        /* Onglets */
+        .tabs-nav {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            background: var(--surface-bg);
+            border: 1px solid var(--surface-border);
+            border-radius: 14px;
+            padding: 4px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn.active {
+            background: var(--accent-blue);
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(46, 109, 180, 0.30);
+        }
+
+        /* Barre de recherche */
+        .search-bar {
+            background: var(--surface-bg);
+            border: 1px solid var(--surface-border);
+            border-radius: 14px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-muted);
+            box-shadow: var(--card-shadow);
+            transition: border-color 0.2s ease;
+        }
+        .search-bar:focus-within { border-color: var(--accent-blue); }
+        .search-bar input {
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            outline: none;
+            width: 100%;
+            font-size: 0.86rem;
+            font-weight: 500;
+            font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+        }
+        .search-bar input::placeholder { color: var(--text-muted); }
+
+        /* Liste et cartes joueurs */
+        .players-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .player-card {
+            background: var(--surface-bg);
+            border: 1px solid var(--surface-border);
+            border-radius: 14px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text-main);
+            box-shadow: var(--card-shadow);
+            transition: transform 0.15s ease, border-color 0.2s ease;
+        }
+        .player-card:active { transform: scale(0.985); }
+        .player-card:hover { border-color: var(--accent-blue); }
+
+        .player-info-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .player-photo {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--accent-blue);
+            background: rgba(46, 109, 180, 0.12);
+            flex-shrink: 0;
+        }
+
+        .player-avatar-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px solid var(--accent-blue);
+            background: rgba(46, 109, 180, 0.12);
+            color: var(--accent-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            flex-shrink: 0;
+        }
+        [data-theme="dark"] .player-avatar-icon {
+            background: rgba(46, 109, 180, 0.22);
+            color: #93c5fd;
+        }
+
+        .player-details {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .player-name {
+            font-weight: 800;
+            font-size: 0.92rem;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 2px;
+        }
+
+        .player-meta-line {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            line-height: 1.3;
+        }
+
+        .player-cat-spec {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+            margin: 2px 0;
+        }
+        [data-theme="dark"] .player-cat-spec { color: #93c5fd; }
+
+        .player-club {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .player-stats-right {
+            text-align: right;
+            flex-shrink: 0;
+            line-height: 1.32;
+        }
+
+        .stat-matches {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .stat-vd {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--accent-green);
+        }
+        [data-theme="dark"] .stat-vd { color: #34d399; }
+
+        .stat-pct {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .player-chevron {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .state-message {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 24px 12px;
+            font-size: 0.85rem;
+            background: var(--surface-bg);
+            border: 1px solid var(--surface-border);
+            border-radius: 14px;
+        }
+
+        /* Pied de page */
+        .copyright-footer {
+            margin-top: auto;
+            padding: 12px 6px calc(12px + env(safe-area-inset-bottom, 0px));
+            text-align: center;
+            font-size: 0.68rem;
             color: var(--text-muted);
             line-height: 1.45;
-            padding: 14px 8px 6px;
+        }
+        .legal-link-footer {
+            display: inline-block;
+            margin-top: 4px;
+            color: var(--accent-blue);
+            text-decoration: underline;
+            font-weight: 600;
         }
     </style>
 </head>
 <body>
 
+<!-- Icônes SVG réutilisables -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+        <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7M5.5 9.8V20h13V9.8M10 20v-5.5h4V20"/></symbol>
+        <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/></symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+        <symbol id="i-user-plus" viewBox="0 0 24 24"><circle cx="9.5" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-6 7-6s7 2.4 7 6M19 8v6M16 11h6"/></symbol>
+        <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    </defs>
+</svg>
+
 <div class="mobile-container">
-    <div class="top-header">
-        <img src="logoce.png" alt="Logo Cesta Punta" class="logo-img">
-        <div class="header-actions">
-            <a href="jeunes-accueil.html" class="home-btn" title="Retour Accueil Jeunes">🏠</a>
-            <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Changer de thème">🌙</button>
-            <a href="parametres.html" class="profile-btn" title="Mon Compte">👤</a>
+
+    <!-- En-tête -->
+    <header class="top-header">
+        <div class="brand-left">
+            <img src="logoce.png" alt="Logo Pôle Performance Cesta Punta" class="logo-img" onerror="this.style.display='none'">
+            <div>
+                <div class="brand-title">Pôle Jeunes</div>
+                <div class="brand-subtitle">Cesta Punta • SJDL</div>
+            </div>
         </div>
-    </div>
 
-    <hr class="separator">
+        <div class="header-actions">
+            <a href="jeunes-accueil.html" class="icon-btn" aria-label="Retour Accueil Jeunes" title="Accueil Jeunes">
+                <svg class="ico"><use href="#i-home"/></svg>
+            </a>
+            <button class="icon-btn" id="themeToggleBtn" type="button" onclick="toggleTheme()" aria-label="Passer au thème clair" title="Changer de thème">
+                <svg class="ico"><use id="themeIconUse" href="#i-moon"/></svg>
+            </button>
+            <a href="parametres.html" class="icon-btn" aria-label="Mon compte" title="Mon compte">
+                <svg class="ico"><use href="#i-user"/></svg>
+            </a>
+        </div>
+    </header>
 
-    <div class="section-title">Répertoire des Joueurs — Pôle Jeunes</div>
+    <!-- Contenu -->
+    <main class="content-body">
 
-    <!-- Bouton d'ajout visible uniquement pour admin / entraîneur / entraîneur plus -->
-    <a href="ajouter-jeunejoueur.html" id="addPlayerBtn" class="add-player-btn">➕ Ajouter un nouveau joueur jeune</a>
+        <div class="page-header-row">
+            <h1 class="section-title">Joueurs — Pôle Jeunes</h1>
+            <span class="count-badge" id="playersCountBadge">0 joueur</span>
+        </div>
 
-    <!-- Onglets de sélection -->
-    <div class="tabs-nav">
-        <a href="jeunes-joueurs.html" class="tab-btn active" id="btnTabJeunes">Pôle Jeunes</a>
-        <a href="jeunes-autres.html" class="tab-btn" id="btnTabAutresJeunes">Autres joueurs</a>
-    </div>
+        <!-- Bouton d'ajout visible uniquement pour le staff -->
+        <a href="ajouter-jeunejoueur.html" id="addPlayerBtn" class="add-player-btn">
+            <svg class="ico"><use href="#i-user-plus"/></svg>
+            <span>Ajouter un nouveau joueur jeune</span>
+        </a>
 
-    <div class="search-bar">
-        <span>🔍</span>
-        <input type="text" id="searchInput" placeholder="Rechercher un joueur ou un club..." onkeyup="filterPlayers()">
-    </div>
+        <!-- Onglets -->
+        <nav class="tabs-nav" aria-label="Catégories de joueurs jeunes">
+            <a href="jeunes-joueurs.html" class="tab-btn active" id="btnTabJeunes">Pôle Jeunes</a>
+            <a href="jeunes-autres.html" class="tab-btn" id="btnTabAutresJeunes">Autres joueurs</a>
+        </nav>
 
-    <!-- Conteneur généré dynamiquement -->
-    <div class="players-list" id="playersContainer">
-        <div style="text-align: center; color: var(--text-muted); padding: 20px; font-size: 0.85rem;">Chargement des joueurs jeunes et des statistiques...</div>
-    </div>
+        <!-- Recherche -->
+        <div class="search-bar">
+            <svg class="ico"><use href="#i-search"/></svg>
+            <input type="text" id="searchInput" placeholder="Rechercher un joueur, un club ou une catégorie..." onkeyup="filterPlayers()">
+        </div>
 
-    <!-- Mention légale / Droits d'auteur -->
-    <footer class="copyright-footer">
-        <div>Copyright (c) 2026 Corinne Elissalde — Pôle Performance (PPCPLUZ).</div>
-        <div>Tous droits réservés.</div>
-        <div>Reproduction, copie ou diffusion interdites sans autorisation écrite.</div>
-    </footer>
+        <!-- Liste générée dynamiquement -->
+        <div class="players-list" id="playersContainer">
+            <div class="state-message">Chargement des joueurs jeunes et des statistiques...</div>
+        </div>
+
+        <!-- Mentions légales -->
+        <footer class="copyright-footer">
+            <div>Copyright (c) 2026 Corinne Elissalde — Pôle Performance (PPCPLUZ).</div>
+            <div>Tous droits réservés. Reproduction, copie ou diffusion interdites sans autorisation écrite.</div>
+            <div><a href="Mentions-legales.html" class="legal-link-footer">Conditions d'utilisation &amp; Mentions légales</a></div>
+        </footer>
+    </main>
+
 </div>
 
 <!-- Fichier local de secours -->
@@ -131,6 +498,7 @@
 
     const ROLES_STAFF = [
         'admin',
+        'administrateur',
         'entraineur',
         'entraîneur',
         'entraineurplus',
@@ -176,18 +544,28 @@
         return champs.some(v => normaliserTexte(v).includes('jeun'));
     }
 
+    function formaterDateNaissance(joueur = {}) {
+        const brut = joueur.dateNaissance || joueur.naissance || joueur.date_naissance || '';
+        if (!brut) return '';
+        const str = String(brut).trim();
+        if (/^\d{2}\/\d{2}\/\d{4}$/.test(str)) return str;
+        const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (isoMatch) return `${isoMatch[3]}/${isoMatch[2]}/${isoMatch[1]}`;
+        return str;
+    }
+
     function genererAvatarJoueur(joueur = {}) {
         const photoValide = String(joueur.photo || '').trim();
         const estLogoParDefaut = !photoValide || normaliserTexte(photoValide).includes('logoce');
         const altTexte = `${joueur.nom || ''} ${joueur.prenom || ''}`.trim() || 'Joueur';
 
         if (estLogoParDefaut) {
-            return `<div class="player-avatar-icon" aria-label="${altTexte}">👤</div>`;
+            return `<div class="player-avatar-icon" aria-label="${altTexte}"><svg class="ico"><use href="#i-user"/></svg></div>`;
         }
 
         return `
             <img src="${photoValide}" alt="${altTexte}" class="player-photo"
-                 onerror="this.outerHTML='<div class=\\'player-avatar-icon\\' aria-label=\\'${altTexte.replace(/'/g, '')}\\'>👤</div>'">
+                 onerror="this.outerHTML='<div class=\\'player-avatar-icon\\' aria-label=\\'${altTexte.replace(/'/g, '')}\\'><svg class=\\'ico\\'><use href=\\'#i-user\\'/></svg></div>'">
         `;
     }
 
@@ -195,10 +573,22 @@
     let matchsCloud = [];
     let joueursCloud = [];
 
-    const savedTheme = localStorage.getItem('cesta_theme') || 'dark';
+    /* ----- Thème clair / sombre ----- */
     const htmlElement = document.documentElement;
     const themeToggleBtn = document.getElementById('themeToggleBtn');
 
+    function updateButtonIcon(theme) {
+        const useEl = document.getElementById('themeIconUse');
+        if (theme === 'light') {
+            if (useEl) useEl.setAttribute('href', '#i-sun');
+            themeToggleBtn.setAttribute('aria-label', 'Passer au thème sombre');
+        } else {
+            if (useEl) useEl.setAttribute('href', '#i-moon');
+            themeToggleBtn.setAttribute('aria-label', 'Passer au thème clair');
+        }
+    }
+
+    const savedTheme = localStorage.getItem('cesta_theme') || 'dark';
     htmlElement.setAttribute('data-theme', savedTheme);
     updateButtonIcon(savedTheme);
 
@@ -210,21 +600,9 @@
         updateButtonIcon(newTheme);
     };
 
-    function updateButtonIcon(theme) {
-        if (theme === 'light') {
-            themeToggleBtn.innerHTML = '☀️';
-        } else {
-            themeToggleBtn.innerHTML = '🌙';
-        }
-    }
-
     function verifierRoleInterface() {
         const addBtn = document.getElementById('addPlayerBtn');
-        if (estRoleStaff(roleActuel)) {
-            addBtn.style.display = 'block';
-        } else {
-            addBtn.style.display = 'none';
-        }
+        addBtn.style.display = estRoleStaff(roleActuel) ? 'flex' : 'none';
     }
 
     function parseScoreValue(val) {
@@ -297,36 +675,58 @@
             }
         });
 
-        return { victoires, defaites };
+        const totalMatchs = victoires + defaites;
+        const pourcentage = totalMatchs > 0
+            ? ((victoires / totalMatchs) * 100).toFixed(1).replace('.', ',')
+            : '0,0';
+
+        return { victoires, defaites, totalMatchs, pourcentage };
     }
 
     function renderPlayers(list) {
         const container = document.getElementById('playersContainer');
+        const badge = document.getElementById('playersCountBadge');
         container.innerHTML = '';
 
-        if (!list || list.length === 0) {
-            container.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 20px; font-size: 0.85rem;">Aucun joueur jeune trouvé dans cette catégorie</div>';
+        const total = Array.isArray(list) ? list.length : 0;
+        if (badge) {
+            badge.textContent = `${total} ${total > 1 ? 'joueurs' : 'joueur'}`;
+        }
+
+        if (!list || total === 0) {
+            container.innerHTML = '<div class="state-message">Aucun joueur jeune trouvé dans cette catégorie.</div>';
             return;
         }
 
         list.forEach(joueur => {
             const stats = getPlayerStats(joueur);
-            
+            const dateNaiss = formaterDateNaissance(joueur);
+            const specTexte = joueur.specialite || joueur.poste || '';
+            const niveauTexte = joueur.niveauJeune || joueur.sousCategorie || '';
+            const infoMilieu = [niveauTexte, specTexte].filter(Boolean).join(' • ');
+            const clubTexte = joueur.club ? `Club : ${joueur.club}` : '';
+
             const card = document.createElement('a');
-            card.href = `jeunes-joueur.html?id=${joueur.id}`;
+            card.href = `jeunes-joueur.html?id=${encodeURIComponent(joueur.id || '')}`;
             card.className = 'player-card';
-            
+
             card.innerHTML = `
                 <div class="player-info-left">
                     ${genererAvatarJoueur(joueur)}
-                    <div>
+                    <div class="player-details">
                         <div class="player-name">${joueur.nom || ''} ${joueur.prenom || ''}</div>
-                        <div class="player-club">${joueur.club || ''} • ${joueur.specialite || ''}</div>
+                        ${dateNaiss ? `<div class="player-meta-line">${dateNaiss}</div>` : ''}
+                        ${infoMilieu ? `<div class="player-cat-spec">${infoMilieu}</div>` : ''}
+                        ${clubTexte ? `<div class="player-club">${clubTexte}</div>` : ''}
                     </div>
                 </div>
                 <div class="player-stats-right">
-                    <div>${stats.victoires} Victoires</div>
-                    <div style="color: var(--text-muted); font-weight: normal;">${stats.defaites} défaites</div>
+                    <div class="stat-matches">${stats.totalMatchs} ${stats.totalMatchs > 1 ? 'matchs' : 'match'}</div>
+                    <div class="stat-vd">${stats.victoires}V - ${stats.defaites}D</div>
+                    <div class="stat-pct">${stats.pourcentage} %</div>
+                </div>
+                <div class="player-chevron" aria-hidden="true">
+                    <svg class="ico"><use href="#i-chevron"/></svg>
                 </div>
             `;
             container.appendChild(card);
@@ -334,8 +734,8 @@
     }
 
     window.filterPlayers = function() {
-        const query = document.getElementById('searchInput').value.toLowerCase();
-        
+        const query = normaliserTexte(document.getElementById('searchInput').value);
+
         let tousLesJoueurs = [];
         if (typeof joueursData !== 'undefined') {
             const locauxJeunes = joueursData.filter(j => estCategorieJeune(j));
@@ -344,30 +744,27 @@
             tousLesJoueurs = [...joueursCloud];
         }
 
-        // Garder uniquement les joueurs marqués comme jeunes et exclure les "autres"
         tousLesJoueurs = tousLesJoueurs.filter(j => {
             if (!estCategorieJeune(j)) return false;
             const cat = normaliserTexte(j.categorie || '');
             return cat !== 'autres';
         });
 
-        // Suppression des doublons
-        tousLesJoueurs = tousLesJoueurs.filter((joueur, index, self) => 
+        tousLesJoueurs = tousLesJoueurs.filter((joueur, index, self) =>
             index === self.findIndex(j => (j.id && j.id === joueur.id) || (j.nom === joueur.nom && j.prenom === joueur.prenom))
         );
 
-        const filtered = tousLesJoueurs.filter(j => 
-            (j.nom && j.nom.toLowerCase().includes(query)) || 
-            (j.prenom && j.prenom.toLowerCase().includes(query)) || 
-            (j.club && j.club.toLowerCase().includes(query))
-        );
-        
+        const filtered = tousLesJoueurs.filter(j => {
+            const hay = normaliserTexte(`${j.nom || ''} ${j.prenom || ''} ${j.club || ''} ${j.specialite || ''} ${j.niveauJeune || ''}`);
+            return !query || hay.includes(query);
+        });
+
         filtered.sort((a, b) => {
             const nomA = (a.nom || "").toLowerCase();
             const nomB = (b.nom || "").toLowerCase();
             if (nomA < nomB) return -1;
             if (nomA > nomB) return 1;
-            
+
             const prenomA = (a.prenom || "").toLowerCase();
             const prenomB = (b.prenom || "").toLowerCase();
             return prenomA.localeCompare(prenomB);
@@ -432,6 +829,9 @@
             console.error("Erreur lors de la récupération des données Firebase :", error);
             if (typeof joueursData !== 'undefined') {
                 filterPlayers();
+            } else {
+                document.getElementById('playersContainer').innerHTML =
+                    '<div class="state-message">Impossible de charger les joueurs pour le moment.</div>';
             }
         }
     }
