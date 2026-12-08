@@ -146,15 +146,6 @@
             gap: 8px;
         }
 
-        .info-lines {
-            font-size: 0.7rem;
-            color: var(--text-muted);
-            line-height: 1.35;
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-        }
-
         .kpi-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -419,11 +410,6 @@
                 <button type="button" class="refresh-btn" onclick="chargerStatistiquesConnexions()">🔄 Actualiser</button>
             </div>
 
-            <div class="info-lines">
-                <div><strong>Ordre par défaut :</strong> Joueurs (A–Z) → Entraîneurs+ → Préparatrice mentale → Entraîneurs</div>
-                <div><strong>Règles :</strong> Admin exclu • Sessions groupées si écart &lt; 15 min</div>
-            </div>
-
             <div class="kpi-grid">
                 <div class="kpi-box">
                     <div class="kpi-value" id="kpiActifs7j">-</div>
@@ -444,10 +430,6 @@
                 <button type="button" id="filterBtnGreen" class="legend-badge legend-green" onclick="basculerFiltreActivite('green')" title="Au moins 3 connexions sur 7 jours">🟢 ≥ 3/7j</button>
                 <button type="button" id="filterBtnOrange" class="legend-badge legend-orange" onclick="basculerFiltreActivite('orange')" title="1 à 2 connexions sur 7 jours ou connexion récente">🟠 1–2/7j</button>
                 <button type="button" id="filterBtnRed" class="legend-badge legend-red" onclick="basculerFiltreActivite('red')" title="0 connexion sur 7 jours ou jamais connecté">🔴 0/7j</button>
-            </div>
-
-            <div style="font-size: 0.64rem; color: var(--text-muted); text-align: center;">
-                Touchez une pastille pour filtrer • Vert = régulier, Orange = modéré, Rouge = inactif/jamais vu.
             </div>
         </div>
 
