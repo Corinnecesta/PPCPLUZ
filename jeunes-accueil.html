@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Pôle Performance Jeunes - Accueil</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0a192f 0%, #0f4c5c 50%, #17b890 100%);
+            --container-text: #f8fafc;
+            --card-bg: linear-gradient(135deg, #0d1b2a 0%, #0f4c5c 100%);
+            --card-border: #f59e0b;
+            --card-hover-bg: linear-gradient(135deg, #132238 0%, #125c6e 100%);
+            --accent-color: #fbbf24;
+            --text-muted: #94a3b8;
+            --btn-gradient: linear-gradient(135deg, #0f4c5c 0%, #125c6e 100%);
+            --btn-hover-gradient: linear-gradient(135deg, #125c6e 0%, #17b890 100%);
+        }
+
+        [data-theme="light"] {
+            --bg-gradient: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            --container-text: #0f172a;
+            --card-bg: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            --card-border: #f59e0b;
+            --card-hover-bg: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            --accent-color: #d97706;
+            --text-muted: #64748b;
+            --btn-gradient: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
+            --btn-hover-gradient: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+        }
+
+        body {
+            margin: 0;
+            padding: 14px;
+            font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--container-text);
+            min-height: 100vh;
+            box-sizing: border-box;
+            display: flex;
+            justify-content: center;
+        }
+
+        .mobile-container {
+            width: 100%;
+            max-width: 720px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-img { height: 48px; object-fit: contain; }
+
+        .header-actions { display: flex; gap: 8px; align-items: center; }
+
+        .icon-btn {
+            background: var(--btn-gradient);
+            border: 1px solid var(--card-border);
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            text-decoration: none;
+            color: var(--container-text);
+            font-size: 0.95rem;
+        }
+
+        .hero-card {
+            background: var(--card-bg);
+            border: 2px solid var(--card-border);
+            border-radius: 16px;
+            padding: 18px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .badge-pole {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #0a192f;
+            background: var(--accent-color);
+            padding: 3px 9px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+        }
+
+        h1 { margin: 0 0 6px; font-size: 1.25rem; }
+        p { margin: 0; color: var(--text-muted); font-size: 0.88rem; }
+
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .nav-card {
+            background: var(--card-bg);
+            border: 1.5px solid var(--card-border);
+            border-radius: 14px;
+            padding: 16px 14px;
+            text-decoration: none;
+            color: var(--container-text);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .nav-card:hover {
+            transform: translateY(-2px);
+            background: var(--card-hover-bg);
+        }
+
+        .nav-card i { color: var(--accent-color); font-size: 1.15rem; }
+        .nav-card strong { font-size: 0.92rem; }
+        .nav-card span { font-size: 0.76rem; color: var(--text-muted); }
+
+        @media (max-width: 520px) {
+            .nav-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="mobile-container">
+    <div class="top-header">
+        <img src="logoce.png" alt="Logo Cesta Punta" class="logo-img">
+        <div class="header-actions">
+            <a href="accueil.html" class="icon-btn" title="Accueil">🏠</a>
+            <button class="icon-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Changer de thème">🌙</button>
+            <button class="icon-btn" onclick="deconnexion()" title="Déconnexion"><i class="fa-solid fa-right-from-bracket"></i></button>
+        </div>
+    </div>
+
+    <div class="hero-card">
+        <span class="badge-pole">Pôle Jeunes</span>
+        <h1 id="titreBienvenue">Espace Jeunes</h1>
+        <p id="sousTitreUtilisateur">Chargement du profil...</p>
+    </div>
+
+    <div class="nav-grid">
+        <a href="jeunes-comparaison.html" class="nav-card">
+            <i class="fa-solid fa-users"></i>
+            <strong>Comparaison Jeunes</strong>
+            <span>Cartes et statistiques des joueurs jeunes</span>
+        </a>
+        <a href="parametres.html" class="nav-card">
+            <i class="fa-solid fa-user-gear"></i>
+            <strong>Mon Compte</strong>
+            <span>Informations et préférences</span>
+        </a>
+    </div>
+</div>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyBTujsGZneEGx1_V27zgRNf9-qM9zFFHQA",
+        authDomain: "ppcestapunta64500.firebaseapp.com",
+        projectId: "ppcestapunta64500",
+        storageBucket: "ppcestapunta64500.firebasestorage.app",
+        messagingSenderId: "80945272911",
+        appId: "1:80945272911:web:154437e054b190e7ebb23a",
+        measurementId: "G-SCYGWMW7VF"
+    };
+
+    if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+    }
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    const ROLES_STAFF = ['admin', 'entraineur', 'entraineur_plus', 'entraineur+', 'entraineur plus'];
+
+    function estRoleStaff(role) {
+        return ROLES_STAFF.includes(String(role || '').toLowerCase().trim());
+    }
+
+    function estCategorieJeune(userData = {}) {
+        const valeurs = [
+            userData.pole,
+            userData.categorie,
+            userData.categoriePole,
+            userData.groupe,
+            localStorage.getItem('cesta_joueur_categorie'),
+            localStorage.getItem('cesta_pole')
+        ];
+        return valeurs.some(v => String(v || '').toLowerCase().includes('jeun'));
+    }
+
+    function verifierAccesJeunes(userData = {}) {
+        const role = userData.role || localStorage.getItem('cesta_user_role') || 'joueur';
+        if (estRoleStaff(role)) return true;
+        if (estCategorieJeune(userData)) return true;
+        window.location.href = 'accueil.html';
+        return false;
+    }
+
+    auth.onAuthStateChanged(async (user) => {
+        if (!user) {
+            window.location.href = 'index.html';
+            return;
+        }
+
+        try {
+            const snap = await db.collection('users').doc(user.uid).get();
+            const data = snap.exists ? (snap.data() || {}) : {};
+
+            if (!verifierAccesJeunes(data)) return;
+
+            localStorage.setItem('cesta_pole', 'jeunes');
+            const nom = data.nom || localStorage.getItem('cesta_user_name') || user.email;
+            const role = data.role || localStorage.getItem('cesta_user_role') || 'joueur';
+
+            document.getElementById('sousTitreUtilisateur').textContent =
+                `Connecté en tant que ${nom} (${role})`;
+        } catch (err) {
+            console.error('Erreur vérification accès jeunes :', err);
+            verifierAccesJeunes({});
+        }
+    });
+
+    window.deconnexion = async function () {
+        await auth.signOut();
+        window.location.href = 'index.html';
+    };
+
+    const htmlElement = document.documentElement;
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const savedTheme = localStorage.getItem('cesta_theme') || 'dark';
+    htmlElement.setAttribute('data-theme', savedTheme);
+    themeToggleBtn.textContent = savedTheme === 'light' ? '☀️' : '🌙';
+
+    window.toggleTheme = function () {
+        const nextTheme = htmlElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        htmlElement.setAttribute('data-theme', nextTheme);
+        localStorage.setItem('cesta_theme', nextTheme);
+        themeToggleBtn.textContent = nextTheme === 'light' ? '☀️' : '🌙';
+    };
+</script>
+</body>
+</html>

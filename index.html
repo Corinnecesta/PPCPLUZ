@@ -374,7 +374,6 @@
 
             .terms-group { font-size: 0.8rem; gap: 10px; }
             .terms-group input[type="checkbox"] { width: 22px; height: 22px; margin-top: 0; }
-            
 
             .btn-submit { min-height: 52px; font-size: 1rem; touch-action: manipulation; }
             .btn-submit:hover { transform: none; }
@@ -587,8 +586,27 @@
         }
     }
 
+    // --- RÔLES & CATÉGORIES ---
+    const ROLES_STAFF = ['admin', 'entraineur', 'entraineur_plus', 'entraineur+', 'entraineur plus'];
+    const normaliserRole = (role) => String(role || '').toLowerCase().trim();
+    const estRoleStaff = (role) => ROLES_STAFF.includes(normaliserRole(role));
+
+    function normaliserCategoriePole(valeur) {
+        const v = String(valeur || '')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .trim();
+        if (v.includes('jeun') || v.includes('u15') || v.includes('u16') || v.includes('u17') || v.includes('u18') || v.includes('u19') || v.includes('cadet') || v.includes('junior')) {
+            return 'jeunes';
+        }
+        if (v.includes('senior') || v.includes('adult') || v.includes('pro')) {
+            return 'seniors';
+        }
+        return 'seniors';
+    }
+
     // --- CHOIX DU PÔLE (SENIORS / JEUNES) ---
-    // Pour un logo différent par pôle, remplacez les chemins "logo" ci-dessous.
     const POLES = {
         seniors: { label: 'Seniors', color: '#17b890', logo: 'pole.png' },
         jeunes:  { label: 'Jeunes',  color: '#f59e0b', logo: 'pole.png' }
@@ -600,6 +618,7 @@
     const loginTitle = document.getElementById('loginTitle');
     const loginCard = document.querySelector('.login-card');
     const poleLogo = document.getElementById('poleLogo');
+    const optionJeunes = polePicker.querySelector('[data-pole="jeunes"]');
 
     function choisirPole(cle) {
         if (!POLES[cle]) return;
@@ -616,41 +635,25 @@
         try { localStorage.setItem('cesta_pole', cle); } catch (e) {}
     }
 
-    poleOptions.forEach(btn => btn.addEventListener('click', () => choisirPole(btn.dataset.pole)));
-
-    // --- ACCÈS AU PÔLE JEUNES : RÉSERVÉ À L'ADMIN ---
-    // Rôles autorisés (valeur du champ "role" dans Firestore, collection "users").
-    const ROLES_ADMIN = ['admin'];
-    const estRoleAdmin = (role) => ROLES_ADMIN.includes((role || '').toLowerCase());
-
-    const brandSubtitle = document.getElementById('brandSubtitle');
-    const optionJeunes = polePicker.querySelector('[data-pole="jeunes"]');
-
-    // Pôle Jeunes visible par tous mais verrouillé, sauf sur un appareil où un admin
-    // s'est déjà connecté, ou en ouvrant la page avec #admin (premier accès de l'admin).
-    function adminDetecte() {
-        try {
-            if (estRoleAdmin(localStorage.getItem('cesta_user_role'))) return true;
-        } catch (e) {}
-        return location.hash === '#admin';
-    }
+    poleOptions.forEach(btn => btn.addEventListener('click', () => {
+        if (btn.disabled) return;
+        choisirPole(btn.dataset.pole);
+    }));
 
     function majAccesPoles() {
-        const admin = adminDetecte();
         const descJeunes = optionJeunes.querySelector('.pole-desc');
         const checkJeunes = optionJeunes.querySelector('.pole-check');
-        optionJeunes.classList.toggle('locked', !admin);
-        optionJeunes.disabled = !admin;
-        optionJeunes.setAttribute('aria-disabled', admin ? 'false' : 'true');
-        descJeunes.textContent = admin ? 'Accès espace jeunes' : 'Bientôt disponible';
-        checkJeunes.textContent = admin ? '✓' : '🔒';
+        optionJeunes.classList.remove('locked');
+        optionJeunes.disabled = false;
+        optionJeunes.setAttribute('aria-disabled', 'false');
+        descJeunes.textContent = 'Accès espace jeunes';
+        checkJeunes.textContent = '✓';
 
         let memo = null;
         try { memo = localStorage.getItem('cesta_pole'); } catch (e) {}
-        choisirPole(memo === 'jeunes' && admin ? 'jeunes' : 'seniors');
+        choisirPole(memo === 'jeunes' ? 'jeunes' : 'seniors');
     }
     majAccesPoles();
-    window.addEventListener('hashchange', majAccesPoles);
 
     // --- GESTION DE LA SOUMISSION DU FORMULAIRE ---
     const loginForm = document.getElementById('loginForm');
@@ -689,32 +692,43 @@
 
             const userDoc = await db.collection("users").doc(user.uid).get();
 
-            if (userDoc.exists) {
-                const userData = userDoc.data();
-                const role = userData.role || 'joueur';
-
-                // Pôle Jeunes : réservé à l'admin
-                if (poleChoisi === 'jeunes' && !estRoleAdmin(role)) {
-                    await auth.signOut();
-                    const refus = new Error("Le pôle Jeunes n'est pas accessible pour le moment.");
-                    refus.accesRefuse = true;
-                    throw refus;
-                }
-
-                localStorage.setItem('cesta_cgu_accepted', 'true');
-                localStorage.setItem('cesta_user_role', role);
-                localStorage.setItem('cesta_pole', poleChoisi);
-                localStorage.setItem('cesta_user_email', user.email);
-                localStorage.setItem('cesta_user_uid', user.uid);
-                localStorage.setItem('cesta_user_id', user.uid);
-                localStorage.setItem('cesta_user_name', userData.nom || saisie);
-
-                await synchroniserJetonFCM(user.uid, user.email);
-
-                window.location.href = "accueil.html";
-            } else {
+            if (!userDoc.exists) {
                 throw new Error("Aucun profil associé à cet utilisateur dans la base de données.");
             }
+
+            const userData = userDoc.data() || {};
+            const role = normaliserRole(userData.role || 'joueur');
+            const isStaff = estRoleStaff(role);
+            const categorieJoueur = normaliserCategoriePole(
+                userData.pole || userData.categorie || userData.categoriePole || userData.groupe || 'seniors'
+            );
+
+            if (!isStaff && poleChoisi !== categorieJoueur) {
+                await auth.signOut();
+                const refus = new Error(
+                    categorieJoueur === 'jeunes'
+                        ? "Votre compte joueur est rattaché au pôle Jeunes. Veuillez sélectionner l'espace Jeunes."
+                        : "Votre compte joueur est rattaché au pôle Seniors. Veuillez sélectionner l'espace Seniors."
+                );
+                refus.accesRefuse = true;
+                throw refus;
+            }
+
+            const poleFinal = isStaff ? poleChoisi : categorieJoueur;
+
+            localStorage.setItem('cesta_cgu_accepted', 'true');
+            localStorage.setItem('cesta_user_role', role);
+            localStorage.setItem('cesta_user_is_staff', isStaff ? 'true' : 'false');
+            localStorage.setItem('cesta_joueur_categorie', isStaff ? 'tous' : categorieJoueur);
+            localStorage.setItem('cesta_pole', poleFinal);
+            localStorage.setItem('cesta_user_email', user.email);
+            localStorage.setItem('cesta_user_uid', user.uid);
+            localStorage.setItem('cesta_user_id', user.uid);
+            localStorage.setItem('cesta_user_name', userData.nom || saisie);
+
+            await synchroniserJetonFCM(user.uid, user.email);
+
+            window.location.href = (poleFinal === 'jeunes') ? "jeunes-accueil.html" : "accueil.html";
 
         } catch (error) {
             console.error("Erreur de connexion :", error);
