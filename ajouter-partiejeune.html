@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cesta Punta - Ajouter une Partie Jeune</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .section-title { font-size: 0.85rem; color: var(--accent-color); text-transform: uppercase; font-weight: 700; margin-bottom: 12px; letter-spacing: 0.5px; }
+        
+        .form-group { margin-bottom: 12px; }
+        .form-label { display: block; font-size: 0.75rem; font-weight: 600; color: var(--text-muted); margin-bottom: 5px; }
+        .form-input, .form-select {
+            width: 100%;
+            background: var(--card-bg);
+            border: 2px solid var(--card-border);
+            color: var(--container-text);
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            outline: none;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+        .form-input:focus, .form-select:focus { border-color: var(--accent-color); }
+        .form-select option { background: #111827; color: #ffffff; }
+
+        .form-row { display: flex; gap: 10px; }
+        .form-row .form-group { flex: 1; }
+
+        .btn-submit {
+            width: 100%;
+            background: var(--accent-color);
+            color: #000;
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: opacity 0.2s;
+            box-shadow: 0 4px 12px rgba(23, 184, 144, 0.3);
+        }
+        .btn-submit:hover { opacity: 0.9; }
+
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .stat-field-box { background: var(--card-bg); border: 1px solid var(--card-border); padding: 8px; border-radius: 10px; }
+        .stat-field-box label { font-size: 0.7rem; color: var(--container-text); display: block; margin-bottom: 3px; font-weight: 600; }
+        .stat-field-box input { width: 100%; background: transparent; border: 1px solid rgba(255,255,255,0.1); color: var(--container-text); padding: 5px; border-radius: 6px; font-size: 0.8rem; text-align: center; }
+
+        .stat-row-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 8px 10px;
+            margin-bottom: 8px;
+        }
+        .stat-row-header {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--container-text);
+            margin-bottom: 6px;
+        }
+        .stat-row-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 6px;
+        }
+        .stat-row-inputs.has-4 {
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 5px;
+        }
+        .input-with-pct {
+            display: flex;
+            flex-direction: column;
+        }
+        .input-with-pct label {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .input-with-pct input {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--container-text);
+            padding: 5px 2px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            text-align: center;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .pct-badge {
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-align: center;
+            margin-top: 3px;
+            color: var(--accent-color);
+        }
+        
+        .block-header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .block-total-pct {
+            font-size: 0.75rem;
+            background: rgba(23, 184, 144, 0.15);
+            color: var(--accent-color);
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-weight: 700;
+        }
+        .block-header-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .block-detail-badge {
+            font-size: 0.65rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--card-border);
+            color: var(--container-text);
+            padding: 3px 6px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+        .block-detail-badge span {
+            color: var(--accent-color);
+            font-weight: 700;
+            margin-left: 3px;
+        }
+
+        .block-cd-rev-config {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            background: rgba(255,255,255,0.04);
+            padding: 8px 10px;
+            border-radius: 10px;
+            border: 1px solid var(--card-border);
+            margin-bottom: 10px;
+        }
+        .config-field {
+            display: flex;
+            flex-direction: column;
+        }
+        .config-field label {
+            font-size: 0.65rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 3px;
+        }
+        .config-field input {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--container-text);
+            padding: 5px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            text-align: center;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        
+        .joueurs-tabs {
+            display: flex !important;
+            flex-wrap: wrap !important;
+            gap: 8px !important;
+            margin-bottom: 15px !important;
+            position: relative !important;
+            z-index: 10 !important;
+        }
+        .joueur-tab {
+            background: var(--card-bg) !important;
+            border: 2px solid var(--card-border) !important;
+            color: var(--container-text) !important;
+            padding: 10px 16px !important;
+            border-radius: 10px !important;
+            font-size: 0.8rem !important;
+            font-weight: 700 !important;
+            cursor: pointer !important;
+            user-select: none !important;
+            pointer-events: auto !important;
+            transition: all 0.2s ease !important;
+        }
+        .joueur-tab:hover {
+            border-color: var(--accent-color) !important;
+        }
+        .joueur-tab.active {
+            background: var(--accent-color) !important;
+            color: #000000 !important;
+            border-color: var(--accent-color) !important;
+            font-weight: 800 !important;
+            box-shadow: 0 0 15px rgba(23, 184, 144, 0.6) !important;
+        }
+    </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+
+<div class="mobile-container">
+    <div class="top-header">
+        <img src="logoce.png" alt="Logo Cesta Punta" class="logo-img" onerror="this.style.display='none'">
+        <div class="header-actions">
+            <a href="jeunes-accueil.html" class="home-btn" title="Retour Accueil Jeunes">🏠</a>
+            <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Changer de thème">🌙</button>
+            <a href="parametres.html" class="profile-btn" title="Mon Compte">👤</a>
+        </div>
+    </div>
+
+    <hr class="separator">
+
+    <div class="section-title">Ajouter une nouvelle partie — Pôle Jeunes</div>
+
+    <form id="addMatchForm" onsubmit="enregistrerPartie(event)">
+        <!-- IMPORT EXPORT AIA -->
+        <div class="card-item" style="background: var(--card-bg); border: 2px solid var(--card-border); border-radius: 16px; padding: 14px; margin-bottom: 10px;">
+            <div class="item-title" style="margin-bottom:8px;">📥 Importer un export AIA (.xlsx)</div>
+            <input type="file" id="aiaFichier" accept=".xlsx,.xls" class="form-input" onchange="importerExportAIA(this)">
+            <div id="aiaStatut" style="font-size:0.8rem; margin-top:8px; color: var(--text-muted);">Choisissez le fichier « Actions_… .xlsx » : la partie et les stats de chaque joueur se remplissent toutes seules. Vous vérifiez, puis vous enregistrez.</div>
+        </div>
+
+        <!-- CHOIX DES JOUEURS CONCERNÉS (SÉLECTEUR PAR CATÉGORIES) -->
+        <div class="card-item" style="background: var(--card-bg); border: 2px solid var(--card-border); border-radius: 16px; padding: 14px; margin-bottom: 10px;">
+            <div class="item-title" style="margin-bottom:8px;">👤 Joueurs suivis dans ce match</div>
+            
+            <div class="form-group" style="margin-bottom: 10px;">
+                <label class="form-label">Sélectionner un joueur à ajouter</label>
+                <select id="selecteurAjoutJoueur" class="form-select" onchange="ajouterJoueurDepuisSelect(this)">
+                    <option value="">-- Choisir un joueur dans la liste --</option>
+                </select>
+            </div>
+
+            <!-- Conteneur caché de compatibilité pour le script -->
+            <div id="joueursCheckboxContainer" style="display: none;"></div>
+
+            <!-- Liste visuelle des joueurs sélectionnés -->
+            <label class="form-label" style="margin-top: 8px;">Joueurs sélectionnés pour ce match :</label>
+            <div id="joueursSelectionnesTags" style="display: flex; flex-wrap: wrap; gap: 6px; min-height: 35px; padding: 6px; background: rgba(255,255,255,0.02); border: 1px solid var(--card-border); border-radius: 10px;">
+                <span style="font-size: 0.75rem; color: var(--text-muted); align-self: center;">Aucun joueur sélectionné</span>
+            </div>
+        </div>
+
+        <!-- INFORMATIONS GÉNÉRALES -->
+        <div class="card-item" style="background: var(--card-bg); border: 2px solid var(--card-border); border-radius: 16px; padding: 14px; margin-bottom: 10px;">
+            <div class="item-title" style="margin-bottom:8px;">📌 Infos de la partie</div>
+
+            <div class="form-group">
+                <label class="form-label">Catégorie de la partie (Jeune / Senior)</label>
+                <select id="typePartie" class="form-select" required>
+                    <option value="jeunes" selected>Partie jeune</option>
+                    <option value="seniors">Partie senior</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Titre du match (ex : Finale - Championnat Jeunes)</label>
+                <input type="text" id="titreMatch" class="form-input" placeholder="Optionnel (généré auto si vide)">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Compétition</label>
+                    <input type="text" id="competition" class="form-input" placeholder="ex: Championnat" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Lieu</label>
+                    <input type="text" id="lieu" class="form-input" placeholder="ex: Saint-Jean-de-Luz" required>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Date (JJ/MM/AAAA)</label>
+                    <input type="text" id="dateMatch" class="form-input" placeholder="ex: 14/09/2026" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Heure (HH:MM)</label>
+                    <input type="text" id="heureMatch" class="form-input" placeholder="ex: 18:30">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Nombre de manches</label>
+                <select id="nombreManches" class="form-select" onchange="changerFormatScores()">
+                    <option value="2">2 manches</option>
+                    <option value="3">3 manches</option>
+                </select>
+            </div>
+
+            <div class="form-row" style="margin-top: 10px;">
+                <div class="form-group">
+                    <label class="form-label">Équipe 1</label>
+                    <input type="text" id="equipe1" class="form-input" placeholder="ex: Bonnin - Bernatena" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Score Équipe 1</label>
+                    <input type="text" id="scoreEquipe1" class="form-input" placeholder="ex: 15/15" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Équipe 2</label>
+                    <input type="text" id="equipe2" class="form-input" placeholder="ex: Tanco - Unhassoibiscay" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Score Équipe 2</label>
+                    <input type="text" id="scoreEquipe2" class="form-input" placeholder="ex: 12/10" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Lien vidéo (URL)</label>
+                <input type="url" id="lienVideo" class="form-input" placeholder="ex: https://youtube.com/...">
+            </div>
+
+            <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">Résultat global (pour l'Équipe 1)</label>
+                <select id="resultat" class="form-select">
+                    <option value="Victoire">Victoire</option>
+                    <option value="Défaite">Défaite</option>
+                    <option value="Nul">Nul</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- SECTION STATISTIQUES PAR JOUEUR (AVEC ONGLETS) -->
+        <div class="section-title">Statistiques individuelles</div>
+        
+        <div id="joueursTabsContainer" class="joueurs-tabs"></div>
+
+        <!-- PELOTES & POINTS -->
+        <div class="card-item" style="background: var(--card-bg); border: 2px solid var(--card-border); border-radius: 16px; padding: 14px; margin-bottom: 10px;">
+            <div class="item-title" style="margin-bottom:8px;">🥎 Pelotes & Points <span id="nomJoueurActuelTitre" style="color:var(--accent-color); font-size:0.75rem; font-weight:700;"></span></div>
+            <div class="stats-grid">
+                <div class="stat-field-box">
+                    <label>Pelotes jouées / totales</label>
+                    <div style="display:flex;gap:4px;">
+                        <input type="number" id="pelotesJouees" value="0" oninput="sauvegarderEtatActuel(); calculerPourcentagesGlobaux()" placeholder="Jouées">
+                        <input type="number" id="pelotesTotales" value="0" oninput="sauvegarderEtatActuel(); calculerPourcentagesGlobaux()" placeholder="Totales">
+                    </div>
+                    <div id="pctPelotes" class="pct-badge">0%</div>
+                </div>
+                <div class="stat-field-box">
+                    <label>Pts gagnés / totaux</label>
+                    <div style="display:flex;gap:4px;">
+                        <input type="number" id="ptsGagnes" value="0" oninput="sauvegarderEtatActuel(); calculerPourcentagesGlobaux()" placeholder="Gagnés">
+                        <input type="number" id="ptsGagnesTotaux" value="0" oninput="sauvegarderEtatActuel(); calculerPourcentagesGlobaux()" placeholder="Totaux">
+                    </div>
+                    <div id="pctPtsGagnes" class="pct-badge" style="color:#10B981;">0%</div>
+                </div>
+                <div class="stat-field-box" style="grid-column: span 2;">
+                    <label>Pts perdus / totaux</label>
+                    <div style="display:flex;gap:4px;">
+                        <input type="number" id="ptsPerdus" value="0" oninput="sauvegarderEtatActuel(); calculerPourcentagesGlobaux()" placeholder="Perdus">
+                        <input type="number" id="ptsPerdusTotaux" value="0" oninput="sauvegarderEtatActuel(); calculerPourcentagesGlobaux()" placeholder="Totaux">
+                    </div>
+                    <div id="pctPtsPerdus" class="pct-badge" style="color:#EF4444;">0%</div>
+                </div>
+                <div class="stat-field-box" style="grid-column: span 2;">
+                    <label>Points amenés, réception adverse négative</label>
+                    <div style="display:flex;gap:4px;">
+                        <input type="number" id="ptsAmenesRecAdvNeg" value="0" oninput="sauvegarderEtatActuel(); calculerPourcentagesGlobaux()" placeholder="Pts amenés">
+                        <input type="number" id="ptsAmenesRecAdvNegTotal" value="0" oninput="sauvegarderEtatActuel(); calculerPourcentagesGlobaux()" placeholder="Total réf.">
+                    </div>
+                    <div id="pctPtsAmenesRecAdvNeg" class="pct-badge" style="color:var(--accent-color);">0%</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BLOC UNIQUE % COUP DROIT -->
+        <div class="card-item" style="background: var(--card-bg); border: 2px solid var(--card-border); border-radius: 16px; padding: 14px; margin-bottom: 10px;">
+            <div class="block-cd-rev-config" style="margin-bottom: 0;">
+                <div class="config-field">
+                    <label>% Coup Droit</label>
+                    <input type="number" id="coupDroitGlobalPct" value="100" min="0" max="100" oninput="sauvegarderEtatActuel()">
+                </div>
+            </div>
+        </div>
+
+        <!-- BUTS -->
+        <div class="card-item" style="background: var(--card-bg); border: 2px solid var(--card-border); border-radius: 16px; padding: 14px; margin-bottom: 10px;">
+            <div class="item-title" style="margin-bottom:10px; color: var(--accent-color);">⚽ Buts</div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Buts Totaux</label>
+                    <input type="number" id="butsTotal" value="0" class="form-input" oninput="sauvegarderEtatActuel()">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Sur Arrière</label>
+                    <input type="number" id="butsSurArriere" value="0" class="form-input" oninput="sauvegarderEtatActuel()">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Sur Avant</label>
+                    <input type="number" id="butsSurAvant" value="0" class="form-input" oninput="sauvegarderEtatActuel()">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Ace</label>
+                    <input type="number" id="butsAce" value="0" class="form-input" oninput="sauvegarderEtatActuel()">
+                </div>
+            </div>
+
+            <div class="form-row" style="margin-bottom: 0;">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label">Pasa</label>
+                    <input type="number" id="butsPasa" value="0" class="form-input" oninput="sauvegarderEtatActuel()">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label">Falta</label>
+                    <input type="number" id="butsFalta" value="0" class="form-input" oninput="sauvegarderEtatActuel()">
+                </div>
+            </div>
+        </div>
+
+        <!-- RÉCEPTIONS -->
+        <div class="card-item" style="background: var(--card-bg); border: 2px solid var(--card-border); border-radius: 16px; padding: 14px; margin-bottom: 10px;">
+            <div style="display: flex; flex-direction: column; margin-bottom: 10px;">
+                <div class="block-header-flex" style="margin-bottom: 0;">
+                    <div class="item-title" style="margin-bottom:0;">📥 Réceptions</div>
+                    <div class="block-total-pct" id="totalBlockPct_receptions">Total : 0%</div>
+                </div>
+                <div class="block-header-details" id="blockHeaderDetails_receptions">
+                    <span class="block-detail-badge">Aire: <span id="hdr_pct_aire">0%</span></span>
+                    <span class="block-detail-badge">Bote: <span id="hdr_pct_bote">0%</span></span>
+                    <span class="block-detail-badge">Bote corrido: <span id="hdr_pct_boteCorrido">0%</span></span>
+                    <span class="block-detail-badge">Bote pronto: <span id="hdr_pct_botePronto">0%</span></span>
+                    <span class="block-detail-badge">Erebote: <span id="hdr_pct_erebote">0%</span></span>
+                    <span class="block-detail-badge">Pumpa: <span id="hdr_pct_pumpa">0%</span></span>
+                </div>
+            </div>
+            
+            <div id="receptionsContainer">
+                <script>
+                    const receptionsLignes = [
+                        {id: 'aire', label: 'Aire'},
+                        {id: 'bote', label: 'Bote'},
+                        {id: 'boteCorrido', label: 'Bote corrido'},
+                        {id: 'botePronto', label: 'Bote pronto'},
+                        {id: 'erebote', label: 'Erebote'},
+                        {id: 'pumpa', label: 'Pumpa'}
+                    ];
+                    receptionsLignes.forEach(r => {
+                        let totalId = (r.id === 'pumpa') ? 'pumpa' : r.id + 'Total';
+                        document.write(`
+                            <div class="stat-row-item" data-prefix="${r.id}">
+                                <div class="stat-row-header">${r.label}</div>
+                                <div class="stat-row-inputs">
+                                    <div class="input-with-pct">
+                                        <label>Total</label>
+                                        <input type="number" id="${totalId}" value="0" oninput="sauvegarderEtatActuel(); calculerLigneStats('${r.id}')">
+                                        <span class="pct-badge" id="pct_tot_${r.id}" style="color:var(--text-muted);">0%</span>
+                                    </div>
+                                    <div class="input-with-pct"><label>Positif</label><input type="number" id="${r.id}Positif" value="0" oninput="sauvegarderEtatActuel(); calculerLigneStats('${r.id}')"><span class="pct-badge" id="pct_pos_${r.id}">0%</span></div>
+                                    <div class="input-with-pct"><label>Négatif</label><input type="number" id="${r.id}Negatif" value="0" oninput="sauvegarderEtatActuel(); calculerLigneStats('${r.id}')"><span class="pct-badge" id="pct_neg_${r.id}" style="color:#EF4444;">0%</span></div>
+                                </div>
+                            </div>
+                        `);
+                    });
+                </script>
+            </div>
+        </div>
+
+        <!-- FRAPPES -->
+        <div class="card-item" style="background: var(--card-bg); border: 2px solid var(--card-border); border-radius: 16px; padding: 14px; margin-bottom: 10px;">
+            <div style="display: flex; flex-direction: column; margin-bottom: 10px;">
+                <div class="block-header-flex" style="margin-bottom: 0;">
+                    <div class="item-title" style="margin-bottom:0;">⚡ Frappes</div>
+                    <div class="block-total-pct" id="totalBlockPct_frappes">Total : 0%</div>
+                </div>
+                <div class="block-header-details" id="blockHeaderDetails_frappes">
+                    <span class="block-detail-badge">Classique: <span id="hdr_pct_frappesClassiques">0%</span></span>
+                    <span class="block-detail-badge">Attaque: <span id="hdr_pct_frappesAttaque">0%</span></span>
+                    <span class="block-detail-badge">Picada: <span id="hdr_pct_picada">0%</span></span>
+                    <span class="block-detail-badge">Dejada: <span id="hdr_pct_dejada">0%</span></span>
+                    <span class="block-detail-badge">Txik Txak: <span id="hdr_pct_txikTxak">0%</span></span>
+                    <span class="block-detail-badge">Txula: <span id="hdr_pct_txula">0%</span></span>
+                    <span class="block-detail-badge">Cortada: <span id="hdr_pct_cortada">0%</span></span>
+                    <span class="block-detail-badge">Gauche gauche: <span id="hdr_pct_gaucheGauche">0%</span></span>
+                    <span class="block-detail-badge">Gauche droite: <span id="hdr_pct_gaucheDroite">0%</span></span>
+                    <span class="block-detail-badge">2 Murs: <span id="hdr_pct_deuxMurs">0%</span></span>
+                </div>
+            </div>
+            
+            <div id="frappesContainer">
+                <script>
+                    const frappesNoms = [
+                        {id: 'frappesClassiques', label: 'Classique'},
+                        {id: 'frappesAttaque', label: 'Attaque'},
+                        {id: 'picada', label: 'Picada'},
+                        {id: 'dejada', label: 'Dejada'},
+                        {id: 'txikTxak', label: 'Txik Txak'},
+                        {id: 'txula', label: 'Txula'},
+                        {id: 'cortada', label: 'Cortada'},
+                        {id: 'gaucheGauche', label: 'Gauche gauche'},
+                        {id: 'gaucheDroite', label: 'Gauche droite'},
+                        {id: 'deuxMurs', label: '2 Murs'}
+                    ];
+                    frappesNoms.forEach(f => {
+                        document.write(`
+                            <div class="stat-row-item" data-prefix="${f.id}">
+                                <div class="stat-row-header">${f.label}</div>
+                                <div class="stat-row-inputs has-4">
+                                    <div class="input-with-pct">
+                                        <label>Total</label>
+                                        <input type="number" id="${f.id}Total" value="0" oninput="sauvegarderEtatActuel(); calculerLigneStats('${f.id}')">
+                                        <span class="pct-badge" id="pct_tot_${f.id}" style="color:var(--text-muted);">0%</span>
+                                    </div>
+                                    <div class="input-with-pct"><label>Positif</label><input type="number" id="${f.id}Pos" value="0" oninput="sauvegarderEtatActuel(); calculerLigneStats('${f.id}')"><span class="pct-badge" id="pct_pos_${f.id}">0%</span></div>
+                                    <div class="input-with-pct"><label>Neutre</label><input type="number" id="${f.id}Neutre" value="0" oninput="sauvegarderEtatActuel(); calculerLigneStats('${f.id}')"><span class="pct-badge" id="pct_neutre_${f.id}" style="color:var(--text-muted);">0%</span></div>
+                                    <div class="input-with-pct"><label>Négatif</label><input type="number" id="${f.id}Neg" value="0" oninput="sauvegarderEtatActuel(); calculerLigneStats('${f.id}')"><span class="pct-badge" id="pct_neg_${f.id}" style="color:#EF4444;">0%</span></div>
+                                </div>
+                            </div>
+                        `);
+                    });
+                </script>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-submit" id="btnSubmitForm">💾 Enregistrer la partie</button>
+    </form>
+</div>
+
+<!-- CHARGEMENT DES FICHIERS DE DONNÉES -->
+<script src="joueurs-data.js"></script>
+<script src="stats-data.js"></script>
+
+<!-- CHARGEMENT DE FIREBASE (SDK Web v10) -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, collection, doc, setDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyBTujsGZneEGx1_V27zgRNf9-qM9zFFHQA",
+        authDomain: "ppcestapunta64500.firebaseapp.com",
+        projectId: "ppcestapunta64500",
+        storageBucket: "ppcestapunta64500.firebasestorage.app",
+        messagingSenderId: "80945272911",
+        appId: "1:80945272911:web:154437e054b190e7ebb23a",
+        measurementId: "G-SCYGWMW7VF"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    window.dbCloud = db;
+    window.setDocCloud = setDoc;
+    window.docCloud = doc;
+    window.collectionCloud = collection;
+    window.getDocs = getDocs;
+    window.authCloud = auth;
+
+    window.authPret = new Promise((resolve) => {
+        const stop = onAuthStateChanged(auth, (user) => {
+            stop();
+            resolve(user || null);
+        });
+    });
+</script>
+
+<script>
+    const htmlElement = document.documentElement;
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const savedTheme = localStorage.getItem('cesta_theme');
+    if (savedTheme) {
+        htmlElement.setAttribute('data-theme', savedTheme);
+        themeToggleBtn.innerHTML = (savedTheme === 'light') ? '☀️' : '🌙';
+    }
+    function toggleTheme() {
+        const currentTheme = htmlElement.getAttribute('data-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        htmlElement.setAttribute('data-theme', newTheme);
+        localStorage.setItem('cesta_theme', newTheme);
+        themeToggleBtn.innerHTML = (newTheme === 'light') ? '☀️' : '🌙';
+    }
+
+    let donneesParJoueur = {};
+    let joueurActuelId = null;
+
+    function normaliserTexte(val) {
+        return String(val || '')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .trim();
+    }
+
+    function estJeuneJoueur(data = {}, idJoueur = '') {
+        const valeurs = [
+            data.pole,
+            data.categorie,
+            data.categoriePole,
+            data.groupe,
+            data.division,
+            data.section,
+            idJoueur
+        ];
+        return valeurs.some(v => normaliserTexte(v).includes('jeun'));
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+        const selectEl = document.getElementById('selecteurAjoutJoueur');
+        const containerCheckboxes = document.getElementById('joueursCheckboxContainer');
+
+        const optGroupPole = document.createElement('optgroup');
+        optGroupPole.label = "Pôle Jeunes";
+
+        const optGroupAutres = document.createElement('optgroup');
+        optGroupAutres.label = "Autres Joueurs Jeunes";
+
+        function ajouterJoueurAuDOM(id, prenom, nom, groupeCible, poste) {
+            const option = document.createElement('option');
+            option.value = id;
+            option.textContent = `${prenom} ${nom}`;
+
+            if (groupeCible === 'autres') {
+                optGroupAutres.appendChild(option);
+            } else {
+                optGroupPole.appendChild(option);
+            }
+
+            const label = document.createElement('label');
+            label.className = 'joueur-checkbox-label';
+            label.innerHTML = `
+                <input type="checkbox" value="${id}" data-nom="${prenom} ${nom}" data-nom-seul="${nom}" data-poste="${String(poste || '').replace(/"/g, '')}" onchange="mettreAJourSelectionJoueurs()">
+                ${prenom} ${nom}
+            `;
+            containerCheckboxes.appendChild(label);
+        }
+
+        let listePole = [];
+        let listeAutres = [];
+        const idsAjoutes = new Set();
+
+        if (typeof joueursData !== 'undefined') {
+            joueursData.forEach(j => {
+                if (estJeuneJoueur(j, j.id)) {
+                    const idStr = String(j.id);
+                    if (!idsAjoutes.has(idStr)) {
+                        idsAjoutes.add(idStr);
+                        listePole.push({ id: j.id, prenom: j.prenom, nom: j.nom, poste: j.poste || j.specialite || "" });
+                    }
+                }
+            });
+        }
+
+        if (window.authPret) {
+            await window.authPret;
+        }
+
+        let tentatives = 0;
+        while (!window.dbCloud && tentatives < 10) {
+            await new Promise(resolve => setTimeout(resolve, 200));
+            tentatives++;
+        }
+
+        if (window.dbCloud && window.getDocs) {
+            try {
+                const snapshot = await window.getDocs(window.collectionCloud(window.dbCloud, "joueurs"));
+                snapshot.forEach(docSnap => {
+                    const data = docSnap.data();
+                    const idJoueur = docSnap.id;
+                    if (!estJeuneJoueur(data, idJoueur)) return;
+
+                    const prenom = data.prenom || "";
+                    const nom = data.nom || idJoueur;
+                    const cat = normaliserTexte(data.categorie || data.type || '');
+
+                    if (!idsAjoutes.has(String(idJoueur))) {
+                        idsAjoutes.add(String(idJoueur));
+                        if (cat.includes('autre')) {
+                            listeAutres.push({ id: idJoueur, prenom, nom, poste: data.poste || data.specialite || "" });
+                        } else {
+                            listePole.push({ id: idJoueur, prenom, nom, poste: data.poste || data.specialite || "" });
+                        }
+                    }
+                });
+            } catch (e) {
+                console.log("Erreur lors de la récupération des joueurs Firebase :", e);
+            }
+        }
+
+        const triAlphabetique = (a, b) => {
+            const nomA = `${a.nom} ${a.prenom}`.toLowerCase();
+            const nomB = `${b.nom} ${b.prenom}`.toLowerCase();
+            return nomA.localeCompare(nomB, 'fr', { sensitivity: 'base' });
+        };
+
+        listePole.sort(triAlphabetique);
+        listeAutres.sort(triAlphabetique);
+
+        listePole.forEach(j => ajouterJoueurAuDOM(j.id, j.prenom, j.nom, 'pole', j.poste));
+        listeAutres.forEach(j => ajouterJoueurAuDOM(j.id, j.prenom, j.nom, 'autres', j.poste));
+
+        if (optGroupPole.children.length > 0) selectEl.appendChild(optGroupPole);
+        if (optGroupAutres.children.length > 0) selectEl.appendChild(optGroupAutres);
+
+        donneesParJoueur = {};
+        joueurActuelId = null;
+        
+        document.getElementById('typePartie').value = 'jeunes';
+        document.getElementById('titreMatch').value = '';
+        document.getElementById('competition').value = '';
+        document.getElementById('lieu').value = '';
+        document.getElementById('dateMatch').value = '';
+        document.getElementById('heureMatch').value = '';
+        document.getElementById('equipe1').value = '';
+        document.getElementById('equipe2').value = '';
+        document.getElementById('scoreEquipe1').value = '';
+        document.getElementById('scoreEquipe2').value = '';
+        document.getElementById('lienVideo').value = '';
+
+        changerFormatScores();
+        viderFormulaireStats();
+    });
+
+    function ajouterJoueurDepuisSelect(selectElement) {
+        const idJoueur = selectElement.value;
+        if (!idJoueur) return;
+
+        const checkbox = document.querySelector(`#joueursCheckboxContainer input[type="checkbox"][value="${idJoueur}"]`);
+        if (checkbox && !checkbox.checked) {
+            checkbox.checked = true;
+            mettreAJourSelectionJoueurs();
+        }
+        selectElement.value = "";
+    }
+
+    function retirerJoueurSelection(idJoueur) {
+        const checkbox = document.querySelector(`#joueursCheckboxContainer input[type="checkbox"][value="${idJoueur}"]`);
+        if (checkbox) {
+            checkbox.checked = false;
+            mettreAJourSelectionJoueurs();
+        }
+    }
+
+    function mettreAJourSelectionJoueurs() {
+        const checkboxes = document.querySelectorAll('#joueursCheckboxContainer input[type="checkbox"]:checked');
+        const tagsContainer = document.getElementById('joueursSelectionnesTags');
+        tagsContainer.innerHTML = '';
+
+        let idsSelectionnes = Array.from(checkboxes).map(cb => isNaN(cb.value) ? cb.value : Number(cb.value));
+
+        if (idsSelectionnes.length === 0) {
+            if (joueurActuelId !== null) {
+                sauvegarderEtatActuel();
+            }
+            joueurActuelId = null;
+            document.getElementById('nomJoueurActuelTitre').textContent = "(Aucun joueur sélectionné)";
+            tagsContainer.innerHTML = '<span style="font-size: 0.75rem; color: var(--text-muted); align-self: center;">Aucun joueur sélectionné</span>';
+            viderFormulaireStats();
+            document.getElementById('joueursTabsContainer').innerHTML = '';
+            return;
+        }
+
+        checkboxes.forEach(cb => {
+            const id = isNaN(cb.value) ? cb.value : Number(cb.value);
+            const nom = cb.getAttribute('data-nom');
+
+            const tag = document.createElement('div');
+            tag.style.cssText = "display: flex; align-items: center; gap: 6px; background: rgba(23, 184, 144, 0.15); border: 1px solid var(--accent-color); padding: 4px 8px; border-radius: 8px; font-size: 0.75rem; color: var(--container-text); font-weight: 600;";
+            tag.innerHTML = `
+                ${nom} 
+                <button type="button" onclick="retirerJoueurSelection('${id}')" style="background: none; border: none; color: var(--accent-color); cursor: pointer; font-weight: bold; font-size: 0.8rem; padding: 0 2px;">✕</button>
+            `;
+            tagsContainer.appendChild(tag);
+        });
+
+        if (joueurActuelId === null || !idsSelectionnes.includes(joueurActuelId)) {
+            joueurActuelId = idsSelectionnes[0];
+        }
+
+        redessinerOngletsEtTitre();
+        chargerEtatJoueur(joueurActuelId);
+        calculerTousLesTotauxEtPcts();
+    }
+
+    function changerJoueurOnglet(id) {
+        if (id === joueurActuelId) return;
+
+        if (joueurActuelId !== null) {
+            sauvegarderEtatActuel();
+        }
+
+        joueurActuelId = id;
+        chargerEtatJoueur(joueurActuelId);
+        redessinerOngletsEtTitre();
+        calculerTousLesTotauxEtPcts();
+    }
+
+    function redessinerOngletsEtTitre() {
+        const checkboxes = document.querySelectorAll('#joueursCheckboxContainer input[type="checkbox"]:checked');
+        const ongletsContainer = document.getElementById('joueursTabsContainer');
+        ongletsContainer.innerHTML = '';
+
+        checkboxes.forEach(cb => {
+            const id = isNaN(cb.value) ? cb.value : Number(cb.value);
+            const nom = cb.getAttribute('data-nom');
+
+            const tab = document.createElement('button');
+            tab.type = 'button';
+            tab.className = 'joueur-tab' + (id === joueurActuelId ? ' active' : '');
+            tab.textContent = nom;
+
+            tab.onclick = (e) => {
+                e.preventDefault();
+                changerJoueurOnglet(id);
+            };
+
+            ongletsContainer.appendChild(tab);
+
+            if (id === joueurActuelId) {
+                const titreEl = document.getElementById('nomJoueurActuelTitre');
+                if (titreEl) titreEl.textContent = `(Actif : ${nom})`;
+            }
+        });
+    }
+
+    function obtenirTousLesChampsIds() {
+        let ids = [
+            'pelotesJouees', 'pelotesTotales', 'ptsGagnes', 'ptsGagnesTotaux', 'ptsPerdus', 'ptsPerdusTotaux',
+            'ptsAmenesRecAdvNeg', 'ptsAmenesRecAdvNegTotal',
+            'coupDroitGlobalPct', 'pumpa', 'pumpaPositif', 'pumpaNegatif',
+            'butsTotal', 'butsSurArriere', 'butsSurAvant', 'butsAce', 'butsPasa', 'butsFalta'
+        ];
+
+        const prefixesReceptions = ['aire', 'bote', 'boteCorrido', 'botePronto', 'erebote'];
+        prefixesReceptions.forEach(p => {
+            ids.push(p + 'Total', p + 'Positif', p + 'Negatif');
+        });
+
+        frappesNoms.forEach(f => {
+            ids.push(f.id + 'Total', f.id + 'Pos', f.id + 'Neutre', f.id + 'Neg');
+        });
+
+        return ids;
+    }
+
+    function sauvegarderEtatActuel() {
+        if (joueurActuelId === null) return;
+        if (!donneesParJoueur[joueurActuelId]) {
+            donneesParJoueur[joueurActuelId] = {};
+        }
+        obtenirTousLesChampsIds().forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                donneesParJoueur[joueurActuelId][id] = parseInt(el.value) || 0;
+            }
+        });
+    }
+
+    function chargerEtatJoueur(id) {
+        const donnees = (donneesParJoueur && donneesParJoueur[id]) ? donneesParJoueur[id] : {};
+        obtenirTousLesChampsIds().forEach(champId => {
+            const el = document.getElementById(champId);
+            if (el) {
+                if (donnees[champId] !== undefined) {
+                    el.value = donnees[champId];
+                } else {
+                    el.value = (champId === 'coupDroitGlobalPct' ? 100 : 0);
+                }
+            }
+        });
+    }
+
+    function viderFormulaireStats() {
+        obtenirTousLesChampsIds().forEach(champId => {
+            const el = document.getElementById(champId);
+            if (el) {
+                el.value = (champId === 'coupDroitGlobalPct' ? 100 : 0);
+            }
+        });
+        calculerTousLesTotauxEtPcts();
+    }
+
+    function changerFormatScores() {
+        const nbManches = document.getElementById('nombreManches').value;
+        const scoreEq1 = document.getElementById('scoreEquipe1');
+        const scoreEq2 = document.getElementById('scoreEquipe2');
+        if (nbManches === "3") {
+            scoreEq1.placeholder = "ex: 15/10/5";
+            scoreEq2.placeholder = "ex: 10/15/3";
+        } else {
+            scoreEq1.placeholder = "ex: 15/15";
+            scoreEq2.placeholder = "ex: 12/10";
+        }
+    }
+
+    function calcPct(val, tot) {
+        if (!tot || tot === 0) return '0%';
+        return Math.round((val / tot) * 100) + '%';
+    }
+
+    function calculerPourcentagesGlobaux() {
+        const pJ = parseInt(document.getElementById('pelotesJouees').value) || 0;
+        const pT = parseInt(document.getElementById('pelotesTotales').value) || 0;
+        document.getElementById('pctPelotes').textContent = calcPct(pJ, pT);
+
+        const ptG = parseInt(document.getElementById('ptsGagnes').value) || 0;
+        const ptGT = parseInt(document.getElementById('ptsGagnesTotaux').value) || 0;
+        document.getElementById('pctPtsGagnes').textContent = calcPct(ptG, ptGT);
+
+        const ptP = parseInt(document.getElementById('ptsPerdus').value) || 0;
+        const ptPT = parseInt(document.getElementById('ptsPerdusTotaux').value) || 0;
+        document.getElementById('pctPtsPerdus').textContent = calcPct(ptP, ptPT);
+
+        const ptA = parseInt(document.getElementById('ptsAmenesRecAdvNeg').value) || 0;
+        const ptAT = parseInt(document.getElementById('ptsAmenesRecAdvNegTotal').value) || 0;
+        const denomA = ptAT > 0 ? ptAT : ptG;
+        document.getElementById('pctPtsAmenesRecAdvNeg').textContent = calcPct(ptA, denomA);
+    }
+
+    function calculerLigneStats(prefix) {
+        calculerPourcentagesGlobaux();
+
+        const totalInput = document.getElementById(prefix === 'pumpa' ? 'pumpa' : prefix + 'Total');
+        const totalVal = totalInput ? (parseInt(totalInput.value) || 0) : 0;
+
+        let posInput = document.getElementById(prefix + 'Positif') || document.getElementById(prefix + 'Pos');
+        let neutreInput = document.getElementById(prefix + 'Neutre');
+        let negInput = document.getElementById(prefix + 'Negatif') || document.getElementById(prefix + 'Neg');
+
+        const posVal = posInput ? (parseInt(posInput.value) || 0) : 0;
+        const neutreVal = neutreInput ? (parseInt(neutreInput.value) || 0) : 0;
+        const negVal = negInput ? (parseInt(negInput.value) || 0) : 0;
+
+        const badgeTot = document.getElementById('pct_tot_' + prefix);
+        const badgePos = document.getElementById('pct_pos_' + prefix);
+        const badgeNeutre = document.getElementById('pct_neutre_' + prefix);
+        const badgeNeg = document.getElementById('pct_neg_' + prefix);
+
+        if (badgeTot) badgeTot.textContent = totalVal > 0 ? '100%' : '0%';
+        if (badgePos) badgePos.textContent = calcPct(posVal, totalVal);
+        if (badgeNeutre) badgeNeutre.textContent = calcPct(neutreVal, totalVal);
+        if (badgeNeg) badgeNeg.textContent = calcPct(negVal, totalVal);
+
+        const hdrBadge = document.getElementById('hdr_pct_' + prefix);
+        if (hdrBadge) {
+            hdrBadge.textContent = calcPct(posVal, totalVal);
+        }
+
+        recalculerPartsGlobalesCat();
+    }
+
+    function recalculerPartsGlobalesCat() {
+        const prefixesReceptions = ['aire', 'bote', 'boteCorrido', 'botePronto', 'erebote', 'pumpa'];
+        let sommeTotaleRec = 0;
+        let sommePositifsRec = 0;
+
+        prefixesReceptions.forEach(p => {
+            const hiddenEl = document.getElementById(p === 'pumpa' ? 'pumpa' : p + 'Total');
+            const posEl = document.getElementById(p + 'Positif');
+            if (hiddenEl) sommeTotaleRec += parseInt(hiddenEl.value) || 0;
+            if (posEl) sommePositifsRec += parseInt(posEl.value) || 0;
+        });
+
+        const blockPctRec = document.getElementById('totalBlockPct_receptions');
+        if (blockPctRec) {
+            blockPctRec.textContent = `Total : ${calcPct(sommePositifsRec, sommeTotaleRec)}`;
+        }
+
+        let sommeTotaleFrappes = 0;
+        let sommePositifsFrappes = 0;
+
+        frappesNoms.forEach(f => {
+            const hiddenEl = document.getElementById(f.id + 'Total');
+            const posEl = document.getElementById(f.id + 'Pos');
+            if (hiddenEl) sommeTotaleFrappes += parseInt(hiddenEl.value) || 0;
+            if (posEl) sommePositifsFrappes += parseInt(posEl.value) || 0;
+        });
+
+        const blockPctFrappes = document.getElementById('totalBlockPct_frappes');
+        if (blockPctFrappes) {
+            blockPctFrappes.textContent = `Total : ${calcPct(sommePositifsFrappes, sommeTotaleFrappes)}`;
+        }
+    }
+
+    function calculerTousLesTotauxEtPcts() {
+        calculerPourcentagesGlobaux();
+        const prefixesReceptions = ['aire', 'bote', 'boteCorrido', 'botePronto', 'erebote', 'pumpa'];
+        prefixesReceptions.forEach(p => calculerLigneStats(p));
+        frappesNoms.forEach(f => calculerLigneStats(f.id));
+    }
+
+    function nettoyerPourId(texte) {
+        return texte
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .replace(/[^a-z0-9]/g, "_");
+    }
+
+    function formaterScoreSaisi(scoreStr) {
+        if (!scoreStr) return "";
+        let str = String(scoreStr).trim();
+        str = str.replace(/[\s,-]+/g, '/');
+        if (!str.includes('/') && /^\d+$/.test(str)) {
+            if (str.length === 4) {
+                str = str.slice(0, 2) + '/' + str.slice(2);
+            } else if (str.length === 3) {
+                str = str.slice(0, 2) + '/' + str.slice(2);
+            } else if (str.length === 5) {
+                str = str.slice(0, 2) + '/' + str.slice(2, 4) + '/' + str.slice(4);
+            } else if (str.length === 6) {
+                str = str.slice(0, 2) + '/' + str.slice(2, 4) + '/' + str.slice(4, 6);
+            }
+        }
+        return str;
+    }
+
+    // --- ENREGISTREMENT DE LA PARTIE ---
+    async function enregistrerPartie(event) {
+        event.preventDefault();
+
+        const btnSubmit = document.getElementById('btnSubmitForm');
+        btnSubmit.disabled = true;
+        btnSubmit.textContent = "Enregistrement en cours...";
+
+        if (window.authPret) {
+            await window.authPret;
+        }
+
+        if (!window.dbCloud) {
+            alert("Connexion au cloud en cours de chargement, réessayez dans une seconde.");
+            btnSubmit.disabled = false;
+            btnSubmit.textContent = "💾 Enregistrer la partie";
+            return;
+        }
+
+        sauvegarderEtatActuel();
+
+        const checkboxes = document.querySelectorAll('#joueursCheckboxContainer input[type="checkbox"]:checked');
+        if (checkboxes.length === 0) {
+            alert("Veuillez sélectionner au moins un joueur concerné par cette partie.");
+            btnSubmit.disabled = false;
+            btnSubmit.textContent = "💾 Enregistrer la partie";
+            return;
+        }
+
+        const typePartie = document.getElementById('typePartie').value || 'jeunes';
+        const estJeunesMatch = typePartie === 'jeunes';
+        const competition = document.getElementById('competition').value;
+        const lieu = document.getElementById('lieu').value;
+        const date = document.getElementById('dateMatch').value;
+        const heure = document.getElementById('heureMatch').value;
+        const nombreManches = document.getElementById('nombreManches').value;
+        const lienVideo = document.getElementById('lienVideo').value;
+        const titreUser = document.getElementById('titreMatch').value.trim();
+
+        const equipe1 = document.getElementById('equipe1').value;
+        const equipe2 = document.getElementById('equipe2').value;
+        const scoreEquipe1 = formaterScoreSaisi(document.getElementById('scoreEquipe1').value);
+        const scoreEquipe2 = formaterScoreSaisi(document.getElementById('scoreEquipe2').value);
+        const resultat = document.getElementById('resultat').value;
+
+        const statsParJoueurObj = {};
+        checkboxes.forEach(cb => {
+            const id = isNaN(cb.value) ? cb.value : Number(cb.value);
+            statsParJoueurObj[id] = donneesParJoueur[id] || {
+                pelotesJouees: 0, pelotesTotales: 0, ptsGagnes: 0, ptsGagnesTotaux: 0,
+                ptsPerdus: 0, ptsPerdusTotaux: 0, ptsAmenesRecAdvNeg: 0, ptsAmenesRecAdvNegTotal: 0, coupDroitGlobalPct: 100,
+                butsTotal: 0, butsSurArriere: 0, butsSurAvant: 0, butsAce: 0, butsPasa: 0, butsFalta: 0
+            };
+        });
+
+        const nouveauMatch = {
+            pole: typePartie,
+            categorie: typePartie,
+            estJeunesMatch: estJeunesMatch,
+            competition: competition,
+            lieu: lieu,
+            date: date,
+            heure: heure,
+            nombreManches: nombreManches,
+            scoreEquipe1: scoreEquipe1,
+            scoreEquipe2: scoreEquipe2,
+            lienVideo: lienVideo,
+            equipe1: equipe1,
+            equipe2: equipe2,
+            resultat: resultat,
+            titre: titreUser !== "" ? titreUser : `${competition} — ${lieu} (${date})`,
+            statsParJoueur: statsParJoueurObj,
+            ...(window.aiaEquipeStats || {}),
+            ...(window.aiaEq ? (() => {
+                const ids = t => window.aiaEq[t].map(k => {
+                    const i = (window.aiaIdParCle || {})[k];
+                    return (i !== undefined && String(i) in statsParJoueurObj) ? String(i) : "";
+                });
+                return { joueursEquipe1: ids(1), joueursEquipe2: ids(2) };
+            })() : {}),
+            createdAt: new Date().toISOString()
+        };
+
+        try {
+            const prefixeDoc = estJeunesMatch ? 'jeunes_' : '';
+            const idPropre = `${prefixeDoc}${nettoyerPourId(competition)}_${nettoyerPourId(equipe1)}_${date.replace(/\//g, '-')}`;
+            await window.setDocCloud(window.docCloud(window.dbCloud, "matchs", idPropre), nouveauMatch);
+
+            alert("Partie et statistiques enregistrées avec succès !");
+            window.location.href = estJeunesMatch ? "jeunes-match.html" : "match.html";
+
+        } catch (error) {
+            console.error("Erreur lors de l'enregistrement Firebase : ", error);
+            alert("Erreur lors de l'enregistrement sur le Cloud. Vérifiez votre connexion internet.");
+            btnSubmit.disabled = false;
+            btnSubmit.textContent = "💾 Enregistrer la partie";
+        }
+    }
+</script>
+
+<script>
+(function(){
+var W=typeof window!=="undefined"?window:globalThis;
+var REC=[["aire","Aire"],["bote","Bote"],["boteCorrido","Bote corrido"],["botePronto","Bote Pronto"],["erebote","Erebote"],["pumpa","Pumpa"]];
+var FRA=[["frappesClassiques","Classique"],["picada","Picada"],["dejada","Dejada"],["txikTxak","Txik Txak"],["txula","Txula"],["cortada","Cortada"],["gaucheGauche","Gauche gauche"],["gaucheDroite","Gauche droite"],["deuxMurs","2 Murs"]];
+var BUT=["Arrière","Avant","Ace","Pasa","Falta"];
+function low(s){return (s==null?"":String(s)).trim().toLowerCase()}
+function nz(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim()}
+var HOMO={};
+function who(n){var t=String(n||"").trim().split(/\s+/).filter(Boolean),fam=t.filter(function(x){return x===x.toUpperCase()&&/[A-ZÀ-Ý]/.test(x)}),pre=t.filter(function(x){return fam.indexOf(x)<0});if(!fam.length&&t.length){fam=t;pre=[]}var f=fam.join(" ");if(!f)return null;var id=nz(f).replace(/ /g,"_");if(HOMO[id]&&pre.length)id+="_"+nz(pre.join(" ")).replace(/ /g,"_");return{id:id,pre:pre.join(" "),nom:f.charAt(0)+f.slice(1).toLowerCase()}}
+function titre(s){return s.split(" ").map(function(w){return w?w.charAt(0).toUpperCase()+w.slice(1):w}).join(" ")}
+function construire(rows){
+  rows=rows.filter(function(r){return r["Action"]});
+  var eq=[];rows.forEach(function(r){var e=r["Équipe"];if(e&&eq.indexOf(e)<0)eq.push(e)});
+  if(eq.length!==2)throw new Error("Deux équipes attendues dans l'export");
+  HOMO={};var SP={};rows.forEach(function(r){var w=who(r["Joueur"]);if(w&&w.pre)(SP[w.id]=SP[w.id]||{})[nz(w.pre)]=1});
+  Object.keys(SP).forEach(function(i){if(Object.keys(SP[i]).length>1)HOMO[i]=1});
+  var P={},team={};team[eq[0]]=[];team[eq[1]]=[];
+  function idOf(r){var w=who(r["Joueur"]);return w?w.id:null}
+  rows.forEach(function(r){var w=who(r["Joueur"]);if(!w)return;if(!P[w.id]){P[w.id]={pre:w.pre,nom:w.nom,eq:r["Équipe"],pj:0,pg:0,pp:0,am:0,b:[0,0,0,0,0],rt:0,rc:0,r:{},f:{}};team[r["Équipe"]].push(w.id);
+    REC.forEach(function(t){P[w.id].r[t[0]]=[0,0,0]});FRA.forEach(function(t){P[w.id].f[t[0]]=[0,0,0,0]})}});
+  rows.forEach(function(r){var id=idOf(r),o=id&&P[id];if(!o)return;var a=r["Action"];
+    if(a==="But"){var i=BUT.findIndex(function(t){return low(t)===low(r["Type but"])});if(i>=0)o.b[i]++;o.pj++}
+    else if(a==="Réception"){o.pj++;o.rt++;if(r["Côté réception"]==="Coup droit")o.rc++;
+      REC.forEach(function(t){if(low(t[1])===low(r["Type réception"])){var x=o.r[t[0]];x[0]++;if(r["Résultat réception"]==="Positif")x[1]++;if(r["Résultat réception"]==="Négatif")x[2]++}})}
+    else if(a==="Frappe"){FRA.forEach(function(t){if(low(t[1])===low(r["Type frappe"])){var x=o.f[t[0]],q=r["Résultat frappe"];x[0]++;if(q==="Positif")x[1]++;else if(q==="Négatif")x[3]++;else x[2]++}})}});
+  var pts={};rows.forEach(function(r){var k=r["Manche"]+"-"+r["Point"];(pts[k]=pts[k]||[]).push(r)});
+  var nf={},np={},mp={};eq.forEach(function(e){nf[e]=0;np[e]=0});
+  Object.keys(pts).forEach(function(k){var x=pts[k],wv=x.find(function(r){return r["Point gagné par"]});if(!wv)return;
+    var w=wv["Point gagné par"],l=eq[0]===w?eq[1]:eq[0],m=x[0]["Manche"];
+    mp[m]=mp[m]||{};mp[m][eq[0]]=mp[m][eq[0]]||0;mp[m][eq[1]]=mp[m][eq[1]]||0;mp[m][w]++;
+    var faute=x.some(function(r){return r["Type de faute"]});
+    if(!faute){nf[w]++;var lw=null,li=-1;x.forEach(function(r,i){if(r["Équipe"]===w){lw=r;li=i}});
+      var id=lw&&idOf(lw);if(id&&P[id]){P[id].pg++;
+        var neg=x.slice(li+1).some(function(r){return r["Action"]==="Réception"&&r["Résultat réception"]==="Négatif"});
+        var ace=lw["Action"]==="But"&&low(lw["Type but"])==="ace",fp=lw["Action"]==="Frappe"&&lw["Résultat frappe"]==="Positif";
+        if(!ace&&!fp&&neg)P[id].am++}}
+    var last=x[x.length-1];if(last["Équipe"]!==w){np[l]++;var i2=idOf(last);if(i2&&P[i2])P[i2].pp++}});
+  var sets=Object.keys(mp).sort().map(function(m){return[mp[m][eq[0]],mp[m][eq[1]]]});
+  var wa=sets.filter(function(s){return s[0]>s[1]}).length,wb=sets.filter(function(s){return s[1]>s[0]}).length;
+  var ta=0,tb=0;sets.forEach(function(s){ta+=s[0];tb+=s[1]});
+  var d=String(rows[0]["Date"]||"");if(d.indexOf("/")>0){var p=d.split("/");if(p[0].length===4)d=p[2]+"/"+p[1]+"/"+p[0]}
+  var LIEUX_CONNUS=["Gernika","Biarritz","Bayonne","Saint-Jean-de-Luz","Anglet","Hendaye","Ciboure","Urrugne","Hasparren"];
+  var partie=String(rows[0]["Partie"]||"").replace(/\s+/g," ").trim().replace(/\s\d{4}$/,""),lieu="",comp=partie;
+  LIEUX_CONNUS.some(function(l){var re=new RegExp("\\s+"+l.replace(/-/g,"[- ]")+"$","i");if(re.test(partie)){lieu=l;comp=partie.replace(re,"");return true}return false});
+  comp=titre(comp);
+  var J={};
+  eq.forEach(function(e){var tot=team[e].reduce(function(t,i){return t+P[i].pj},0);
+    team[e].forEach(function(i){var o=P[i],D={pelotesJouees:o.pj,pelotesTotales:tot,ptsGagnes:o.pg,ptsGagnesTotaux:nf[e],ptsPerdus:o.pp,ptsPerdusTotaux:np[e],ptsAmenesRecAdvNeg:o.am,ptsAmenesRecAdvNegTotal:0,
+      coupDroitGlobalPct:o.rt?Math.round(o.rc/o.rt*100):100,butsTotal:o.b.reduce(function(a,b){return a+b},0),butsSurArriere:o.b[0],butsSurAvant:o.b[1],butsAce:o.b[2],butsPasa:o.b[3],butsFalta:o.b[4]};
+      REC.forEach(function(t){var x=o.r[t[0]];if(t[0]==="pumpa"){D.pumpa=x[0];D.pumpaPositif=x[1];D.pumpaNegatif=x[2]}else{D[t[0]+"Total"]=x[0];D[t[0]+"Positif"]=x[1];D[t[0]+"Negatif"]=x[2]}});
+      var att=[0,0,0,0];
+      FRA.forEach(function(t,k){var x=o.f[t[0]];D[t[0]+"Total"]=x[0];D[t[0]+"Pos"]=x[1];D[t[0]+"Neutre"]=x[2];D[t[0]+"Neg"]=x[3];if(k>0)for(var j=0;j<4;j++)att[j]+=x[j]});
+      D.frappesAttaqueTotal=att[0];D.frappesAttaquePos=att[1];D.frappesAttaqueNeutre=att[2];D.frappesAttaqueNeg=att[3];
+      J[i]={pre:o.pre,nom:o.nom,d:D,t:eq.indexOf(e)+1}})});
+  var RMAP={aire:"aire",bote:"bote",boteCorrido:"bcorr",botePronto:"bpro",erebote:"ere",pumpa:"pumpa"};
+  var FMAP={frappesClassiques:"clas",picada:"pic",dejada:"dej",txikTxak:"txik",txula:"txu",cortada:"cort",gaucheGauche:"gg",gaucheDroite:"gd",deuxMurs:"2m"};
+  var ES={};
+  function ajouter(k,v){ES[k]=(ES[k]||0)+v}
+  function resume(ok,t){return t>0?Math.round(ok/t*100)+"% ("+ok+"/"+t+")":""}
+  [eq[0],eq[1]].forEach(function(e,ix){
+    var n=ix+1,bu=[0,0,0,0,0],rT=0,rN=0,fT=0,fN=0;
+    team[e].forEach(function(i){var o=P[i];
+      for(var k=0;k<5;k++)bu[k]+=o.b[k];
+      REC.forEach(function(t){var x=o.r[t[0]],m=RMAP[t[0]];ajouter("r"+n+"_"+m+"_t",x[0]);ajouter("r"+n+"_"+m+"_p",x[1]);ajouter("r"+n+"_"+m+"_m",x[2]);rT+=x[0];rN+=x[2]});
+      FRA.forEach(function(t){var x=o.f[t[0]],m=FMAP[t[0]];ajouter("f"+n+"_"+m+"_t",x[0]);ajouter("f"+n+"_"+m+"_p",x[1]);ajouter("f"+n+"_"+m+"_n",x[2]);ajouter("f"+n+"_"+m+"_m",x[3]);fT+=x[0];fN+=x[3]})});
+    ES["b"+n+"_ace"]=bu[2];ES["b"+n+"_ar"]=bu[1];ES["b"+n+"_av"]=bu[0];ES["b"+n+"_pasa"]=bu[3];ES["b"+n+"_falta"]=bu[4];
+    ES["rec_res"+n]=resume(rT-rN,rT);ES["fra_res"+n]=resume(fT-fN,fT);
+  });
+  var win1=wa!==wb?wa>wb:ta>=tb;
+  var nm=function(e){return team[e].map(function(i){return P[i].nom}).join(" - ")};
+  return{partie:partie,competition:comp,lieu:lieu,date:d,manches:sets.length===3?"3":"2",equipeStats:ES,equipe1:nm(eq[0]),equipe2:nm(eq[1]),
+    score1:sets.map(function(s){return s[0]}).join("/"),score2:sets.map(function(s){return s[1]}).join("/"),resultat:win1?"Victoire":"Défaite",joueurs:J};
+}
+W.aiaConstruire=construire;
+function lev(a,b){var m=[],i,j;for(i=0;i<=a.length;i++)m[i]=[i];for(j=1;j<=b.length;j++)m[0][j]=j;for(i=1;i<=a.length;i++)for(j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return m[a.length][b.length]}
+function proche(w,words){return words.some(function(x){return x===w||(w.length>4&&lev(x,w)<=1)})}
+function candidats(p,noms){
+  var sn=nz(p.nom).split(" "),pn=nz(p.pre).split(" ")[0],res=[];
+  noms.forEach(function(n,i){var w=nz(n).split(" ");if(sn.every(function(s){return proche(s,w)}))res.push(i)});
+  if(res.length>1){var r2=res.filter(function(i){return proche(pn,nz(noms[i]).split(" "))});if(r2.length)res=r2}
+  return res;
+}
+W.aiaCandidats=candidats;
+if(typeof document==="undefined")return;
+var ETAT={};
+var ALIAS_KEY="aia_associations_v1";
+function lireAlias(){try{return JSON.parse(localStorage.getItem(ALIAS_KEY)||"{}")||{}}catch(e){return{}}}
+function sauverAlias(k,v){try{var a=lireAlias();a[k]=String(v);localStorage.setItem(ALIAS_KEY,JSON.stringify(a))}catch(e){}}
+function groupe(sel){var o=document.querySelector('optgroup[label="'+sel+'"]');return o?[].map.call(o.children,function(x){return x.textContent}):[]}
+function set(id,v){var e=document.getElementById(id);if(e)e.value=v}
+function cle(cb){return isNaN(cb.value)?cb.value:Number(cb.value)}
+function nomBase(k){
+  var cbk=ETAT.ok[k]?ETAT.cbs.filter(function(c){return cle(c)===W.aiaIdParCle[k]})[0]:null,n=cbk&&cbk.getAttribute("data-nom-seul");
+  return n?titre(String(n).trim().toLowerCase()):ETAT.g.joueurs[k].nom
+}
+function rangPoste(k){
+  var cbk=ETAT.ok[k]?ETAT.cbs.filter(function(c){return cle(c)===W.aiaIdParCle[k]})[0]:null,p=cbk?nz(cbk.getAttribute("data-poste")):"";
+  return p.indexOf("avant")>=0?0:1
+}
+function majEquipes(){
+  if(!ETAT||!ETAT.g||!W.aiaEq)return;
+  [1,2].forEach(function(t){W.aiaEq[t]=W.aiaEq[t].map(function(k,i){return{k:k,i:i,r:rangPoste(k)}}).sort(function(a,b){return a.r-b.r||a.i-b.i}).map(function(x){return x.k})});
+  function noms(t){return W.aiaEq[t].map(nomBase).join(" - ")}
+  var e1=noms(1),e2=noms(2);
+  if(e1){ETAT.g.equipe1=e1;set("equipe1",e1)}if(e2){ETAT.g.equipe2=e2;set("equipe2",e2)}
+}
+function afficher(){
+  var st=document.getElementById("aiaStatut"),g=ETAT.g,ko=[];
+  Object.keys(g.joueurs).forEach(function(k){if(!ETAT.ok[k])ko.push(k)});
+  var opts='<option value="">— choisir le joueur —</option>'+ETAT.cbs.map(function(cb,i){return '<option value="'+i+'">'+cb.getAttribute("data-nom")+'</option>'}).join("");
+  st.style.color="var(--accent-color)";
+  st.innerHTML="✅ Partie lue : "+g.equipe1+" "+g.score1+" – "+g.score2+" "+g.equipe2+
+    "<br>Joueurs remplis : "+(Object.keys(ETAT.ok).map(function(k){return nomBase(k)}).join(", ")||"aucun")+
+    ko.map(function(k){var p=g.joueurs[k];return "<div style='color:#f87171;margin-top:6px'>⚠️ "+p.pre+" "+p.nom+" non reconnu — qui est-ce dans votre liste ? <select class='form-select' onchange=\"aiaAssocier('"+k+"',this.value)\">"+opts+"</select></div>"}).join("")+
+    (g.lieu?"":"<div style='color:#fbbf24;margin-top:6px'>⚠️ Lieu non trouvé dans le nom de la partie « "+g.partie+" » : saisissez-le avant d’enregistrer.</div>")+
+    "<div style='opacity:.55;font-size:.62rem;margin-top:4px'>Version import : 05/12 – noms de la base, avant en premier</div>"+
+    "<br>Stats d’équipe (buts, réceptions, frappes) prêtes : elles seront enregistrées avec la partie pour la page « Statistique de la partie ».<br>À compléter : l’heure, le lien vidéo et les temps de jeu. Vérifiez puis cliquez sur Enregistrer.";
+}
+W.aiaAssocier=function(k,i){
+  if(i==="")return;var cb=ETAT.cbs[Number(i)];if(!cb)return;
+  cb.checked=true;donneesParJoueur[cle(cb)]=ETAT.g.joueurs[k].d;ETAT.ok[k]=1;sauverAlias(k,cb.value);
+  (W.aiaIdParCle=W.aiaIdParCle||{})[k]=cle(cb);
+  mettreAJourSelectionJoueurs();majEquipes();afficher();
+};
+W.importerExportAIA=async function(input){
+  var st=document.getElementById("aiaStatut"),f=input.files&&input.files[0];if(!f)return;
+  try{
+    if(typeof XLSX==="undefined")throw new Error("Bibliothèque Excel non chargée (connexion internet ?)");
+    var wb=XLSX.read(await f.arrayBuffer()),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:null});
+    var g=construire(rows);W.aiaEquipeStats=g.equipeStats;var cbs=[].slice.call(document.querySelectorAll('#joueursCheckboxContainer input[type="checkbox"]'));
+    if(!cbs.length)throw new Error("La liste des joueurs du formulaire est vide (pas encore chargée). Attendez quelques secondes, rechargez la page et réessayez.");
+    cbs.forEach(function(cb){cb.checked=false});
+    donneesParJoueur={};joueurActuelId=null;mettreAJourSelectionJoueurs();
+    W.aiaIdParCle={};W.aiaEq={1:[],2:[]};Object.keys(g.joueurs).forEach(function(k){var t=g.joueurs[k].t;if(W.aiaEq[t])W.aiaEq[t].push(k)});
+    var noms=cbs.map(function(cb){return (cb.getAttribute("data-nom")||"")+" "+cb.value});
+    var alias=lireAlias();
+    ETAT={g:g,cbs:cbs,ok:{}};
+    Object.keys(g.joueurs).forEach(function(k){
+      var cb=null;
+      if(alias[k]){cb=cbs.filter(function(c){return String(c.value)===alias[k]})[0]||null}
+      if(!cb){var c=candidats(g.joueurs[k],noms);if(c.length===1)cb=cbs[c[0]]}
+      if(cb){cb.checked=true;donneesParJoueur[cle(cb)]=g.joueurs[k].d;ETAT.ok[k]=1;W.aiaIdParCle[k]=cle(cb)}});
+    mettreAJourSelectionJoueurs();
+    set("competition",g.competition);set("lieu",g.lieu);set("dateMatch",g.date);set("nombreManches",g.manches);changerFormatScores();
+    set("equipe1",g.equipe1);set("equipe2",g.equipe2);set("scoreEquipe1",g.score1);set("scoreEquipe2",g.score2);set("resultat",g.resultat);
+    majEquipes();
+    afficher();
+  }catch(e){st.style.color="#f87171";st.textContent="❌ "+e.message}
+  input.value="";
+};
+})();
+</script>
+</body>
+</html>
