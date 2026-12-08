@@ -552,13 +552,11 @@
         }
     }
 
-    // Pré-cocher la case si l'utilisateur a déjà accepté les CGU sur cet appareil
     const acceptTermsCheckbox = document.getElementById('acceptTerms');
     if (localStorage.getItem('cesta_cgu_accepted') === 'true') {
         acceptTermsCheckbox.checked = true;
     }
 
-    // --- FONCTION DE SYNCHRONISATION DU JETON FCM LORS DE LA CONNEXION ---
     async function synchroniserJetonFCM(userUid, userEmail) {
         if (!('Notification' in window) || !('serviceWorker' in navigator)) return;
 
@@ -578,7 +576,6 @@
                         email: userEmail || "",
                         lastNotificationUpdate: new Date().toISOString()
                     }, { merge: true });
-                    console.log("Jeton FCM synchronisé automatiquement à la connexion.");
                 }
             }
         } catch (err) {
@@ -586,10 +583,25 @@
         }
     }
 
-    // --- RÔLES & CATÉGORIES ---
-    const ROLES_STAFF = ['admin', 'entraineur', 'entraineur_plus', 'entraineur+', 'entraineur plus'];
-    const normaliserRole = (role) => String(role || '').toLowerCase().trim();
-    const estRoleStaff = (role) => ROLES_STAFF.includes(normaliserRole(role));
+    // --- RÔLES AUTORISÉS SUR L'ESPACE JEUNES : ADMIN, ENTRAINEUR, ENTRAINEURPLUS ---
+    const ROLES_JEUNES_AUTORISES = [
+        'admin',
+        'entraineur',
+        'entraîneur',
+        'entraineurplus',
+        'entraineur_plus',
+        'entraineur+',
+        'entraineur plus'
+    ];
+
+    const normaliserRole = (role) =>
+        String(role || '')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .trim();
+
+    const estRoleStaffJeunes = (role) => ROLES_JEUNES_AUTORISES.includes(normaliserRole(role));
 
     function normaliserCategoriePole(valeur) {
         const v = String(valeur || '')
@@ -599,9 +611,6 @@
             .trim();
         if (v.includes('jeun') || v.includes('u15') || v.includes('u16') || v.includes('u17') || v.includes('u18') || v.includes('u19') || v.includes('cadet') || v.includes('junior')) {
             return 'jeunes';
-        }
-        if (v.includes('senior') || v.includes('adult') || v.includes('pro')) {
-            return 'seniors';
         }
         return 'seniors';
     }
@@ -698,23 +707,26 @@
 
             const userData = userDoc.data() || {};
             const role = normaliserRole(userData.role || 'joueur');
-            const isStaff = estRoleStaff(role);
+            const isStaff = estRoleStaffJeunes(role);
             const categorieJoueur = normaliserCategoriePole(
                 userData.pole || userData.categorie || userData.categoriePole || userData.groupe || 'seniors'
             );
 
-            if (!isStaff && poleChoisi !== categorieJoueur) {
+            if (poleChoisi === 'jeunes' && !isStaff && categorieJoueur !== 'jeunes') {
                 await auth.signOut();
-                const refus = new Error(
-                    categorieJoueur === 'jeunes'
-                        ? "Votre compte joueur est rattaché au pôle Jeunes. Veuillez sélectionner l'espace Jeunes."
-                        : "Votre compte joueur est rattaché au pôle Seniors. Veuillez sélectionner l'espace Seniors."
-                );
+                const refus = new Error("L'espace Jeunes est réservé aux joueurs jeunes, aux admins, entraîneurs et entraîneurs plus.");
                 refus.accesRefuse = true;
                 throw refus;
             }
 
-            const poleFinal = isStaff ? poleChoisi : categorieJoueur;
+            if (poleChoisi === 'seniors' && !isStaff && categorieJoueur === 'jeunes') {
+                await auth.signOut();
+                const refus = new Error("Votre compte joueur est rattaché à l'espace Jeunes.");
+                refus.accesRefuse = true;
+                throw refus;
+            }
+
+            const poleFinal = poleChoisi;
 
             localStorage.setItem('cesta_cgu_accepted', 'true');
             localStorage.setItem('cesta_user_role', role);
