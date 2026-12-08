@@ -111,42 +111,6 @@
         }
         .icon-btn:active { background: rgba(255, 255, 255, 0.22); }
 
-        /* Menu "Plus" (au-dessus de la barre du bas) */
-        .menu-panel {
-            position: absolute;
-            bottom: calc(100% + 8px);
-            right: 12px;
-            z-index: 40;
-            min-width: 200px;
-            background: #ffffff;
-            border-radius: 14px;
-            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
-            padding: 6px;
-            display: none;
-            flex-direction: column;
-        }
-        .menu-panel.open { display: flex; }
-
-        .menu-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            width: 100%;
-            padding: 12px;
-            border: 0;
-            background: transparent;
-            border-radius: 10px;
-            font: inherit;
-            font-size: 0.86rem;
-            font-weight: 600;
-            color: var(--text-main);
-            text-decoration: none;
-            text-align: left;
-            cursor: pointer;
-        }
-        .menu-item:active, .menu-item:hover { background: #f1f5f9; }
-        .menu-item .ico { font-size: 1.15rem; color: var(--navy); }
-        .menu-item.danger, .menu-item.danger .ico { color: #b42318; }
 
         /* ===== Bannière ===== */
         .hero-section {
@@ -293,7 +257,7 @@
 
         .copyright-footer {
             margin-top: auto;
-            padding: 12px 6px 6px;
+            padding: 12px 6px calc(12px + env(safe-area-inset-bottom, 0px));
             text-align: center;
             font-size: 0.68rem;
             color: var(--text-muted);
@@ -307,38 +271,6 @@
             font-weight: 600;
         }
 
-        /* ===== Barre de navigation du bas ===== */
-        .bottom-nav {
-            position: sticky;
-            bottom: 0;
-            z-index: 20;
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            min-height: var(--nav-height);
-            padding-bottom: env(safe-area-inset-bottom, 0px);
-            background: #ffffff;
-            border-top: 1px solid var(--surface-border);
-            box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.06);
-        }
-
-        .nav-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 3px;
-            border: 0;
-            background: transparent;
-            font: inherit;
-            font-size: 0.66rem;
-            font-weight: 600;
-            color: #8a97a6;
-            text-decoration: none;
-            cursor: pointer;
-        }
-        .nav-item .ico { font-size: 1.45rem; }
-        .nav-item.active { color: var(--accent-green); }
-        .nav-item.active .ico { stroke-width: 2.1; }
 
         /* ===== Thème sombre ===== */
         [data-theme="dark"] {
@@ -350,13 +282,8 @@
             --surface-border: #1e3a52;
             --card-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
         }
-        [data-theme="dark"] .bottom-nav { background: #0c1c29; }
         [data-theme="dark"] .quick-icon { background: rgba(47, 158, 91, 0.18); }
         [data-theme="dark"] .quick-card:active { background: #173149; }
-        [data-theme="dark"] .menu-panel { background: #12283a; }
-        [data-theme="dark"] .menu-item { color: #e8eef4; }
-        [data-theme="dark"] .menu-item .ico { color: #93c5fd; }
-        [data-theme="dark"] .menu-item:hover, [data-theme="dark"] .menu-item:active { background: #1b3650; }
     </style>
 </head>
 <body>
@@ -471,30 +398,6 @@
         </footer>
     </main>
 
-    <!-- Barre de navigation du bas -->
-    <nav class="bottom-nav" aria-label="Navigation rapide">
-        <div class="menu-panel" id="menuPanel" role="menu">
-            <button class="menu-item danger" type="button" role="menuitem" onclick="deconnexion()">
-                <svg class="ico"><use href="#i-logout"/></svg>
-                <span>Déconnexion</span>
-            </button>
-        </div>
-        <a href="jeunes-accueil.html" class="nav-item active" aria-current="page">
-            <svg class="ico"><use href="#i-home"/></svg><span>Accueil</span>
-        </a>
-        <a href="jeunes-joueurs.html" class="nav-item">
-            <svg class="ico"><use href="#i-users"/></svg><span>Joueurs</span>
-        </a>
-        <a href="jeunes-match.html" class="nav-item">
-            <svg class="ico"><use href="#i-target"/></svg><span>Parties</span>
-        </a>
-        <a href="jeunes-comparaison.html" class="nav-item">
-            <svg class="ico"><use href="#i-trophy"/></svg><span>Classement</span>
-        </a>
-        <button type="button" class="nav-item" id="moreBtn" aria-label="Plus d'options" aria-expanded="false" aria-controls="menuPanel">
-            <svg class="ico"><use href="#i-dots"/></svg><span>Plus</span>
-        </button>
-    </nav>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
@@ -596,24 +499,6 @@
         window.location.href = 'index.html';
     };
 
-    /* ----- Menu déroulant ----- */
-    const moreBtn = document.getElementById('moreBtn');
-    const menuPanel = document.getElementById('menuPanel');
-
-    function toggleMenu(forceState) {
-        const open = typeof forceState === 'boolean' ? forceState : !menuPanel.classList.contains('open');
-        menuPanel.classList.toggle('open', open);
-        moreBtn.setAttribute('aria-expanded', String(open));
-    }
-
-    moreBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleMenu(); });
-    document.addEventListener('click', (e) => {
-        if (!menuPanel.contains(e.target)) toggleMenu(false);
-    });
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') toggleMenu(false);
-    });
-
     /* ----- Thème clair / sombre ----- */
     const htmlElement = document.documentElement;
 
@@ -644,4 +529,5 @@
 
 </body>
 </html>
+
 
