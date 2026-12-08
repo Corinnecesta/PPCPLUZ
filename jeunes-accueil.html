@@ -70,7 +70,6 @@
             background: var(--app-bg);
             display: flex;
             flex-direction: column;
-            padding-bottom: 24px;
             box-shadow: 0 0 24px rgba(15, 23, 42, 0.08);
         }
 
@@ -339,7 +338,7 @@
             font-size: 0.9rem;
         }
 
-        /* Pied de page */
+        /* Mentions légales */
         .copyright-footer {
             text-align: center;
             font-size: 0.7rem;
@@ -354,6 +353,14 @@
             color: var(--accent-blue);
             text-decoration: underline;
             font-weight: 600;
+        }
+
+        /* Rectangle de bas de page sans icône */
+        .bottom-color-bar {
+            width: 100%;
+            min-height: 44px;
+            background: var(--header-bg);
+            margin-top: auto;
         }
     </style>
 </head>
@@ -446,6 +453,9 @@
             <div><a href="Mentions-legales.html" class="legal-link-footer">Conditions d'utilisation &amp; Mentions légales</a></div>
         </footer>
     </main>
+
+    <!-- Rectangle bas de page sans icône -->
+    <div class="bottom-color-bar" aria-hidden="true"></div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
