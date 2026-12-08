@@ -564,7 +564,6 @@
             font-weight: 900 !important;
         }
 
-        .player-card[data-peu-parties="true"],
         .player-card:not([data-est-pole="true"]) {
             display: none !important;
         }
@@ -987,7 +986,7 @@
             const estLogoParDefaut = !photoValide || normaliserChaine(photoValide).includes('logoce');
 
             const carteHTML = `
-            <a href="jeunes-joueur.html?id=${encodeURIComponent(joueurId)}" class="player-card" data-id="${joueurId}" data-est-avant="${estAvant}" data-est-pole="${joueur.estDuPole}">
+            <a href="jeunes-joueur.html?id=${encodeURIComponent(joueurId)}" class="player-card" data-id="${joueurId}" data-est-avant="${estAvant}" data-est-pole="${joueur.estDuPole}" data-peu-parties="false">
                 <div class="player-card-header">
                     <img src="ICP.png" alt="Logo ICP" class="logo-icp" onerror="this.style.display='none'">
                     <div class="player-info-left">
@@ -1493,7 +1492,7 @@
             if (!card) return;
 
             const stats = calculerStatsJoueurComplet(joueurId, joueur);
-            card.setAttribute('data-peu-parties', stats.nbMatchs < 2 ? 'true' : 'false');
+            card.setAttribute('data-peu-parties', 'false');
 
             card.querySelector('.note-100').innerHTML = `${stats.note100}<span>/100</span>`;
             card.querySelector('.nb-matchs').textContent = stats.nbMatchs;
@@ -1610,11 +1609,11 @@
         const rankingPoleArrieres = document.getElementById('ranking-pole-arrieres');
         if (!rankingPoleAvants || !rankingPoleArrieres) return;
 
-        const cardsAvants = Array.from(document.querySelectorAll('#grid-avants .player-card[data-est-pole="true"]:not([data-peu-parties="true"])'));
-        const cardsArrieres = Array.from(document.querySelectorAll('#grid-arrieres .player-card[data-est-pole="true"]:not([data-peu-parties="true"])'));
+        const cardsAvants = Array.from(document.querySelectorAll('#grid-avants .player-card[data-est-pole="true"]'));
+        const cardsArrieres = Array.from(document.querySelectorAll('#grid-arrieres .player-card[data-est-pole="true"]'));
 
         const buildHTML = (cards) => {
-            if (cards.length === 0) return '<div style="font-size: 0.78rem; color: var(--text-muted); padding: 8px;">Aucun joueur avec au moins 2 matchs.</div>';
+            if (cards.length === 0) return '<div style="font-size: 0.78rem; color: var(--text-muted); padding: 8px;">Aucun joueur.</div>';
             return cards.map((card, idx) => {
                 const name = card.querySelector('.player-name')?.textContent || '';
                 const club = card.querySelector('.player-club')?.textContent || '';
@@ -1665,12 +1664,11 @@
             };
         });
 
-        const plusieursParties = parsed.filter(p => p.matches >= 2);
-        const avants = plusieursParties.filter(p => p.estAvant).sort((a, b) => b.noteVal - a.noteVal);
-        const arrieres = plusieursParties.filter(p => !p.estAvant).sort((a, b) => b.noteVal - a.noteVal);
+        const avants = parsed.filter(p => p.estAvant).sort((a, b) => b.noteVal - a.noteVal);
+        const arrieres = parsed.filter(p => !p.estAvant).sort((a, b) => b.noteVal - a.noteVal);
 
         const buildHTML = (list) => {
-            if (list.length === 0) return '<div style="font-size: 0.78rem; color: var(--text-muted); padding: 8px;">Aucun joueur avec au moins 2 matchs.</div>';
+            if (list.length === 0) return '<div style="font-size: 0.78rem; color: var(--text-muted); padding: 8px;">Aucun joueur.</div>';
             return list.map((p, idx) => {
                 const medaille = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}.`;
 
