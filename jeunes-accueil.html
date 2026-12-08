@@ -179,6 +179,38 @@
             border-radius: 14px;
         }
 
+        .seniors-switch-card {
+            padding: 10px 14px;
+            text-decoration: none;
+            color: var(--container-text);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            white-space: nowrap;
+            transition: all 0.25s ease;
+        }
+        .seniors-switch-card:hover {
+            background: var(--card-hover-bg);
+            border-color: var(--accent-color);
+            transform: translateY(-2px);
+        }
+        .seniors-switch-icon {
+            font-size: 1rem;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+        .seniors-switch-label {
+            font-size: 0.74rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: var(--accent-color);
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
         .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
         
         .menu-card { 
@@ -272,6 +304,12 @@
         <img src="titre.png" alt="Illustration Pôle Performance Cesta Punta" class="hero-img">
     </div>
 
+    <!-- BLOC SUR UNE SEULE LIGNE : Retour Pôle Performance Seniors (visible par admin, entraîneurs et entraîneurs+) -->
+    <a href="accueil.html" onclick="localStorage.setItem('cesta_pole', 'seniors')" id="seniorsAccessCard" class="seniors-switch-card full-width-block" aria-label="Revenir au Pôle Performance Seniors">
+        <span class="seniors-switch-icon" aria-hidden="true">🏅</span>
+        <span class="seniors-switch-label">Pôle Performance Seniors</span>
+    </a>
+
     <!-- BLOCS PRINCIPAUX : ENTRAÎNEMENTS, JOUEURS, PARTIES, CLASSEMENT + AJOUTER JOUEUR -->
     <nav aria-label="Navigation principale Jeunes" style="display: flex; flex-direction: column; gap: 12px;">
         <div class="menu-group-wrapper">
@@ -359,6 +397,12 @@
         return ROLES_STAFF.includes(normaliserTexte(role));
     }
 
+    function appliquerVisibiliteSeniors(role) {
+        const seniorsCard = document.getElementById('seniorsAccessCard');
+        if (!seniorsCard) return;
+        seniorsCard.style.display = estRoleStaff(role) ? 'flex' : 'none';
+    }
+
     function estCategorieJeune(userData = {}) {
         const valeurs = [
             userData.pole,
@@ -373,11 +417,16 @@
 
     function verifierAccesJeunes(userData = {}) {
         const role = userData.role || localStorage.getItem('cesta_user_role') || 'joueur';
+        appliquerVisibiliteSeniors(role);
         if (estRoleStaff(role)) return true;
         if (estCategorieJeune(userData)) return true;
         window.location.href = 'accueil.html';
         return false;
     }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        appliquerVisibiliteSeniors(localStorage.getItem('cesta_user_role') || 'joueur');
+    });
 
     auth.onAuthStateChanged(async (user) => {
         if (!user) {
@@ -388,6 +437,9 @@
         try {
             const snap = await db.collection('users').doc(user.uid).get();
             const data = snap.exists ? (snap.data() || {}) : {};
+            if (data.role) {
+                localStorage.setItem('cesta_user_role', data.role);
+            }
             if (!verifierAccesJeunes(data)) return;
             localStorage.setItem('cesta_pole', 'jeunes');
         } catch (err) {
@@ -429,5 +481,6 @@
 
 </body>
 </html>
+
 
 

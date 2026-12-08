@@ -590,6 +590,12 @@
         <span class="stats-all-players-label">Paris</span>
     </a>
 
+    <!-- BLOC SUR UNE SEULE LIGNE : Espace Jeunes (visible par admin, entraîneurs et entraîneurs+) -->
+    <a href="jeunes-accueil.html" id="jeunesAccessCard" class="stats-all-players-card full-width-block" aria-label="Basculer vers l'espace Jeunes" style="display: none;">
+        <span class="stats-all-players-icon" aria-hidden="true">⚡</span>
+        <span class="stats-all-players-label">Basculer vers l'Espace Jeunes</span>
+    </a>
+
     <nav class="admin-actions-grid admin-only" aria-label="Actions administrateur" style="display: none;">
         <a href="ajouter_partie.html" class="admin-action-card">
             <div class="admin-action-icon" aria-hidden="true">➕</div>
@@ -925,6 +931,11 @@
         const parisCard = document.getElementById('parisAccessCard');
         if (parisCard) {
             parisCard.style.display = peutVoirBlocParis(isAdmin, userDocData) ? 'flex' : 'none';
+        }
+
+        const jeunesCard = document.getElementById('jeunesAccessCard');
+        if (jeunesCard) {
+            jeunesCard.style.display = isEntraineurOrAdmin ? 'flex' : 'none';
         }
 
         const aiaCard = document.getElementById('aiaAccessCard');
