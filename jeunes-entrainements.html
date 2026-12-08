@@ -659,7 +659,7 @@
         </div>
 
         <!-- Calendrier -->
-        <section class="calendar-container" aria-label="Calendrier des entraînements">
+        <section class="calendar-container" aria-label="Calendrier des entraînements jeunes">
             <div class="calendar-header">
                 <button type="button" class="cal-nav-btn" onclick="changerMois(-1)">◀</button>
                 <span id="calendarMonthYearTitle">Mois Année</span>
@@ -670,7 +670,7 @@
         </section>
 
         <!-- Sessions du jour -->
-        <section id="matchPreviewBox" class="match-preview-box" aria-label="Détails des sessions">
+        <section id="matchPreviewBox" class="match-preview-box" aria-label="Détails des sessions jeunes">
             <h2 class="section-title" id="selectedDateTitle" style="margin-bottom: 10px;">Sessions du jour</h2>
             <div id="matchPreviewContent">Sélectionnez un jour.</div>
         </section>
@@ -711,8 +711,12 @@
     window.authCloud = auth;
     window.authPret = authPret;
 
+    // Collections Firestore dédiées aux entraînements et notifications Jeunes
+    const COLLECTION_JEUNES_ENTRAINEMENTS = "jeunes_entrainements";
+    const COLLECTION_JEUNES_NOTIFS = "jeunes_notifications_log";
+
     async function effacerBadgeEntrainements() {
-        localStorage.setItem('dernier_clic_entrainements', Date.now());
+        localStorage.setItem('dernier_clic_jeunes_entrainements', Date.now());
 
         if ('clearAppBadge' in navigator) {
             try {
@@ -807,7 +811,7 @@
     async function chargerCalendrierFirebase() {
         try {
             await authPret;
-            const entrainementsSnap = await getDocs(collection(db, "entrainements"));
+            const entrainementsSnap = await getDocs(collection(db, COLLECTION_JEUNES_ENTRAINEMENTS));
             calendrierCloudEvents = [];
             entrainementsSnap.forEach((docSnap) => {
                 calendrierCloudEvents.push({ id: docSnap.id, ...docSnap.data() });
@@ -860,7 +864,8 @@
 
     async function envoyerNotificationEntrainement(titreNotif, corpsNotif) {
         await authPret;
-        await addDoc(collection(db, "notifications_log"), {
+        await addDoc(collection(db, COLLECTION_JEUNES_NOTIFS), {
+            pole: "jeunes",
             titre: titreNotif,
             corps: corpsNotif,
             timestamp: new Date().toISOString(),
@@ -892,7 +897,7 @@
         if (nouveauMotif === null) return;
 
         try {
-            const docRef = doc(db, "entrainements", entrainementId);
+            const docRef = doc(db, COLLECTION_JEUNES_ENTRAINEMENTS, entrainementId);
             const motifNettoye = nouveauMotif.trim();
 
             await authPret;
@@ -931,7 +936,7 @@
         const lieuEvt = eventCible?.lieu ? ` (${eventCible.lieu})` : "";
 
         try {
-            const docRef = doc(db, "entrainements", entrainementId);
+            const docRef = doc(db, COLLECTION_JEUNES_ENTRAINEMENTS, entrainementId);
 
             if (!annuleActuel) {
                 const motifSaisi = prompt(
@@ -1003,7 +1008,7 @@
 
         try {
             await authPret;
-            await deleteDoc(doc(db, "entrainements", itemId));
+            await deleteDoc(doc(db, COLLECTION_JEUNES_ENTRAINEMENTS, itemId));
 
             const dateEvt = String(ev?.startDate || ev?.date || selectedDateStr || "").substring(0, 10);
             await envoyerNotificationEntrainement(
@@ -1053,7 +1058,7 @@
 
         try {
             await authPret;
-            const docRef = doc(db, "entrainements", entrainementId);
+            const docRef = doc(db, COLLECTION_JEUNES_ENTRAINEMENTS, entrainementId);
             const docSnap = await getDoc(docRef);
 
             if (!docSnap.exists()) {
@@ -1100,7 +1105,8 @@
 
         try {
             await authPret;
-            await addDoc(collection(db, "entrainements"), {
+            await addDoc(collection(db, COLLECTION_JEUNES_ENTRAINEMENTS), {
+                pole: "jeunes",
                 type: "info",
                 titre: titre,
                 startDate: startDate,
