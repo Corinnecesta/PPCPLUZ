@@ -21,6 +21,19 @@
             --btn-gradient: linear-gradient(135deg, #0f4c5c 0%, #125c6e 100%);
             --btn-hover-gradient: linear-gradient(135deg, #125c6e 0%, #17b890 100%);
             --row-bg: rgba(13, 27, 42, 0.55);
+
+            /* Couleurs d'activité (Mode Sombre) */
+            --status-green-border: #22c55e;
+            --status-green-bg: rgba(34, 197, 94, 0.14);
+            --status-green-text: #4ade80;
+
+            --status-orange-border: #f59e0b;
+            --status-orange-bg: rgba(245, 158, 11, 0.14);
+            --status-orange-text: #fbbf24;
+
+            --status-red-border: #ef4444;
+            --status-red-bg: rgba(239, 68, 68, 0.14);
+            --status-red-text: #f87171;
         }
 
         [data-theme="light"] {
@@ -34,6 +47,19 @@
             --btn-gradient: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
             --btn-hover-gradient: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
             --row-bg: rgba(241, 245, 249, 0.85);
+
+            /* Couleurs d'activité (Mode Clair) */
+            --status-green-border: #16a34a;
+            --status-green-bg: rgba(22, 163, 74, 0.12);
+            --status-green-text: #15803d;
+
+            --status-orange-border: #d97706;
+            --status-orange-bg: rgba(217, 119, 6, 0.12);
+            --status-orange-text: #b45309;
+
+            --status-red-border: #dc2626;
+            --status-red-bg: rgba(220, 38, 38, 0.12);
+            --status-red-text: #b91c1c;
         }
 
         html, body {
@@ -147,6 +173,27 @@
             margin-top: 2px;
         }
 
+        .legend-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 4px;
+            flex-wrap: wrap;
+            font-size: 0.66rem;
+            padding-top: 2px;
+        }
+
+        .legend-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+        .legend-green { background: var(--status-green-bg); color: var(--status-green-text); border: 1px solid var(--status-green-border); }
+        .legend-orange { background: var(--status-orange-bg); color: var(--status-orange-text); border: 1px solid var(--status-orange-border); }
+        .legend-red { background: var(--status-red-bg); color: var(--status-red-text); border: 1px solid var(--status-red-border); }
+
         .filter-row {
             display: flex;
             gap: 6px;
@@ -171,35 +218,89 @@
         .user-list {
             display: flex;
             flex-direction: column;
-            gap: 5px;
+            gap: 6px;
         }
 
         .user-row {
             background: var(--row-bg);
             border: 1px solid var(--card-border);
+            border-left-width: 5px;
             border-radius: 10px;
             padding: 7px 10px;
             display: flex;
             flex-direction: column;
             gap: 4px;
+            transition: transform 0.15s ease;
+        }
+
+        /* États de connexion : Vert -> Orange -> Rouge */
+        .user-row.activity-green {
+            border-color: var(--status-green-border);
+            background: linear-gradient(90deg, var(--status-green-bg) 0%, var(--row-bg) 45%);
+        }
+        .user-row.activity-orange {
+            border-color: var(--status-orange-border);
+            background: linear-gradient(90deg, var(--status-orange-bg) 0%, var(--row-bg) 45%);
+        }
+        .user-row.activity-red {
+            border-color: var(--status-red-border);
+            background: linear-gradient(90deg, var(--status-red-bg) 0%, var(--row-bg) 45%);
         }
 
         .user-row-top {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
         }
+
+        .user-name-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .activity-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .activity-green .activity-dot { background-color: var(--status-green-border); box-shadow: 0 0 6px var(--status-green-border); }
+        .activity-orange .activity-dot { background-color: var(--status-orange-border); box-shadow: 0 0 6px var(--status-orange-border); }
+        .activity-red .activity-dot { background-color: var(--status-red-border); box-shadow: 0 0 6px var(--status-red-border); }
 
         .user-name {
             font-weight: 700;
             font-size: 0.84rem;
             color: var(--container-text);
             line-height: 1.2;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
+        .badges-right {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .activity-pill {
+            font-size: 0.62rem;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+        .activity-green .activity-pill { background: var(--status-green-bg); color: var(--status-green-text); border: 1px solid var(--status-green-border); }
+        .activity-orange .activity-pill { background: var(--status-orange-bg); color: var(--status-orange-text); border: 1px solid var(--status-orange-border); }
+        .activity-red .activity-pill { background: var(--status-red-bg); color: var(--status-red-text); border: 1px solid var(--status-red-border); }
+
         .role-pill {
-            font-size: 0.64rem;
+            font-size: 0.62rem;
             font-weight: 700;
             padding: 2px 7px;
             border-radius: 999px;
@@ -207,7 +308,6 @@
             border: 1px solid var(--accent-color);
             color: var(--accent-color);
             white-space: nowrap;
-            flex-shrink: 0;
         }
 
         .user-metrics {
@@ -308,6 +408,12 @@
                     <div class="kpi-label">Connexions (30 j.)</div>
                 </div>
             </div>
+
+            <div class="legend-row">
+                <span class="legend-badge legend-green">🟢 Régulier (≥3/7j)</span>
+                <span class="legend-badge legend-orange">🟠 Modéré (1-2/7j)</span>
+                <span class="legend-badge legend-red">🔴 Inactif (0/7j)</span>
+            </div>
         </div>
 
         <div class="card-block">
@@ -315,6 +421,7 @@
                 <input type="text" id="searchInput" class="search-input" placeholder="Rechercher un nom..." oninput="filtrerEtAfficher()">
                 <select id="sortSelect" class="sort-select" onchange="filtrerEtAfficher()">
                     <option value="hierarchy">Rôle : Joueurs → Entraîneurs</option>
+                    <option value="activity">Activité : Vert → Rouge</option>
                     <option value="lastSeen">Dernière visite</option>
                     <option value="count7d">Fréquence (7j)</option>
                     <option value="count30d">Fréquence (30j)</option>
@@ -494,6 +601,33 @@
         return `${jourMaj} ${dateChiffres} à ${heureMinute}`;
     }
 
+    // Détermine le niveau d'activité (1 = Vert, 2 = Orange, 3 = Rouge)
+    function determinerStatutActivite(u) {
+        const maintenant = Date.now();
+        const ilYa7Jours = maintenant - (7 * 24 * 60 * 60 * 1000);
+        const ilYa14Jours = maintenant - (14 * 24 * 60 * 60 * 1000);
+
+        if (u.count7d >= 3 || (u.count7d >= 2 && u.count30d >= 8)) {
+            return {
+                rank: 1,
+                cssClass: 'activity-green',
+                label: 'Actif'
+            };
+        }
+        if (u.count7d >= 1 || u.lastSeen >= ilYa7Jours || (u.count30d >= 3 && u.lastSeen >= ilYa14Jours)) {
+            return {
+                rank: 2,
+                cssClass: 'activity-orange',
+                label: 'Modéré'
+            };
+        }
+        return {
+            rank: 3,
+            cssClass: 'activity-red',
+            label: u.lastSeen === 0 ? 'Jamais' : 'Inactif'
+        };
+    }
+
     let statistiquesUtilisateurs = [];
 
     auth.onAuthStateChanged(async (user) => {
@@ -519,7 +653,6 @@
                 return;
             }
 
-            // Marque les connexions comme consultées pour masquer la pastille rouge
             localStorage.setItem(CLE_DERNIERE_LECTURE_CONNEXIONS, String(Date.now()));
 
             adminDashboard.style.display = 'flex';
@@ -628,7 +761,7 @@
                     actifs7jSet.add(membre.uid);
                 }
 
-                return {
+                const obj = {
                     uid: membre.uid,
                     nom: membre.nom,
                     email: membre.email,
@@ -639,6 +772,8 @@
                     total: totalCumule,
                     lastSeen: lastSeenTs
                 };
+                obj.activity = determinerStatutActivite(obj);
+                return obj;
             });
 
             document.getElementById('kpiActifs7j').textContent = actifs7jSet.size;
@@ -671,6 +806,13 @@
                 }
                 return a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base' });
             }
+            if (sortBy === 'activity') {
+                if (a.activity.rank !== b.activity.rank) {
+                    return a.activity.rank - b.activity.rank;
+                }
+                if (b.count7d !== a.count7d) return b.count7d - a.count7d;
+                return (b.lastSeen || 0) - (a.lastSeen || 0);
+            }
             return (b[sortBy] || 0) - (a[sortBy] || 0);
         });
 
@@ -680,10 +822,16 @@
         }
 
         listEl.innerHTML = resultats.map((u) => `
-            <div class="user-row">
+            <div class="user-row ${u.activity.cssClass}">
                 <div class="user-row-top">
-                    <div class="user-name">${u.nom}</div>
-                    <span class="role-pill">${u.role}</span>
+                    <div class="user-name-wrap">
+                        <span class="activity-dot"></span>
+                        <div class="user-name">${u.nom}</div>
+                    </div>
+                    <div class="badges-right">
+                        <span class="activity-pill">${u.activity.label}</span>
+                        <span class="role-pill">${u.role}</span>
+                    </div>
                 </div>
                 <div class="user-metrics">
                     <div class="metric-item"><span>7j:</span><strong>${u.count7d}</strong></div>
