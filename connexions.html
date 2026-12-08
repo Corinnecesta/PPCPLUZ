@@ -480,13 +480,18 @@
     function formaterDateFr(ts) {
         if (!ts) return "Jamais";
         const d = new Date(ts);
-        return d.toLocaleDateString('fr-FR', {
+        const jourSemaine = d.toLocaleDateString('fr-FR', { weekday: 'long' });
+        const jourMaj = jourSemaine.charAt(0).toUpperCase() + jourSemaine.slice(1);
+        const dateChiffres = d.toLocaleDateString('fr-FR', {
             day: '2-digit',
             month: '2-digit',
-            year: 'numeric',
+            year: 'numeric'
+        });
+        const heureMinute = d.toLocaleTimeString('fr-FR', {
             hour: '2-digit',
             minute: '2-digit'
         });
+        return `${jourMaj} ${dateChiffres} à ${heureMinute}`;
     }
 
     let statistiquesUtilisateurs = [];
@@ -685,7 +690,7 @@
                     <div class="metric-item"><span>30j:</span><strong>${u.count30d}</strong></div>
                     <div class="metric-item"><span>Total:</span><strong>${u.total}</strong></div>
                 </div>
-                <div class="last-seen-line">🕒 ${formaterDateFr(u.lastSeen)}</div>
+                <div class="last-seen-line">🕒 Dernière connexion : ${formaterDateFr(u.lastSeen)}</div>
             </div>
         `).join('');
     }
@@ -693,3 +698,4 @@
 
 </body>
 </html>
+```[cite: 6]
