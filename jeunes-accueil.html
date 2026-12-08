@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="light">
+<html lang="fr" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -92,27 +92,32 @@
         .brand-title { font-size: 0.98rem; font-weight: 800; line-height: 1.15; }
         .brand-subtitle { font-size: 0.74rem; font-weight: 600; color: #93c5fd; line-height: 1.2; }
 
-        .menu-btn {
+        .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+        .icon-btn {
             width: 40px;
             height: 40px;
-            border: 0;
-            background: transparent;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.10);
             color: #ffffff;
-            font-size: 1.6rem;
+            font-size: 1.25rem;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            border-radius: 10px;
+            text-decoration: none;
             cursor: pointer;
+            padding: 0;
         }
-        .menu-btn:active { background: rgba(255, 255, 255, 0.12); }
+        .icon-btn:active { background: rgba(255, 255, 255, 0.22); }
 
-        /* Menu déroulant (hamburger / "Plus") */
+        /* Menu "Plus" (au-dessus de la barre du bas) */
         .menu-panel {
             position: absolute;
-            top: calc(100% - 4px);
+            bottom: calc(100% + 8px);
             right: 12px;
-            min-width: 230px;
+            z-index: 40;
+            min-width: 200px;
             background: #ffffff;
             border-radius: 14px;
             box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
@@ -142,7 +147,6 @@
         .menu-item:active, .menu-item:hover { background: #f1f5f9; }
         .menu-item .ico { font-size: 1.15rem; color: var(--navy); }
         .menu-item.danger, .menu-item.danger .ico { color: #b42318; }
-        #seniorsAccessCard { display: none; }
 
         /* ===== Bannière ===== */
         .hero-section {
@@ -223,6 +227,28 @@
         .tile-blue  { background: #2e6db4; }
         .tile-navy  { background: #123a5a; }
         .tile-slate { background: #4d6a80; }
+
+        .seniors-switch-card {
+            grid-column: 1 / -1;
+            display: none;
+            align-items: center;
+            gap: 12px;
+            background: var(--surface-bg);
+            border: 1px solid var(--surface-border);
+            border-left: 4px solid var(--accent-blue);
+            border-radius: 14px;
+            padding: 13px 14px;
+            text-decoration: none;
+            color: var(--text-main);
+            box-shadow: var(--card-shadow);
+            font-size: 0.88rem;
+            font-weight: 700;
+        }
+        .seniors-switch-card:active { background: #f8fafc; }
+        .seniors-switch-card .ico { font-size: 1.3rem; color: var(--accent-blue); }
+        .seniors-switch-card .seniors-label { flex: 1; }
+        .seniors-switch-card .chev { color: var(--text-muted); }
+        [data-theme="dark"] .seniors-switch-card:active { background: #173149; }
 
         .section-block-title {
             font-size: 1rem;
@@ -368,27 +394,13 @@
             </div>
         </div>
 
-        <button class="menu-btn" id="menuBtn" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menuPanel">
-            <svg class="ico"><use href="#i-menu"/></svg>
-        </button>
-
-        <div class="menu-panel" id="menuPanel" role="menu">
-            <button class="menu-item" id="themeToggleBtn" type="button" role="menuitem" onclick="toggleTheme()">
+        <div class="header-actions">
+            <button class="icon-btn" id="themeToggleBtn" type="button" onclick="toggleTheme()" aria-label="Passer au thème clair" title="Changer de thème">
                 <svg class="ico"><use id="themeIconUse" href="#i-moon"/></svg>
-                <span id="themeLabel">Thème sombre</span>
             </button>
-            <a class="menu-item" href="parametres.html" id="profileBtnContainer" role="menuitem">
+            <a class="icon-btn" href="parametres.html" id="profileBtnContainer" aria-label="Mon compte" title="Mon compte">
                 <svg class="ico"><use href="#i-user"/></svg>
-                <span>Mon compte</span>
             </a>
-            <a class="menu-item" href="accueil.html" onclick="localStorage.setItem('cesta_pole', 'seniors')" id="seniorsAccessCard" role="menuitem" aria-label="Revenir au Pôle Performance Seniors">
-                <svg class="ico"><use href="#i-swap"/></svg>
-                <span>Pôle Performance Seniors</span>
-            </a>
-            <button class="menu-item danger" type="button" role="menuitem" onclick="deconnexion()">
-                <svg class="ico"><use href="#i-logout"/></svg>
-                <span>Déconnexion</span>
-            </button>
         </div>
     </header>
 
@@ -418,6 +430,13 @@
             <a href="jeunes-comparaison.html" class="action-tile tile-slate">
                 <div class="tile-icon" aria-hidden="true"><svg class="ico"><use href="#i-trophy"/></svg></div>
                 <div class="tile-label">Classement</div>
+            </a>
+
+            <!-- Pôle Performance Seniors (staff uniquement) -->
+            <a href="accueil.html" onclick="localStorage.setItem('cesta_pole', 'seniors')" id="seniorsAccessCard" class="seniors-switch-card" aria-label="Aller au Pôle Performance Seniors">
+                <svg class="ico"><use href="#i-swap"/></svg>
+                <span class="seniors-label">Pôle Performance Seniors</span>
+                <svg class="ico chev"><use href="#i-chevron"/></svg>
             </a>
         </nav>
 
@@ -454,6 +473,12 @@
 
     <!-- Barre de navigation du bas -->
     <nav class="bottom-nav" aria-label="Navigation rapide">
+        <div class="menu-panel" id="menuPanel" role="menu">
+            <button class="menu-item danger" type="button" role="menuitem" onclick="deconnexion()">
+                <svg class="ico"><use href="#i-logout"/></svg>
+                <span>Déconnexion</span>
+            </button>
+        </div>
         <a href="jeunes-accueil.html" class="nav-item active" aria-current="page">
             <svg class="ico"><use href="#i-home"/></svg><span>Accueil</span>
         </a>
@@ -466,7 +491,7 @@
         <a href="jeunes-comparaison.html" class="nav-item">
             <svg class="ico"><use href="#i-trophy"/></svg><span>Classement</span>
         </a>
-        <button type="button" class="nav-item" id="moreBtn" aria-label="Plus d'options">
+        <button type="button" class="nav-item" id="moreBtn" aria-label="Plus d'options" aria-expanded="false" aria-controls="menuPanel">
             <svg class="ico"><use href="#i-dots"/></svg><span>Plus</span>
         </button>
     </nav>
@@ -572,18 +597,15 @@
     };
 
     /* ----- Menu déroulant ----- */
-    const menuBtn = document.getElementById('menuBtn');
     const moreBtn = document.getElementById('moreBtn');
     const menuPanel = document.getElementById('menuPanel');
 
     function toggleMenu(forceState) {
         const open = typeof forceState === 'boolean' ? forceState : !menuPanel.classList.contains('open');
         menuPanel.classList.toggle('open', open);
-        menuBtn.setAttribute('aria-expanded', String(open));
-        if (open) window.scrollTo({ top: 0, behavior: 'smooth' });
+        moreBtn.setAttribute('aria-expanded', String(open));
     }
 
-    menuBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleMenu(); });
     moreBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleMenu(); });
     document.addEventListener('click', (e) => {
         if (!menuPanel.contains(e.target)) toggleMenu(false);
@@ -597,17 +619,17 @@
 
     function updateButtonIcon(theme) {
         const useEl = document.getElementById('themeIconUse');
-        const label = document.getElementById('themeLabel');
+        const btn = document.getElementById('themeToggleBtn');
         if (theme === 'light') {
-            useEl.setAttribute('href', '#i-moon');
-            label.textContent = 'Thème sombre';
-        } else {
             useEl.setAttribute('href', '#i-sun');
-            label.textContent = 'Thème clair';
+            btn.setAttribute('aria-label', 'Passer au thème sombre');
+        } else {
+            useEl.setAttribute('href', '#i-moon');
+            btn.setAttribute('aria-label', 'Passer au thème clair');
         }
     }
 
-    const savedTheme = localStorage.getItem('cesta_theme') || 'light';
+    const savedTheme = localStorage.getItem('cesta_theme') || 'dark';
     htmlElement.setAttribute('data-theme', savedTheme);
     updateButtonIcon(savedTheme);
 
@@ -622,3 +644,4 @@
 
 </body>
 </html>
+
