@@ -178,83 +178,10 @@
             justify-content: center;
             gap: 8px;
             text-decoration: none;
-            margin-bottom: 10px;
+            margin-bottom: 12px;
             box-shadow: var(--card-shadow);
             opacity: 0.88;
         }
-
-        .btn-toggle-form {
-            background: var(--accent-blue);
-            border: none;
-            color: #ffffff;
-            padding: 11px 14px;
-            border-radius: 14px;
-            font-size: 0.86rem;
-            font-weight: 700;
-            cursor: pointer;
-            width: 100%;
-            text-align: center;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            margin-bottom: 12px;
-            box-shadow: var(--card-shadow);
-            transition: transform 0.15s ease, opacity 0.15s ease;
-        }
-        .btn-toggle-form:active { transform: scale(0.985); opacity: 0.92; }
-
-        /* Formulaire événement staff */
-        .add-event-card {
-            background: var(--surface-bg);
-            border: 1px solid var(--surface-border);
-            border-radius: 14px;
-            padding: 14px;
-            margin-bottom: 12px;
-            box-shadow: var(--card-shadow);
-            display: none;
-        }
-
-        .add-event-title {
-            font-size: 0.88rem;
-            font-weight: 800;
-            color: var(--text-main);
-            margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .form-group { margin-bottom: 10px; }
-        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-        .form-label { font-size: 0.7rem; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; display: block; }
-
-        .form-input {
-            width: 100%;
-            background: var(--app-bg);
-            border: 1px solid var(--surface-border);
-            border-radius: 10px;
-            padding: 8px 10px;
-            color: var(--text-main);
-            font-size: 0.82rem;
-            font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
-            outline: none;
-        }
-        .form-input:focus { border-color: var(--accent-blue); }
-
-        .btn-save-event {
-            width: 100%;
-            background: var(--accent-green);
-            border: none;
-            color: #ffffff;
-            padding: 10px;
-            border-radius: 10px;
-            font-size: 0.84rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: transform 0.15s ease, opacity 0.15s ease;
-        }
-        .btn-save-event:active { transform: scale(0.985); opacity: 0.92; }
 
         /* Calendrier */
         .calendar-container {
@@ -568,7 +495,6 @@
         <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
         <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
         <symbol id="i-calendar-plus" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M12 13v6M9 16h6"/></symbol>
-        <symbol id="i-plus-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></symbol>
     </defs>
 </svg>
 
@@ -611,51 +537,6 @@
                 <svg class="ico"><use href="#i-calendar-plus"/></svg>
                 <span>Programmer un entraînement</span>
             </span>
-
-            <button type="button" onclick="toggleEventForm()" class="btn-toggle-form">
-                <svg class="ico"><use href="#i-plus-circle"/></svg>
-                <span>Ajouter un événement / partie</span>
-            </button>
-
-            <div id="addEventCardAdmin" class="add-event-card">
-                <div class="add-event-title">Nouvel événement ou partie</div>
-
-                <div class="form-group">
-                    <input type="text" id="eventTitleInput" class="form-input" placeholder="Titre (ex: Championnat du Pays Basque...)">
-                </div>
-
-                <div class="form-row">
-                    <div>
-                        <span class="form-label">Date de début</span>
-                        <input type="date" id="eventStartDateInput" class="form-input">
-                    </div>
-                    <div>
-                        <span class="form-label">Date de fin (optionnel)</span>
-                        <input type="date" id="eventEndDateInput" class="form-input">
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div>
-                        <span class="form-label">Heure de début (optionnel)</span>
-                        <input type="time" id="eventStartTimeInput" class="form-input">
-                    </div>
-                    <div>
-                        <span class="form-label">Heure de fin (optionnel)</span>
-                        <input type="time" id="eventEndTimeInput" class="form-input">
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <input type="text" id="eventLieuInput" class="form-input" placeholder="Lieu (ex: St Jean de Luz)">
-                </div>
-
-                <div class="form-group">
-                    <input type="text" id="eventDescriptionInput" class="form-input" placeholder="Détail / Affiche (ex: Garcia-Basque / Garat-Laborde)">
-                </div>
-
-                <button type="button" class="btn-save-event" onclick="ajouterEvenementAdmin()">Enregistrer dans le calendrier</button>
-            </div>
         </div>
 
         <!-- Calendrier -->
@@ -796,13 +677,6 @@
         mettreAJourVisibiliteActionsAdmin();
         chargerCalendrierFirebase();
     });
-
-    window.toggleEventForm = function() {
-        const card = document.getElementById('addEventCardAdmin');
-        if (card) {
-            card.style.display = (card.style.display === 'block') ? 'none' : 'block';
-        }
-    };
 
     let currentDate = new Date();
     let selectedDateStr = new Date().toISOString().split('T')[0];
@@ -1086,59 +960,6 @@
         } catch (error) {
             console.error("Erreur lors de la mise à jour de la convocation :", error);
             alert("Erreur lors de l'enregistrement : " + error.message);
-        }
-    };
-
-    window.ajouterEvenementAdmin = async function() {
-        const titre = document.getElementById('eventTitleInput').value.trim();
-        const startDate = document.getElementById('eventStartDateInput').value;
-        const endDate = document.getElementById('eventEndDateInput').value;
-        const heureDebut = document.getElementById('eventStartTimeInput').value;
-        const heureFin = document.getElementById('eventEndTimeInput').value;
-        const lieu = document.getElementById('eventLieuInput').value.trim();
-        const description = document.getElementById('eventDescriptionInput').value.trim();
-
-        if (!titre || !startDate) {
-            alert("Veuillez remplir au moins le titre et la date de début.");
-            return;
-        }
-
-        try {
-            await authPret;
-            await addDoc(collection(db, COLLECTION_JEUNES_ENTRAINEMENTS), {
-                pole: "jeunes",
-                type: "info",
-                titre: titre,
-                startDate: startDate,
-                endDate: endDate || startDate,
-                heureDebut: heureDebut || "",
-                heureFin: heureFin || "",
-                lieu: lieu || "St Jean de Luz",
-                description: description || "",
-                createur: "Admin",
-                createdAt: new Date().toISOString()
-            });
-
-            await envoyerNotificationEntrainement(
-                `Nouvel événement : ${titre}`,
-                `Prévu le ${startDate} (${lieu || "St Jean de Luz"})`
-            );
-
-            alert("Événement enregistré et notification envoyée !");
-
-            document.getElementById('eventTitleInput').value = "";
-            document.getElementById('eventStartDateInput').value = "";
-            document.getElementById('eventEndDateInput').value = "";
-            document.getElementById('eventStartTimeInput').value = "";
-            document.getElementById('eventEndTimeInput').value = "";
-            document.getElementById('eventLieuInput').value = "";
-            document.getElementById('eventDescriptionInput').value = "";
-            document.getElementById('addEventCardAdmin').style.display = 'none';
-
-            chargerCalendrierFirebase();
-        } catch (e) {
-            console.error("Erreur lors de l'enregistrement :", e);
-            alert("Erreur lors de l'enregistrement dans Firebase.");
         }
     };
 
