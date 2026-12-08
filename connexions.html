@@ -146,6 +146,15 @@
             gap: 8px;
         }
 
+        .info-lines {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            line-height: 1.35;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
         .kpi-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -186,9 +195,28 @@
             display: inline-flex;
             align-items: center;
             gap: 4px;
-            padding: 2px 7px;
+            padding: 3px 7px;
             border-radius: 999px;
             font-weight: 600;
+            cursor: pointer;
+            background: transparent;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: transform 0.12s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+        }
+        .legend-badge:hover {
+            transform: translateY(-1px);
+        }
+        .legend-badge.active-filter {
+            box-shadow: 0 0 0 2px var(--container-text);
+        }
+        .legend-badge.dimmed {
+            opacity: 0.55;
+        }
+
+        .legend-all {
+            background: rgba(148, 163, 184, 0.14);
+            color: var(--container-text);
+            border: 1px solid var(--card-border);
         }
         .legend-green { background: var(--status-green-bg); color: var(--status-green-text); border: 1px solid var(--status-green-border); }
         .legend-orange { background: var(--status-orange-bg); color: var(--status-orange-text); border: 1px solid var(--status-orange-border); }
@@ -390,29 +418,36 @@
                 <span>📊 Connexions & Fréquence</span>
                 <button type="button" class="refresh-btn" onclick="chargerStatistiquesConnexions()">🔄 Actualiser</button>
             </div>
-            <div style="font-size: 0.72rem; color: var(--text-muted);">
-                Joueurs (A-Z), Entraîneurs+, Préparatrice mentale, Entraîneurs (hors admin, délai 15 min).
+
+            <div class="info-lines">
+                <div><strong>Ordre par défaut :</strong> Joueurs (A–Z) → Entraîneurs+ → Préparatrice mentale → Entraîneurs</div>
+                <div><strong>Règles :</strong> Admin exclu • Sessions groupées si écart &lt; 15 min</div>
             </div>
 
             <div class="kpi-grid">
                 <div class="kpi-box">
                     <div class="kpi-value" id="kpiActifs7j">-</div>
-                    <div class="kpi-label">Actifs (7 j.)</div>
+                    <div class="kpi-label">Membres actifs (7 j.)</div>
                 </div>
                 <div class="kpi-box">
                     <div class="kpi-value" id="kpiSessions7j">-</div>
-                    <div class="kpi-label">Connexions (7 j.)</div>
+                    <div class="kpi-label">Sessions (7 j.)</div>
                 </div>
                 <div class="kpi-box">
                     <div class="kpi-value" id="kpiSessions30j">-</div>
-                    <div class="kpi-label">Connexions (30 j.)</div>
+                    <div class="kpi-label">Sessions (30 j.)</div>
                 </div>
             </div>
 
-            <div class="legend-row">
-                <span class="legend-badge legend-green">🟢 Régulier (≥3/7j)</span>
-                <span class="legend-badge legend-orange">🟠 Modéré (1-2/7j)</span>
-                <span class="legend-badge legend-red">🔴 Inactif (0/7j)</span>
+            <div class="legend-row" role="group" aria-label="Filtrer par niveau d'activité">
+                <button type="button" id="filterBtnAll" class="legend-badge legend-all active-filter" onclick="basculerFiltreActivite('all')">Tous</button>
+                <button type="button" id="filterBtnGreen" class="legend-badge legend-green" onclick="basculerFiltreActivite('green')" title="Au moins 3 connexions sur 7 jours">🟢 ≥ 3/7j</button>
+                <button type="button" id="filterBtnOrange" class="legend-badge legend-orange" onclick="basculerFiltreActivite('orange')" title="1 à 2 connexions sur 7 jours ou connexion récente">🟠 1–2/7j</button>
+                <button type="button" id="filterBtnRed" class="legend-badge legend-red" onclick="basculerFiltreActivite('red')" title="0 connexion sur 7 jours ou jamais connecté">🔴 0/7j</button>
+            </div>
+
+            <div style="font-size: 0.64rem; color: var(--text-muted); text-align: center;">
+                Touchez une pastille pour filtrer • Vert = régulier, Orange = modéré, Rouge = inactif/jamais vu.
             </div>
         </div>
 
@@ -609,6 +644,7 @@
 
         if (u.count7d >= 3 || (u.count7d >= 2 && u.count30d >= 8)) {
             return {
+                key: 'green',
                 rank: 1,
                 cssClass: 'activity-green',
                 label: 'Actif'
@@ -616,12 +652,14 @@
         }
         if (u.count7d >= 1 || u.lastSeen >= ilYa7Jours || (u.count30d >= 3 && u.lastSeen >= ilYa14Jours)) {
             return {
+                key: 'orange',
                 rank: 2,
                 cssClass: 'activity-orange',
                 label: 'Modéré'
             };
         }
         return {
+            key: 'red',
             rank: 3,
             cssClass: 'activity-red',
             label: u.lastSeen === 0 ? 'Jamais' : 'Inactif'
@@ -629,6 +667,33 @@
     }
 
     let statistiquesUtilisateurs = [];
+    let filtreActiviteActif = 'all';
+
+    function mettreAJourBoutonsFiltre() {
+        const buttons = {
+            all: document.getElementById('filterBtnAll'),
+            green: document.getElementById('filterBtnGreen'),
+            orange: document.getElementById('filterBtnOrange'),
+            red: document.getElementById('filterBtnRed')
+        };
+
+        Object.entries(buttons).forEach(([key, btn]) => {
+            if (!btn) return;
+            const isSelected = filtreActiviteActif === key;
+            btn.classList.toggle('active-filter', isSelected);
+            btn.classList.toggle('dimmed', filtreActiviteActif !== 'all' && !isSelected);
+        });
+    }
+
+    function basculerFiltreActivite(couleur) {
+        if (couleur === 'all') {
+            filtreActiviteActif = 'all';
+        } else {
+            filtreActiviteActif = (filtreActiviteActif === couleur) ? 'all' : couleur;
+        }
+        mettreAJourBoutonsFiltre();
+        filtrerEtAfficher();
+    }
 
     auth.onAuthStateChanged(async (user) => {
         const loadingCard = document.getElementById('loadingCard');
@@ -656,6 +721,7 @@
             localStorage.setItem(CLE_DERNIERE_LECTURE_CONNEXIONS, String(Date.now()));
 
             adminDashboard.style.display = 'flex';
+            mettreAJourBoutonsFiltre();
             await chargerStatistiquesConnexions();
         } catch (err) {
             console.error("Erreur vérification admin :", err);
@@ -793,11 +859,18 @@
         const sortBy = document.getElementById('sortSelect').value;
         const listEl = document.getElementById('usersStatsList');
 
-        let resultats = statistiquesUtilisateurs.filter((item) =>
-            item.nom.toLowerCase().includes(query) ||
-            item.email.toLowerCase().includes(query) ||
-            item.role.toLowerCase().includes(query)
-        );
+        let resultats = statistiquesUtilisateurs.filter((item) => {
+            const correspondRecherche =
+                item.nom.toLowerCase().includes(query) ||
+                item.email.toLowerCase().includes(query) ||
+                item.role.toLowerCase().includes(query);
+
+            const correspondCouleur =
+                filtreActiviteActif === 'all' ||
+                (item.activity && item.activity.key === filtreActiviteActif);
+
+            return correspondRecherche && correspondCouleur;
+        });
 
         resultats.sort((a, b) => {
             if (sortBy === 'hierarchy') {
@@ -817,7 +890,7 @@
         });
 
         if (resultats.length === 0) {
-            listEl.innerHTML = '<div style="font-size: 0.78rem; color: var(--text-muted); text-align: center; padding: 10px;">Aucun utilisateur trouvé.</div>';
+            listEl.innerHTML = '<div style="font-size: 0.78rem; color: var(--text-muted); text-align: center; padding: 10px;">Aucun utilisateur trouvé pour ce filtre.</div>';
             return;
         }
 
