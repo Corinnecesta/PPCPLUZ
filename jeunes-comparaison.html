@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Pôle Performance Jeunes - Comparaison</title>
+
+    <!-- Configuration PWA (Progressive Web App) -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0b2e46">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Pôle Performance Jeunes">
+    <link rel="apple-touch-icon" href="pole.png">
+
+    <!-- Polices et icônes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-outer: #eef2f6;
+            --app-bg: #ffffff;
+            --navy: #0b2e46;
+            --navy-deep: #071d2e;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --surface-bg: #ffffff;
+            --surface-border: #e2e8f0;
+            --accent-green: #2f9e5b;
+            --accent-blue: #2e6db4;
+            --card-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+        }
+
+        [data-theme="dark"] {
+            --bg-outer: #050f17;
+            --app-bg: #0c1c29;
+            --text-main: #e8eef4;
+            --text-muted: #8fa3b5;
+            --surface-bg: #12283a;
+            --surface-border: #1e3a52;
+            --card-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100vh;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-outer);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+
+        .mobile-container {
+            position: relative;
+            width: 100%;
+            max-width: 560px;
+            min-height: 100vh;
+            background: var(--app-bg);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 24px rgba(15, 23, 42, 0.10);
+        }
+
+        svg.ico {
+            width: 1em;
+            height: 1em;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+
+        /* ===== En-tête (Design Jeunes) ===== */
+        .top-header {
+            position: relative;
+            z-index: 30;
+            background: var(--navy);
+            color: #ffffff;
+            padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .brand-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+        .logo-img { height: 40px; width: auto; object-fit: contain; flex-shrink: 0; }
+
+        .brand-title { font-size: 0.98rem; font-weight: 800; line-height: 1.15; }
+        .brand-subtitle { font-size: 0.74rem; font-weight: 600; color: #93c5fd; line-height: 1.2; }
+
+        .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.10);
+            color: #ffffff;
+            font-size: 1.15rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            cursor: pointer;
+            padding: 0;
+        }
+        .icon-btn:active { background: rgba(255, 255, 255, 0.22); }
+
+        /* ===== Contenu ===== */
+        .content-body {
+            padding: 16px 14px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .page-title {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin: 0;
+            text-align: center;
+        }
+
+        .section-title {
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: var(--accent-blue);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin: 8px 0 6px;
+        }
+        [data-theme="dark"] .section-title { color: #93c5fd; }
+
+        .filters-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-width: 460px;
+            width: 100%;
+            margin: 0 auto 4px;
+        }
+
+        .filter-container {
+            display: flex;
+            gap: 5px;
+            background: var(--surface-bg);
+            padding: 4px;
+            border-radius: 14px;
+            border: 1px solid var(--surface-border);
+            box-shadow: var(--card-shadow);
+        }
+
+        .filter-btn {
+            flex: 1;
+            padding: 7px 6px;
+            text-align: center;
+            font-family: inherit;
+            font-size: 0.72rem;
+            font-weight: 700;
+            border-radius: 10px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn.active {
+            background: var(--accent-blue);
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(46, 109, 180, 0.30);
+        }
+
+        .pdf-export-bar {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2px;
+        }
+
+        .pdf-export-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 12px;
+            border: none;
+            background: var(--accent-green);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+        .pdf-export-btn:active { transform: scale(0.98); opacity: 0.92; }
+
+        /* ===== CARTES COLLECTOR — NOUVEAU DESIGN JEUNES ===== */
+        .players-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            width: 100%;
+            margin: 0 auto;
+            align-items: stretch;
+        }
+
+        .player-card {
+            --collector-accent: #34d399;
+            --collector-badge-bg: linear-gradient(135deg, #2f9e5b, #1d7a43);
+            --collector-badge-border: #86efac;
+            --collector-grad: linear-gradient(165deg, #0b2e46 0%, #104566 52%, #0c3b2e 100%);
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 100%;
+            min-width: 0;
+            border-radius: 20px;
+            border: 2.5px solid #e2f1ff;
+            background: var(--collector-grad);
+            padding: 6px 6px 9px;
+            box-shadow: 0 0 0 2.5px var(--navy-deep), var(--card-shadow);
+            color: #ffffff;
+            text-decoration: none;
+            overflow: hidden;
+            transform-origin: center center;
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.22s ease,
+                        border-color 0.22s ease;
+        }
+
+        .player-card:nth-child(even) {
+            --collector-accent: #60a5fa;
+            --collector-badge-bg: linear-gradient(135deg, #2e6db4, #1b4b82);
+            --collector-badge-border: #93c5fd;
+            --collector-grad: linear-gradient(165deg, #0b2e46 0%, #123e63 52%, #0b243b 100%);
+        }
+
+        .player-card:hover,
+        .player-card:focus-visible {
+            z-index: 40;
+            transform: scale(1.12) translateY(-4px);
+            border-color: #ffffff;
+            box-shadow: 0 18px 34px rgba(5, 15, 23, 0.65), 0 0 0 2px var(--collector-accent);
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+        .player-card-header {
+            position: relative;
+            height: clamp(128px, 28vw, 165px);
+            margin-bottom: 4px;
+            border-radius: 14px 14px 4px 4px;
+            background-color: var(--navy-deep);
+            background-image:
+                linear-gradient(to bottom, rgba(7, 29, 46, 0.28) 0%, rgba(7, 29, 46, 0.12) 55%, rgba(7, 29, 46, 0.92) 100%),
+                url('cancha_haut_sans_inscriptions.jpg');
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            overflow: hidden;
+        }
+
+        .player-card-header::before {
+            content: '';
+            position: absolute;
+            top: 4px;
+            left: 5px;
+            width: 26px;
+            height: 18px;
+            background: url('logoce.png') left center / contain no-repeat;
+            z-index: 4;
+            filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.65));
+            pointer-events: none;
+        }
+
+        .player-card-header::after {
+            content: "Cesta Punta";
+            position: absolute;
+            top: 3px;
+            left: 36px;
+            right: 36px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: clamp(9px, 1.5vw, 12px);
+            font-weight: 900;
+            font-style: italic;
+            letter-spacing: 0.2px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        .logo-icp {
+            position: absolute;
+            top: 4px;
+            right: 5px;
+            width: 26px;
+            height: 18px;
+            object-fit: contain;
+            z-index: 4;
+            filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.65));
+            pointer-events: none;
+        }
+
+        .player-info-left {
+            position: static;
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .player-photo {
+            position: absolute;
+            left: 2px;
+            bottom: 32px;
+            width: 54%;
+            height: 68%;
+            object-fit: contain;
+            object-position: left bottom;
+            filter: drop-shadow(2px 3px 4px rgba(0, 0, 0, 0.65));
+            z-index: 2;
+            font-size: 16px;
+            font-weight: 800;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .player-details-vertical {
+            position: static;
+            display: block;
+        }
+
+        .player-name-row {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 24px;
+            z-index: 5;
+            padding: 4px 8px;
+            transform: skewY(-4deg);
+            background: linear-gradient(90deg, var(--navy-deep), var(--accent-blue) 68%, var(--navy-deep));
+            border-top: 1.5px solid rgba(255, 255, 255, 0.75);
+            border-bottom: 2px solid var(--collector-accent);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+        }
+
+        .player-name {
+            font-size: clamp(10px, 2.1vw, 13px);
+            font-weight: 900;
+            font-style: italic;
+            color: #ffffff;
+            line-height: 1.08;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+        }
+
+        .player-club {
+            position: absolute;
+            left: 45%;
+            bottom: 5px;
+            transform: translateX(-50%);
+            max-width: 42%;
+            text-align: center;
+            font-size: clamp(7px, 1.3vw, 8.5px);
+            font-weight: 800;
+            font-style: italic;
+            color: #e2f1ff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+            z-index: 6;
+        }
+
+        .player-bottom-row { position: static; }
+
+        .player-poste {
+            position: absolute;
+            right: 4px;
+            bottom: 4px;
+            max-width: 34%;
+            padding: 1.5px 6px;
+            border-radius: 6px;
+            background: var(--collector-badge-bg);
+            border: 1px solid var(--collector-badge-border);
+            color: #ffffff;
+            font-size: clamp(7px, 1.3vw, 8.5px);
+            font-weight: 800;
+            text-transform: uppercase;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            z-index: 6;
+        }
+
+        .note-badge {
+            position: absolute;
+            right: 3px;
+            bottom: 35px;
+            z-index: 6;
+            padding: 3px 6px;
+            border-radius: 8px;
+            transform: skew(-8deg);
+            background: linear-gradient(135deg, #12283a, var(--navy-deep));
+            border: 2px solid var(--collector-accent);
+            color: #ffffff;
+            font-size: clamp(16px, 3.6vw, 22px);
+            font-weight: 900;
+            line-height: 1;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.55);
+        }
+        .note-badge span {
+            font-size: clamp(7px, 1.4vw, 9px);
+            font-weight: 700;
+            color: #cbd5e1;
+        }
+
+        .stats-grid-mini {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0;
+            margin: 0 0 4px;
+            padding: 3px 2px;
+            text-align: center;
+            background: var(--navy-deep);
+            border: 1px solid rgba(147, 197, 253, 0.45);
+            border-radius: 10px;
+        }
+        .stats-grid-mini > div { border-right: 1px solid rgba(147, 197, 253, 0.25); }
+        .stats-grid-mini > div:last-child { border-right: none; }
+        .stats-grid-mini span { display: block; line-height: 1.08; }
+        .stats-label {
+            font-size: 0.52rem;
+            font-weight: 700;
+            color: #cbd5e1;
+            text-transform: uppercase;
+        }
+        .stats-grid-mini .font-bold { font-size: 0.82rem; font-weight: 900; }
+
+        .metrics-details {
+            background: linear-gradient(135deg, #d8ecf8, #eef7fc 55%, #cce4f2);
+            border: 1px solid #9ec5dc;
+            border-radius: 12px;
+            padding: 3px 5px 4px;
+            color: var(--navy-deep);
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            font-size: 0.62rem;
+        }
+
+        .metric-row,
+        .metric-row-stacked {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 14px;
+            padding: 1.5px 2px;
+            border-bottom: 1px solid rgba(11, 46, 70, 0.14);
+            gap: 2px;
+        }
+        .metric-row:last-child,
+        .metric-row-stacked:last-child { border-bottom: none; }
+
+        .metric-row-stacked,
+        .metric-row-two-lines {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .metric-row-stacked .metric-values {
+            width: 100%;
+            justify-content: space-between;
+            flex-wrap: nowrap;
+        }
+        .metric-row-two-lines .metric-values {
+            width: 100%;
+            justify-content: flex-end;
+        }
+
+        .metric-label,
+        .metric-sublabel {
+            color: var(--navy-deep);
+            font-weight: 800;
+            font-size: 0.58rem;
+            line-height: 1.05;
+        }
+        .metric-sublabel { white-space: nowrap; }
+
+        .metric-values {
+            display: inline-flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 2px;
+            color: var(--navy-deep);
+            font-size: 0.58rem;
+            line-height: 1.05;
+        }
+
+        .stat-pill {
+            display: inline-block;
+            padding: 0 4px;
+            border-radius: 999px;
+            font-size: 0.54rem;
+            font-weight: 800;
+            line-height: 1.15;
+            background: rgba(11, 46, 70, 0.10);
+            color: var(--navy);
+            border: 1px solid rgba(11, 46, 70, 0.18);
+        }
+        .stat-pill-pos {
+            background: var(--accent-green);
+            color: #ffffff;
+            border-color: #237d47;
+        }
+        .stat-pill-neg {
+            background: #dc2626;
+            color: #ffffff;
+            border-color: #b91c1c;
+        }
+        .stat-sep {
+            color: #475569;
+            font-weight: 700;
+            font-size: 0.54rem;
+        }
+
+        .metrics-details .pelotes-moy,
+        .metrics-details .gagnes-moy,
+        .metrics-details .perdus-moy,
+        .metrics-details .buts-moy,
+        .metrics-details .frappes-moy,
+        .metrics-details .rec-moy,
+        .metrics-details .cla-moy,
+        .metrics-details .att-moy,
+        .metrics-details .pts-amenes-rec-adv-neg-moy {
+            color: var(--navy-deep) !important;
+            font-weight: 900 !important;
+        }
+
+        .player-card[data-peu-parties="true"],
+        .player-card:not([data-est-pole="true"]) {
+            display: none !important;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 18px 12px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            background: var(--surface-bg);
+            border: 1px solid var(--surface-border);
+            border-radius: 14px;
+        }
+
+        /* Pied de page (Design Jeunes) */
+        .copyright-footer {
+            margin-top: auto;
+            padding: 14px 6px calc(12px + env(safe-area-inset-bottom, 0px));
+            text-align: center;
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+        .legal-link-footer {
+            display: inline-block;
+            margin-top: 4px;
+            color: var(--accent-blue);
+            text-decoration: underline;
+            font-weight: 600;
+        }
+
+        @media print {
+            @page { size: A4 portrait; margin: 8mm; }
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .top-header, .filters-wrapper, .pdf-export-bar, .no-print { display: none !important; }
+            .mobile-container { max-width: 100% !important; width: 100% !important; padding: 0 !important; box-shadow: none !important; }
+            .content-body { padding: 0 !important; }
+            section[style*="display: none"] { display: none !important; }
+            .players-list {
+                grid-template-columns: repeat(3, 54mm) !important;
+                justify-content: center !important;
+                gap: 4mm !important;
+            }
+            .player-card:not([style*="display: none"]) {
+                width: 54mm !important;
+                height: 85.6mm !important;
+                transform: none !important;
+                box-shadow: none !important;
+                break-inside: avoid !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Icônes SVG réutilisables -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+        <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7M5.5 9.8V20h13V9.8M10 20v-5.5h4V20"/></symbol>
+        <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/></symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+    </defs>
+</svg>
+
+<div class="mobile-container">
+
+    <!-- En-tête -->
+    <header class="top-header no-print">
+        <div class="brand-left">
+            <img src="logoce.png" alt="Logo Pôle Performance Cesta Punta" class="logo-img" onerror="this.style.display='none'">
+            <div>
+                <div class="brand-title">Pôle Jeunes</div>
+                <div class="brand-subtitle">Cesta Punta • SJDL</div>
+            </div>
+        </div>
+
+        <div class="header-actions">
+            <a href="jeunes-accueil.html" class="icon-btn" aria-label="Retour Accueil Jeunes" title="Accueil Jeunes">
+                <svg class="ico"><use href="#i-home"/></svg>
+            </a>
+            <button class="icon-btn" id="themeToggleBtn" type="button" onclick="toggleTheme()" aria-label="Passer au thème clair" title="Changer de thème">
+                <svg class="ico"><use id="themeIconUse" href="#i-moon"/></svg>
+            </button>
+            <a href="parametres.html" class="icon-btn" aria-label="Mon compte" title="Mon compte">
+                <svg class="ico"><use href="#i-user"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <!-- Contenu -->
+    <main class="content-body">
+
+        <h1 class="page-title">Comparaison — Pôle Jeunes</h1>
+
+        <div class="pdf-export-bar no-print">
+            <button type="button" id="btnExportPdf" onclick="exporterCartesPDF()" class="pdf-export-btn">
+                <i class="fa-solid fa-file-pdf"></i> Générer le PDF des cartes
+            </button>
+        </div>
+
+        <div class="filters-wrapper no-print">
+            <div class="filter-container">
+                <button id="btn-all" onclick="filterPlayers('all')" class="filter-btn active">Tous</button>
+                <button id="btn-avants" onclick="filterPlayers('avants')" class="filter-btn">Avants</button>
+                <button id="btn-arrieres" onclick="filterPlayers('arrieres')" class="filter-btn">Arrières</button>
+            </div>
+            <div class="filter-container">
+                <button id="btn-classement-pole" onclick="filterPlayers('classement-pole')" class="filter-btn">Classement Jeunes</button>
+                <button id="btn-classement-tous" onclick="filterPlayers('classement-tous')" class="filter-btn">Classement Tous Jeunes</button>
+            </div>
+        </div>
+
+        <section id="section-avants">
+            <div class="section-title"><i class="fa-solid fa-bolt"></i> Avants</div>
+            <div id="grid-avants" class="players-list">
+                <div class="empty-state">Chargement des cartes jeunes...</div>
+            </div>
+        </section>
+
+        <section id="section-arrieres">
+            <div class="section-title"><i class="fa-solid fa-shield"></i> Arrières</div>
+            <div id="grid-arrieres" class="players-list"></div>
+        </section>
+
+        <section id="section-classement-pole" class="no-print" style="display: none;">
+            <div class="section-title" style="text-align: center; margin-bottom: 10px;"><i class="fa-solid fa-trophy"></i> Classement Pôle Jeunes</div>
+
+            <div style="margin-bottom: 14px;">
+                <div class="section-title" style="color: #34d399;"><i class="fa-solid fa-bolt"></i> Top Avants (Jeunes)</div>
+                <div id="ranking-pole-avants" style="display: flex; flex-direction: column; gap: 6px;"></div>
+            </div>
+
+            <div>
+                <div class="section-title" style="color: #60a5fa;"><i class="fa-solid fa-shield"></i> Top Arrières (Jeunes)</div>
+                <div id="ranking-pole-arrieres" style="display: flex; flex-direction: column; gap: 6px;"></div>
+            </div>
+        </section>
+
+        <section id="section-classement-tous" class="no-print" style="display: none;">
+            <div class="section-title" style="text-align: center; margin-bottom: 10px;"><i class="fa-solid fa-medal"></i> Classement Général Jeunes</div>
+
+            <div style="margin-bottom: 14px;">
+                <div class="section-title" style="color: #34d399;"><i class="fa-solid fa-bolt"></i> Top Avants</div>
+                <div id="ranking-tous-avants" style="display: flex; flex-direction: column; gap: 6px;"></div>
+            </div>
+
+            <div>
+                <div class="section-title" style="color: #60a5fa;"><i class="fa-solid fa-shield"></i> Top Arrières</div>
+                <div id="ranking-tous-arrieres" style="display: flex; flex-direction: column; gap: 6px;"></div>
+            </div>
+        </section>
+
+        <!-- Mentions légales -->
+        <footer class="copyright-footer no-print">
+            <div>Copyright (c) 2026 Corinne Elissalde — Pôle Performance (PPCPLUZ).</div>
+            <div>Tous droits réservés. Reproduction, copie ou diffusion interdites sans autorisation écrite.</div>
+            <div><a href="Mentions-legales.html" class="legal-link-footer">Conditions d'utilisation &amp; Mentions légales</a></div>
+        </footer>
+
+    </main>
+
+</div>
+
+<!-- Scripts locaux de secours -->
+<script src="joueurs-data.js?v=7"></script>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyBTujsGZneEGx1_V27zgRNf9-qM9zFFHQA",
+        authDomain: "ppcestapunta64500.firebaseapp.com",
+        projectId: "ppcestapunta64500",
+        storageBucket: "ppcestapunta64500.firebasestorage.app",
+        messagingSenderId: "80945272911",
+        appId: "1:80945272911:web:154437e054b190e7ebb23a",
+        measurementId: "G-SCYGWMW7VF"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    window.authCloud = auth;
+    window.authPret = new Promise((resolve) => {
+        const stop = onAuthStateChanged(auth, (user) => {
+            stop();
+            resolve(user || null);
+        });
+    });
+
+    window.matchsCloudCharges = [];
+    window.joueursFirebaseCharges = [];
+    window.tousLesJoueursFusionnes = [];
+    window.filtreActif = 'all';
+
+    const htmlElement = document.documentElement;
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+
+    function updateButtonIcon(theme) {
+        const useEl = document.getElementById('themeIconUse');
+        if (theme === 'light') {
+            if (useEl) useEl.setAttribute('href', '#i-sun');
+            themeToggleBtn.setAttribute('aria-label', 'Passer au thème sombre');
+        } else {
+            if (useEl) useEl.setAttribute('href', '#i-moon');
+            themeToggleBtn.setAttribute('aria-label', 'Passer au thème clair');
+        }
+    }
+
+    const savedTheme = localStorage.getItem('cesta_theme') || 'dark';
+    htmlElement.setAttribute('data-theme', savedTheme);
+    updateButtonIcon(savedTheme);
+
+    window.toggleTheme = function() {
+        const currentTheme = htmlElement.getAttribute('data-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        htmlElement.setAttribute('data-theme', newTheme);
+        localStorage.setItem('cesta_theme', newTheme);
+        updateButtonIcon(newTheme);
+    };
+
+    function normaliserNom(str) {
+        return String(str || '')
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/\s+/g, '')
+            .trim();
+    }
+
+    function normaliserChaine(valeur) {
+        return String(valeur || "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .trim();
+    }
+
+    function estCategorieJeune(obj = {}) {
+        const valeurs = [
+            obj.pole,
+            obj.categorie,
+            obj.categoriePole,
+            obj.groupe,
+            obj.division,
+            obj.section
+        ];
+        return valeurs.some(v => normaliserChaine(v).includes('jeun'));
+    }
+
+    function calculerNoteHarmonisee({ nbMatchs, nbVictoires, pctGagnes, pctRecPos, pctFrappesPos, estAvant }) {
+        if (!nbMatchs || nbMatchs <= 0) return 0;
+
+        const tauxVictoires = nbVictoires / nbMatchs;
+        const scoreVictoires = tauxVictoires * 50;
+        const scorePtsGagnes = (pctGagnes || 0) * 0.25;
+        const scoreEfficacite = (((pctRecPos || 0) + (pctFrappesPos || 0)) / 2) * 0.25;
+        const bonusPoste = !estAvant ? 6 : 0;
+
+        const noteBrute = Math.round(15 + scoreVictoires + scorePtsGagnes + scoreEfficacite + bonusPoste);
+        return Math.min(100, Math.max(40, noteBrute));
+    }
+
+    function construireIdsCandidatsJoueur(joueur, match, idParamUrl = "") {
+        const candidats = [
+            idParamUrl,
+            joueur?.id,
+            joueur?.firebaseId,
+            joueur?.docId,
+            joueur?.uid,
+            joueur?.nom,
+            joueur?.prenom,
+            joueur?.prenom && joueur?.nom ? `${joueur.prenom} ${joueur.nom}` : "",
+            joueur?.nom && joueur?.prenom ? `${joueur.nom} ${joueur.prenom}` : ""
+        ]
+            .map((v) => String(v || "").trim())
+            .filter(Boolean);
+
+        const reperesJoueur = [
+            joueur?.nom,
+            joueur?.prenom,
+            joueur?.id,
+            joueur?.firebaseId,
+            idParamUrl
+        ]
+            .map(normaliserChaine)
+            .filter(Boolean);
+
+        function ajouterParPosition(texteEquipe, listeIdsEquipe) {
+            if (!texteEquipe || !Array.isArray(listeIdsEquipe)) return;
+            const segments = String(texteEquipe).split(/\s*[-–/]\s*/);
+
+            segments.forEach((segment, index) => {
+                const segNorm = normaliserChaine(segment);
+                if (!segNorm) return;
+
+                const correspond = reperesJoueur.some(
+                    (rep) => rep === segNorm || segNorm.includes(rep) || rep.includes(segNorm)
+                );
+
+                if (correspond && listeIdsEquipe[index]) {
+                    candidats.push(String(listeIdsEquipe[index]).trim());
+                }
+            });
+        }
+
+        ajouterParPosition(match?.equipe1, match?.joueursEquipe1);
+        ajouterParPosition(match?.equipe2, match?.joueursEquipe2);
+
+        return [...new Set(candidats)];
+    }
+
+    function trouverCleStatsJoueurDansMatch(match, joueur, idParamUrl = "") {
+        const statsMap = match?.statsParJoueur;
+        if (!statsMap || typeof statsMap !== "object") return null;
+
+        const candidats = construireIdsCandidatsJoueur(joueur, match, idParamUrl);
+        const candidatsNorm = candidats.map(normaliserChaine).filter(Boolean);
+        const cles = Object.keys(statsMap);
+
+        for (const cle of cles) {
+            const cleTrim = String(cle).trim();
+            const cleNorm = normaliserChaine(cleTrim);
+
+            if (candidats.includes(cleTrim) || candidatsNorm.includes(cleNorm)) {
+                return cle;
+            }
+        }
+
+        return null;
+    }
+
+    function construireListeJoueurs() {
+        const fusion = [];
+        const nomsVus = new Set();
+
+        if (typeof joueursData !== 'undefined' && Array.isArray(joueursData)) {
+            joueursData.forEach((joueur, index) => {
+                if (!estCategorieJeune(joueur)) return;
+                if (joueur.statut === "retraite" || joueur.retraite === true) return;
+
+                const joueurId = joueur.id || joueur.firebaseId || joueur.docId || `jeune_loc_${index}`;
+                const nomComplet = `${joueur.prenom || ''} ${joueur.nom || ''}`.trim();
+                const cleNorm = normaliserNom(nomComplet);
+
+                const estPoleJeunes = normaliserChaine(joueur.categorie || '') !== 'autres';
+
+                fusion.push({
+                    ...joueur,
+                    id: joueurId,
+                    estDuPole: estPoleJeunes
+                });
+
+                if (cleNorm) nomsVus.add(cleNorm);
+            });
+        }
+
+        (window.joueursFirebaseCharges || []).forEach((jFb, index) => {
+            if (!estCategorieJeune(jFb)) return;
+            if (jFb.statut === "retraite" || jFb.retraite === true) return;
+
+            const nomComplet = `${jFb.prenom || ''} ${jFb.nom || ''}`.trim();
+            const cleNorm = normaliserNom(nomComplet);
+
+            const doublonExact = cleNorm && nomsVus.has(cleNorm);
+            const doublonId = fusion.some(item => String(item.id) === String(jFb.id));
+
+            if (!doublonExact && !doublonId) {
+                const estPoleJeunes = normaliserChaine(jFb.categorie || '') !== 'autres';
+                fusion.push({
+                    ...jFb,
+                    id: jFb.id || `jeune_fb_${index}`,
+                    club: jFb.club || (estPoleJeunes ? 'Pôle Jeunes' : 'Autre Club'),
+                    estDuPole: estPoleJeunes
+                });
+                if (cleNorm) nomsVus.add(cleNorm);
+            }
+        });
+
+        window.tousLesJoueursFusionnes = fusion;
+        return fusion;
+    }
+
+    function genererCartesJoueurs() {
+        const listeJoueurs = construireListeJoueurs();
+        const gridAvants = document.getElementById('grid-avants');
+        const gridArrieres = document.getElementById('grid-arrieres');
+
+        if (!gridAvants || !gridArrieres) return;
+
+        gridAvants.innerHTML = '';
+        gridArrieres.innerHTML = '';
+
+        const joueursPole = listeJoueurs.filter(joueur => Boolean(joueur.estDuPole));
+
+        if (!joueursPole.length) {
+            gridAvants.innerHTML = '<div class="empty-state">Aucun joueur jeune enregistré pour le moment.</div>';
+            gridArrieres.innerHTML = '';
+            return;
+        }
+
+        joueursPole.forEach(joueur => {
+            const joueurId = joueur.id || joueur.firebaseId || joueur.docId;
+            const posteLower = (joueur.poste || joueur.specialite || "").toLowerCase();
+            const estAvant = posteLower.includes('avant');
+            const initiales = `${joueur.prenom ? joueur.prenom.charAt(0) : ''}${joueur.nom ? joueur.nom.charAt(0) : ''}` || 'J';
+            const posteTexte = joueur.poste || joueur.specialite || 'Joueur';
+            const clubTexte = joueur.club || 'Pôle Jeunes';
+            const photoValide = String(joueur.photo || '').trim();
+            const estLogoParDefaut = !photoValide || normaliserChaine(photoValide).includes('logoce');
+
+            const carteHTML = `
+            <a href="jeunes-joueur.html?id=${encodeURIComponent(joueurId)}" class="player-card" data-id="${joueurId}" data-est-avant="${estAvant}" data-est-pole="${joueur.estDuPole}">
+                <div class="player-card-header">
+                    <img src="ICP.png" alt="Logo ICP" class="logo-icp" onerror="this.style.display='none'">
+                    <div class="player-info-left">
+                        ${!estLogoParDefaut
+                            ? `<img src="${photoValide}" alt="${joueur.nom || ''}" class="player-photo" onerror="this.outerHTML='<div class=\\'player-photo\\'>${initiales}</div>';">`
+                            : `<div class="player-photo">${initiales}</div>`}
+                        <div class="player-details-vertical">
+                            <div class="player-name-row"><div class="player-name">${joueur.prenom || ''} ${joueur.nom || ''}</div></div>
+                            <div class="player-club">${clubTexte}</div>
+                            <div class="player-bottom-row">
+                                <div class="player-poste">${posteTexte}</div>
+                                <span class="note-badge note-100">0<span>/100</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats-grid-mini">
+                    <div>
+                        <span class="stats-label">Parties</span>
+                        <span class="nb-matchs font-bold" style="color: #ffffff;">0</span>
+                    </div>
+                    <div>
+                        <span class="stats-label">Victoires</span>
+                        <span class="nb-victoires font-bold" style="color: #34d399;">0</span>
+                    </div>
+                    <div>
+                        <span class="stats-label">Défaites</span>
+                        <span class="nb-defaites font-bold" style="color: #f87171;">0</span>
+                    </div>
+                </div>
+
+                <div class="metrics-details">
+                    <div class="metric-row">
+                        <span class="metric-label">Pelotes (Moy/Tot/%):</span>
+                        <span class="metric-values">
+                            <strong class="pelotes-moy">0</strong>
+                            <span class="stat-sep">(</span><span class="stat-pill pelotes-tot">0</span><span class="stat-sep">)</span>
+                            <span class="stat-pill stat-pill-pos pelotes-pct">0%</span>
+                        </span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Pts gagnés (Moy/Tot/%):</span>
+                        <span class="metric-values">
+                            <strong class="gagnes-moy">0</strong>
+                            <span class="stat-sep">(</span><span class="stat-pill stat-pill-pos gagnes-tot">0</span><span class="stat-sep">)</span>
+                            <span class="stat-pill stat-pill-pos gagnes-pct">0%</span>
+                        </span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Pts perdus (Moy/Tot/%):</span>
+                        <span class="metric-values">
+                            <strong class="perdus-moy">0</strong>
+                            <span class="stat-sep">(</span><span class="stat-pill stat-pill-neg perdus-tot">0</span><span class="stat-sep">)</span>
+                            <span class="stat-pill stat-pill-neg perdus-pct">0%</span>
+                        </span>
+                    </div>
+                    <div class="metric-row metric-row-stacked metric-row-two-lines">
+                        <span class="metric-label">Buts (Moy / Arr / Av):</span>
+                        <span class="metric-values">
+                            <strong class="buts-moy">0</strong>
+                            <span class="stat-sep">•</span>
+                            <span>Av: <strong class="buts-av-moy">0</strong> <span class="buts-av-pct">(0%)</span></span>
+                            <span class="stat-sep">/</span>
+                            <span>Arr: <strong class="buts-arr-moy">0</strong> <span class="buts-arr-pct">(0%)</span></span>
+                        </span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Frappes (Moy/Pos/Nég/%):</span>
+                        <span class="metric-values">
+                            <strong class="frappes-moy">0</strong>
+                            <span class="stat-sep">(</span>
+                            <span class="stat-pill stat-pill-pos frappes-pos">0</span>
+                            <span class="stat-sep">/</span>
+                            <span class="stat-pill stat-pill-neg frappes-neg">0</span>
+                            <span class="stat-sep">)</span>
+                            <span class="stat-pill stat-pill-pos frappes-pct">0%</span>
+                        </span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Réceptions<br>(Moy/Pos/Nég/%):</span>
+                        <span class="metric-values">
+                            <strong class="rec-moy">0</strong>
+                            <span class="stat-sep">(</span>
+                            <span class="stat-pill stat-pill-pos rec-pos">0</span>
+                            <span class="stat-sep">/</span>
+                            <span class="stat-pill stat-pill-neg rec-neg">0</span>
+                            <span class="stat-sep">)</span>
+                            <span class="stat-pill stat-pill-pos rec-pct">0%</span>
+                        </span>
+                    </div>
+                    <div class="metric-row metric-row-stacked">
+                        <span class="metric-label">Classique</span>
+                        <span class="metric-values">
+                            <span class="metric-sublabel">/ match (Moy / Neutre / + / -) :</span>
+                            <strong class="cla-moy">0</strong>
+                            <span class="stat-sep">(</span>
+                            <span class="stat-pill"><span class="cla-neu-moy">0</span> neutre</span>
+                            <span class="stat-pill stat-pill-pos"><span class="cla-pos-moy">0</span>+</span>
+                            <span class="stat-pill stat-pill-neg"><span class="cla-neg-moy">0</span>-</span>
+                            <span class="stat-sep">)</span>
+                        </span>
+                    </div>
+                    <div class="metric-row metric-row-stacked">
+                        <span class="metric-label">Attaque</span>
+                        <span class="metric-values">
+                            <span class="metric-sublabel">/ match (Moy / Neutre / + / -) :</span>
+                            <strong class="att-moy">0</strong>
+                            <span class="stat-sep">(</span>
+                            <span class="stat-pill"><span class="att-neu-moy">0</span> neutre</span>
+                            <span class="stat-pill stat-pill-pos"><span class="att-pos-moy">0</span>+</span>
+                            <span class="stat-pill stat-pill-neg"><span class="att-neg-moy">0</span>-</span>
+                            <span class="stat-sep">)</span>
+                        </span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Pts amenés, réc. adv. nég. / match:</span>
+                        <span class="metric-values">
+                            <strong class="pts-amenes-rec-adv-neg-moy">0</strong>
+                            <span class="stat-pill stat-pill-pos pts-amenes-rec-adv-neg-pct">0%</span>
+                        </span>
+                    </div>
+                </div>
+            </a>
+            `;
+
+            if (estAvant) {
+                gridAvants.insertAdjacentHTML('beforeend', carteHTML);
+            } else {
+                gridArrieres.insertAdjacentHTML('beforeend', carteHTML);
+            }
+        });
+    }
+
+    async function chargerDonneesEtCalculer() {
+        genererCartesJoueurs();
+        try {
+            if (window.authPret) {
+                await window.authPret;
+            }
+
+            const querySnapshot = await getDocs(collection(db, "matchs_jeunes"));
+            window.matchsCloudCharges = [];
+            querySnapshot.forEach((docSnap) => {
+                const data = docSnap.data();
+                window.matchsCloudCharges.push({
+                    id: docSnap.id,
+                    isCloud: true,
+                    competition: data.competition || data.titre || "Match Jeunes",
+                    date: data.date || "",
+                    lieu: data.lieu || "",
+                    equipe1: data.equipe1 || "",
+                    equipe2: data.equipe2 || "",
+                    joueursEquipe1: Array.isArray(data.joueursEquipe1) ? data.joueursEquipe1 : [],
+                    joueursEquipe2: Array.isArray(data.joueursEquipe2) ? data.joueursEquipe2 : [],
+                    scoreEquipe1: data.scoreEquipe1 !== undefined ? data.scoreEquipe1 : data.equipe1Score,
+                    scoreEquipe2: data.scoreEquipe2 !== undefined ? data.scoreEquipe2 : data.equipe2Score,
+                    joueurId: data.joueurId || null,
+                    statsParJoueur: data.statsParJoueur || null,
+                    stats: data.stats || data
+                });
+            });
+
+            const joueursSnap = await getDocs(collection(db, "joueurs"));
+            window.joueursFirebaseCharges = [];
+            joueursSnap.forEach((docSnap) => {
+                const jData = docSnap.data();
+                window.joueursFirebaseCharges.push({
+                    id: docSnap.id,
+                    prenom: jData.prenom || "",
+                    nom: jData.nom || "",
+                    club: jData.club || "",
+                    poste: jData.poste || jData.specialite || "Joueur",
+                    ...jData
+                });
+            });
+
+            genererCartesJoueurs();
+        } catch (error) {
+            console.error("Erreur chargement Firebase :", error);
+        }
+
+        calculerToutesLesStatsJoueurs();
+    }
+
+    chargerDonneesEtCalculer();
+
+    function determinerVainqueur(s1, s2) {
+        if (s1 === undefined || s2 === undefined) return 0;
+        let str1 = String(s1).trim();
+        let str2 = String(s2).trim();
+
+        let sets1 = str1.split(/[\/\s-]+/).map(Number).filter(n => !isNaN(n));
+        let sets2 = str2.split(/[\/\s-]+/).map(Number).filter(n => !isNaN(n));
+
+        if (sets1.length > 0 && sets2.length > 0) {
+            let wins1 = 0, wins2 = 0;
+            for (let i = 0; i < Math.min(sets1.length, sets2.length); i++) {
+                if (sets1[i] > sets2[i]) wins1++;
+                else if (sets2[i] > sets1[i]) wins2++;
+            }
+            if (wins1 > wins2) return 1;
+            if (wins2 > wins1) return 2;
+            let sum1 = sets1.reduce((a, b) => a + b, 0);
+            let sum2 = sets2.reduce((a, b) => a + b, 0);
+            if (sum1 > sum2) return 1;
+            if (sum2 > sum1) return 2;
+        }
+
+        let num1 = parseFloat(str1);
+        let num2 = parseFloat(str2);
+        if (!isNaN(num1) && !isNaN(num2)) {
+            if (num1 > num2) return 1;
+            if (num2 > num1) return 2;
+        }
+        return 0;
+    }
+
+    function obtenirMatchsEnrichisPourJoueur(jId, jObj) {
+        const listeMatchs = window.matchsCloudCharges || [];
+        const nomJoueur = normaliserChaine(jObj.nom || "");
+        const prenomJoueur = normaliserChaine(jObj.prenom || "");
+
+        return listeMatchs.map(match => {
+            const candidatsMatch = construireIdsCandidatsJoueur(jObj, match, jId).map(normaliserChaine);
+            const foundKey = trouverCleStatsJoueurDansMatch(match, jObj, jId);
+
+            let sourceBrute = {};
+            if (foundKey && match.statsParJoueur && match.statsParJoueur[foundKey]) {
+                sourceBrute = match.statsParJoueur[foundKey];
+            } else {
+                sourceBrute = { ...(match.stats || {}), ...match };
+            }
+
+            const e1 = normaliserChaine(match.equipe1 || "");
+            const e2 = normaliserChaine(match.equipe2 || "");
+            const estConcerne = Boolean(foundKey) ||
+                                (match.joueurId && candidatsMatch.includes(normaliserChaine(match.joueurId))) ||
+                                (Array.isArray(match.joueursEquipe1) && match.joueursEquipe1.some(id => candidatsMatch.includes(normaliserChaine(id)))) ||
+                                (Array.isArray(match.joueursEquipe2) && match.joueursEquipe2.some(id => candidatsMatch.includes(normaliserChaine(id)))) ||
+                                (nomJoueur && (e1.includes(nomJoueur) || e2.includes(nomJoueur))) ||
+                                (prenomJoueur && (e1.includes(prenomJoueur) || e2.includes(prenomJoueur)));
+
+            if (!estConcerne) return null;
+
+            let eqJoueur = 1;
+            const dansEq2ParId = Array.isArray(match.joueursEquipe2) && match.joueursEquipe2.some(id => candidatsMatch.includes(normaliserChaine(id)));
+            if (dansEq2ParId || (nomJoueur && e2.includes(nomJoueur)) || (prenomJoueur && e2.includes(prenomJoueur))) {
+                eqJoueur = 2;
+            }
+
+            const s1 = match.scoreEquipe1 !== undefined ? match.scoreEquipe1 : match.equipe1Score;
+            const s2 = match.scoreEquipe2 !== undefined ? match.scoreEquipe2 : match.equipe2Score;
+            const vainqueur = determinerVainqueur(s1, s2);
+            let resultat = 'N';
+            if (vainqueur !== 0) {
+                resultat = (vainqueur === eqJoueur) ? 'V' : 'D';
+            }
+
+            const aireTot = Number(sourceBrute.aireTotal || 0);
+            const airePos = Number(sourceBrute.airePositif || 0);
+            const aireNeg = Number(sourceBrute.aireNegatif || 0);
+            const boteTot = Number(sourceBrute.boteTotal || 0);
+            const botePos = Number(sourceBrute.botePositif || 0);
+            const boteNeg = Number(sourceBrute.boteNegatif || 0);
+            const boteCorridoTot = Number(sourceBrute.boteCorridoTotal || 0);
+            const boteCorridoPos = Number(sourceBrute.boteCorridoPositif || 0);
+            const boteCorridoNeg = Number(sourceBrute.boteCorridoNegatif || 0);
+            const boteProntoTot = Number(sourceBrute.boteProntoTotal || 0);
+            const boteProntoPos = Number(sourceBrute.boteProntoPositif || 0);
+            const boteProntoNeg = Number(sourceBrute.boteProntoNegatif || 0);
+            const ereboteTot = Number(sourceBrute.ereboteTotal || 0);
+            const erebotePos = Number(sourceBrute.erebotePositif || 0);
+            const ereboteNeg = Number(sourceBrute.ereboteNegatif || 0);
+            const pumpaTot = Number(sourceBrute.pumpa || sourceBrute.pumpaTotal || 0);
+            const pumpaPos = Number(sourceBrute.pumpaPositif || 0);
+            const pumpaNeg = Number(sourceBrute.pumpaNegatif || 0);
+
+            const recCalculeTot = aireTot + boteTot + boteCorridoTot + boteProntoTot + ereboteTot + pumpaTot;
+            const recCalculePos = airePos + botePos + boteCorridoPos + boteProntoPos + erebotePos + pumpaPos;
+            const recCalculeNeg = aireNeg + boteNeg + boteCorridoNeg + boteProntoNeg + ereboteNeg + pumpaNeg;
+
+            const recTot = recCalculeTot > 0 ? recCalculeTot : (recCalculePos + recCalculeNeg > 0 ? recCalculePos + recCalculeNeg : Number(sourceBrute.recTotal || sourceBrute.receptionsTotal || 0));
+            const recPos = recCalculePos > 0 ? recCalculePos : Number(sourceBrute.recPositif || sourceBrute.receptionsPositif || 0);
+            const recNeg = recCalculeNeg > 0 ? recCalculeNeg : Number(sourceBrute.recNegatif || sourceBrute.receptionsNegatif || 0);
+
+            const typesFrappesKeys = [
+                ['frappesClassiquesTotal', 'frappesClassiquesPos', 'frappesClassiquesNeg'],
+                ['frappesAttaqueTotal', 'frappesAttaquePos', 'frappesAttaqueNeg'],
+                ['picadaTotal', 'picadaPos', 'picadaNeg'],
+                ['dejadaTotal', 'dejadaPos', 'dejadaNeg'],
+                ['txikTxakTotal', 'txikTxakPos', 'txikTxakNeg'],
+                ['txulaTotal', 'txulaPos', 'txulaNeg'],
+                ['cortadaTotal', 'cortadaPos', 'cortadaNeg'],
+                ['gaucheGaucheTotal', 'gaucheGauchePos', 'gaucheGaucheNeg'],
+                ['gaucheDroiteTotal', 'gaucheDroitePos', 'gaucheDroiteNeg'],
+                ['deuxMursTotal', 'deuxMursPos', 'deuxMursNeg']
+            ];
+
+            let fCalculeTot = 0, fCalculePos = 0, fCalculeNeg = 0;
+            typesFrappesKeys.forEach(([tKey, pKey, nKey]) => {
+                fCalculeTot += Number(sourceBrute[tKey] || 0);
+                fCalculePos += Number(sourceBrute[pKey] || 0);
+                fCalculeNeg += Number(sourceBrute[nKey] || 0);
+            });
+
+            const fPosGlob = Number(sourceBrute.frappesPositif || sourceBrute.frappesPos || 0);
+            const fNeuGlob = Number(sourceBrute.frappesNeutres || sourceBrute.frappesNeutre || 0);
+            const fNegGlob = Number(sourceBrute.frappesNegatif || sourceBrute.frappesNeg || 0);
+            const fTot = fCalculeTot > 0 ? fCalculeTot : (fPosGlob + fNeuGlob + fNegGlob > 0 ? fPosGlob + fNeuGlob + fNegGlob : Number(sourceBrute.frappesTotal || 0));
+            const fPos = fCalculePos > 0 ? fCalculePos : fPosGlob;
+            const fNeg = fCalculeNeg > 0 ? fCalculeNeg : fNegGlob;
+
+            const attaquesTot = Number(sourceBrute.frappesAttaqueTotal || sourceBrute.frappesAttaque || sourceBrute.attaquesTotal || 0);
+            const attaquesPos = Number(sourceBrute.frappesAttaquePos || sourceBrute.attaquePos || sourceBrute.attaquesPositif || 0);
+            const attaquesNeg = Number(sourceBrute.frappesAttaqueNeg || sourceBrute.attaqueNeg || sourceBrute.attaquesNegatif || 0);
+            const attaquesNeuRaw = sourceBrute.frappesAttaqueNeutre ?? sourceBrute.frappesAttaqueNeutres ?? sourceBrute.attaqueNeutre ?? sourceBrute.attaquesNeutre;
+            const attaquesNeu = attaquesNeuRaw !== undefined ? Number(attaquesNeuRaw) : Math.max(0, attaquesTot - attaquesPos - attaquesNeg);
+
+            const classiquesTot = Number(sourceBrute.frappesClassiquesTotal || sourceBrute.frappesClassiques || sourceBrute.classiquesTotal || 0);
+            const classiquesPos = Number(sourceBrute.frappesClassiquesPos || sourceBrute.classiquePos || sourceBrute.classiquesPositif || 0);
+            const classiquesNeg = Number(sourceBrute.frappesClassiquesNeg || sourceBrute.classiqueNeg || sourceBrute.classiquesNegatif || 0);
+            const classiquesNeuRaw = sourceBrute.frappesClassiquesNeutre ?? sourceBrute.frappesClassiquesNeutres ?? sourceBrute.classiqueNeutre ?? sourceBrute.classiquesNeutre;
+            const classiquesNeu = classiquesNeuRaw !== undefined ? Number(classiquesNeuRaw) : Math.max(0, classiquesTot - classiquesPos - classiquesNeg);
+
+            return {
+                resultat,
+                stats: {
+                    pelotesJouees: Number(sourceBrute.pelotesJouees || sourceBrute.pelotes || 0),
+                    pelotesTotales: Number(sourceBrute.pelotesTotales || 100),
+                    ptsGagnes: Number(sourceBrute.ptsGagnes || sourceBrute.pointsGagnes || 0),
+                    ptsGagnesTotaux: Number(sourceBrute.ptsGagnesTotaux || 50),
+                    ptsPerdus: Number(sourceBrute.ptsPerdus || sourceBrute.pointsPerdus || 0),
+                    ptsPerdusTotaux: Number(sourceBrute.ptsPerdusTotaux || 50),
+                    butsTotal: Number(sourceBrute.butsTotal || sourceBrute.buts || 0),
+                    butsSurArriere: Number(sourceBrute.butsSurArriere ?? sourceBrute.butsArriere ?? sourceBrute.arriere ?? 0),
+                    butsSurAvant: Number(sourceBrute.butsSurAvant ?? sourceBrute.butsAvant ?? sourceBrute.avant ?? 0),
+                    recTotal: recTot,
+                    recPositif: recPos,
+                    recNegatif: recNeg,
+                    frappesTotal: fTot,
+                    frappesPositif: fPos,
+                    frappesNegatif: fNeg,
+                    attaquesTotal: attaquesTot,
+                    attaquesNeutre: attaquesNeu,
+                    attaquesPositif: attaquesPos,
+                    attaquesNegatif: attaquesNeg,
+                    classiquesTotal: classiquesTot,
+                    classiquesNeutre: classiquesNeu,
+                    classiquesPositif: classiquesPos,
+                    classiquesNegatif: classiquesNeg,
+                    ptsAmenesRecAdvNeg: Number(
+                        sourceBrute.ptsAmenesRecAdvNeg ??
+                        sourceBrute.pointsAmenesRecAdvNeg ??
+                        sourceBrute.ptsAmenesReceptionAdverseNeg ??
+                        sourceBrute.recAdverseNeg ??
+                        sourceBrute.pointsAmenesRecAdversesNegatives ??
+                        sourceBrute.ptsAmenesRecNeg ??
+                        sourceBrute.recAdversesNegatives ??
+                        sourceBrute.receptionsAdversesNegatives ??
+                        sourceBrute.ptsAmenes ??
+                        0
+                    ),
+                    ptsAmenesRecAdvNegTotal: Number(
+                        sourceBrute.ptsAmenesRecAdvNegTotal ??
+                        sourceBrute.pointsAmenesRecAdvNegTotal ??
+                        sourceBrute.ptsAmenesTotal ??
+                        0
+                    )
+                }
+            };
+        }).filter(Boolean);
+    }
+
+    function calculerStatsJoueurComplet(jId, jObj) {
+        const posteLower = (jObj.poste || jObj.specialite || "").toLowerCase();
+        const estAvant = posteLower.includes('avant');
+        const matchsJoueur = obtenirMatchsEnrichisPourJoueur(jId, jObj);
+        const nbMatchs = matchsJoueur.length;
+        const nbVictoires = matchsJoueur.filter(m => m.resultat === 'V').length;
+        const nbDefaites = matchsJoueur.filter(m => m.resultat === 'D').length;
+
+        let totalPelotesJouees = 0, totalPelotesMax = 0;
+        let totalPtsGagnes = 0, totalPtsGagnesMax = 0;
+        let totalPtsPerdus = 0, totalPtsPerdusMax = 0;
+        let totalButs = 0, butsArriere = 0, butsAvant = 0;
+        let sumRecTot = 0, sumRecPos = 0, sumRecNeg = 0;
+        let sumFrappesTot = 0, sumFrappesPos = 0, sumFrappesNeg = 0;
+        let sumAttaquesTot = 0, sumAttaquesNeu = 0, sumAttaquesPos = 0, sumAttaquesNeg = 0;
+        let sumClassiquesTot = 0, sumClassiquesNeu = 0, sumClassiquesPos = 0, sumClassiquesNeg = 0;
+        let sumPtsAmenesRecAdvNeg = 0, sumPtsAmenesRecAdvNegTotal = 0;
+
+        matchsJoueur.forEach(m => {
+            const s = m.stats;
+            totalPelotesJouees += s.pelotesJouees;
+            totalPelotesMax += s.pelotesTotales;
+            totalPtsGagnes += s.ptsGagnes;
+            totalPtsGagnesMax += s.ptsGagnesTotaux;
+            totalPtsPerdus += s.ptsPerdus;
+            totalPtsPerdusMax += s.ptsPerdusTotaux;
+
+            totalButs += s.butsTotal;
+            butsArriere += s.butsSurArriere;
+            butsAvant += s.butsSurAvant;
+
+            sumRecTot += s.recTotal;
+            sumRecPos += s.recPositif;
+            sumRecNeg += s.recNegatif;
+
+            sumFrappesTot += s.frappesTotal;
+            sumFrappesPos += s.frappesPositif;
+            sumFrappesNeg += s.frappesNegatif;
+
+            sumAttaquesTot += s.attaquesTotal;
+            sumAttaquesNeu += s.attaquesNeutre;
+            sumAttaquesPos += s.attaquesPositif;
+            sumAttaquesNeg += s.attaquesNegatif;
+
+            sumClassiquesTot += s.classiquesTotal;
+            sumClassiquesNeu += s.classiquesNeutre;
+            sumClassiquesPos += s.classiquesPositif;
+            sumClassiquesNeg += s.classiquesNegatif;
+
+            sumPtsAmenesRecAdvNeg += s.ptsAmenesRecAdvNeg;
+            sumPtsAmenesRecAdvNegTotal += s.ptsAmenesRecAdvNegTotal;
+        });
+
+        const pctPelotes = totalPelotesMax > 0 ? Math.round((totalPelotesJouees / totalPelotesMax) * 100) : 0;
+        const pctGagnes = totalPtsGagnesMax > 0 ? Math.round((totalPtsGagnes / totalPtsGagnesMax) * 100) : 0;
+        const pctPerdus = totalPtsPerdusMax > 0 ? Math.round((totalPtsPerdus / totalPtsPerdusMax) * 100) : 0;
+
+        const butsTotCalcule = totalButs > 0 ? totalButs : (butsAvant + butsArriere);
+        const pctArriere = butsTotCalcule > 0 ? Math.round((butsArriere / butsTotCalcule) * 100) : 0;
+        const pctAvant = butsTotCalcule > 0 ? Math.round((butsAvant / butsTotCalcule) * 100) : 0;
+
+        const pctRecPos = sumRecTot > 0 ? Math.round((sumRecPos / sumRecTot) * 100) : 0;
+        const pctFrappesPos = sumFrappesTot > 0 ? Math.round((sumFrappesPos / sumFrappesTot) * 100) : 0;
+
+        const denomAmenes = sumPtsAmenesRecAdvNegTotal > 0 ? sumPtsAmenesRecAdvNegTotal : totalPtsGagnesMax;
+        const pctPtsAmenesRecAdvNeg = denomAmenes > 0 ? Math.round((sumPtsAmenesRecAdvNeg / denomAmenes) * 100) : 0;
+
+        const note100 = calculerNoteHarmonisee({
+            nbMatchs,
+            nbVictoires,
+            pctGagnes,
+            pctRecPos,
+            pctFrappesPos,
+            estAvant
+        });
+
+        return {
+            estAvant,
+            nbMatchs,
+            nbVictoires,
+            nbDefaites,
+            totalPelotesJouees,
+            totalPtsGagnes,
+            totalPtsPerdus,
+            butsTotCalcule,
+            butsAvant,
+            butsArriere,
+            pctPelotes,
+            pctGagnes,
+            pctPerdus,
+            pctAvant,
+            pctArriere,
+            sumRecTot,
+            sumRecPos,
+            sumRecNeg,
+            pctRecPos,
+            sumFrappesTot,
+            sumFrappesPos,
+            sumFrappesNeg,
+            pctFrappesPos,
+            sumClassiquesTot,
+            sumClassiquesNeu,
+            sumClassiquesPos,
+            sumClassiquesNeg,
+            sumAttaquesTot,
+            sumAttaquesNeu,
+            sumAttaquesPos,
+            sumAttaquesNeg,
+            sumPtsAmenesRecAdvNeg,
+            pctPtsAmenesRecAdvNeg,
+            note100
+        };
+    }
+
+    function moyParPartie(valeur, nbMatchs) {
+        return nbMatchs > 0 ? String(Math.round(valeur / nbMatchs)) : "0";
+    }
+
+    function calculerToutesLesStatsJoueurs() {
+        const listeJoueurs = (window.tousLesJoueursFusionnes || []).filter(j => Boolean(j.estDuPole));
+        if (!listeJoueurs.length) return;
+
+        const listAvants = [];
+        const listArrieres = [];
+
+        listeJoueurs.forEach(joueur => {
+            const joueurId = joueur.id || joueur.firebaseId || joueur.docId;
+            const card = document.querySelector(`[data-id="${joueurId}"]`);
+            if (!card) return;
+
+            const stats = calculerStatsJoueurComplet(joueurId, joueur);
+            card.setAttribute('data-peu-parties', stats.nbMatchs < 2 ? 'true' : 'false');
+
+            card.querySelector('.note-100').innerHTML = `${stats.note100}<span>/100</span>`;
+            card.querySelector('.nb-matchs').textContent = stats.nbMatchs;
+            card.querySelector('.nb-victoires').textContent = stats.nbVictoires;
+            card.querySelector('.nb-defaites').textContent = stats.nbDefaites;
+
+            card.querySelector('.pelotes-moy').textContent = moyParPartie(stats.totalPelotesJouees, stats.nbMatchs);
+            card.querySelector('.pelotes-tot').textContent = stats.totalPelotesJouees;
+            card.querySelector('.pelotes-pct').textContent = `${stats.pctPelotes}%`;
+
+            card.querySelector('.gagnes-moy').textContent = moyParPartie(stats.totalPtsGagnes, stats.nbMatchs);
+            card.querySelector('.gagnes-tot').textContent = stats.totalPtsGagnes;
+            card.querySelector('.gagnes-pct').textContent = `${stats.pctGagnes}%`;
+
+            card.querySelector('.perdus-moy').textContent = moyParPartie(stats.totalPtsPerdus, stats.nbMatchs);
+            card.querySelector('.perdus-tot').textContent = stats.totalPtsPerdus;
+            card.querySelector('.perdus-pct').textContent = `${stats.pctPerdus}%`;
+
+            card.querySelector('.buts-moy').textContent = moyParPartie(stats.butsTotCalcule, stats.nbMatchs);
+            card.querySelector('.buts-av-moy').textContent = moyParPartie(stats.butsAvant, stats.nbMatchs);
+            card.querySelector('.buts-av-pct').textContent = `(${stats.pctAvant}%)`;
+            card.querySelector('.buts-arr-moy').textContent = moyParPartie(stats.butsArriere, stats.nbMatchs);
+            card.querySelector('.buts-arr-pct').textContent = `(${stats.pctArriere}%)`;
+
+            card.querySelector('.frappes-moy').textContent = moyParPartie(stats.sumFrappesTot, stats.nbMatchs);
+            card.querySelector('.frappes-pos').textContent = stats.sumFrappesPos;
+            card.querySelector('.frappes-neg').textContent = stats.sumFrappesNeg;
+            card.querySelector('.frappes-pct').textContent = `${stats.pctFrappesPos}%`;
+
+            card.querySelector('.rec-moy').textContent = moyParPartie(stats.sumRecTot, stats.nbMatchs);
+            card.querySelector('.rec-pos').textContent = stats.sumRecPos;
+            card.querySelector('.rec-neg').textContent = stats.sumRecNeg;
+            card.querySelector('.rec-pct').textContent = `${stats.pctRecPos}%`;
+
+            card.querySelector('.cla-moy').textContent = moyParPartie(stats.sumClassiquesTot, stats.nbMatchs);
+            card.querySelector('.cla-neu-moy').textContent = moyParPartie(stats.sumClassiquesNeu, stats.nbMatchs);
+            card.querySelector('.cla-pos-moy').textContent = moyParPartie(stats.sumClassiquesPos, stats.nbMatchs);
+            card.querySelector('.cla-neg-moy').textContent = moyParPartie(stats.sumClassiquesNeg, stats.nbMatchs);
+
+            card.querySelector('.att-moy').textContent = moyParPartie(stats.sumAttaquesTot, stats.nbMatchs);
+            card.querySelector('.att-neu-moy').textContent = moyParPartie(stats.sumAttaquesNeu, stats.nbMatchs);
+            card.querySelector('.att-pos-moy').textContent = moyParPartie(stats.sumAttaquesPos, stats.nbMatchs);
+            card.querySelector('.att-neg-moy').textContent = moyParPartie(stats.sumAttaquesNeg, stats.nbMatchs);
+
+            card.querySelector('.pts-amenes-rec-adv-neg-moy').textContent = moyParPartie(stats.sumPtsAmenesRecAdvNeg, stats.nbMatchs);
+            card.querySelector('.pts-amenes-rec-adv-neg-pct').textContent = `${stats.pctPtsAmenesRecAdvNeg}%`;
+
+            if (stats.estAvant) {
+                listAvants.push({ card, note: stats.note100 });
+            } else {
+                listArrieres.push({ card, note: stats.note100 });
+            }
+        });
+
+        listAvants.sort((a, b) => b.note - a.note);
+        listArrieres.sort((a, b) => b.note - a.note);
+
+        const gridAvants = document.getElementById('grid-avants');
+        const gridArrieres = document.getElementById('grid-arrieres');
+
+        if (gridAvants) {
+            listAvants.forEach(item => gridAvants.appendChild(item.card));
+        }
+        if (gridArrieres) {
+            listArrieres.forEach(item => gridArrieres.appendChild(item.card));
+        }
+    }
+
+    window.filterPlayers = function(type) {
+        window.filtreActif = type;
+        document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+        const activeBtn = document.getElementById(`btn-${type}`);
+        if (activeBtn) activeBtn.classList.add('active');
+
+        const sectionAvants = document.getElementById('section-avants');
+        const sectionArrieres = document.getElementById('section-arrieres');
+        const sectionClassementPole = document.getElementById('section-classement-pole');
+        const sectionClassementTous = document.getElementById('section-classement-tous');
+
+        if (sectionAvants) sectionAvants.style.display = 'none';
+        if (sectionArrieres) sectionArrieres.style.display = 'none';
+        if (sectionClassementPole) sectionClassementPole.style.display = 'none';
+        if (sectionClassementTous) sectionClassementTous.style.display = 'none';
+
+        if (type === 'all') {
+            if (sectionAvants) sectionAvants.style.display = 'block';
+            if (sectionArrieres) sectionArrieres.style.display = 'block';
+        } else if (type === 'avants') {
+            if (sectionAvants) sectionAvants.style.display = 'block';
+        } else if (type === 'arrieres') {
+            if (sectionArrieres) sectionArrieres.style.display = 'block';
+        } else if (type === 'classement-pole') {
+            if (sectionClassementPole) sectionClassementPole.style.display = 'block';
+            genererClassementPole();
+        } else if (type === 'classement-tous') {
+            if (sectionClassementTous) sectionClassementTous.style.display = 'block';
+            genererClassementTous();
+        }
+    };
+
+    window.exporterCartesPDF = function() {
+        const ancienTitre = document.title;
+        const filtre = window.filtreActif || 'all';
+        const dateJour = new Date().toISOString().slice(0, 10);
+        document.title = `Comparaison_Jeunes_PPC_${filtre}_${dateJour}`;
+        window.print();
+        setTimeout(() => {
+            document.title = ancienTitre;
+        }, 500);
+    };
+
+    function genererClassementPole() {
+        const rankingPoleAvants = document.getElementById('ranking-pole-avants');
+        const rankingPoleArrieres = document.getElementById('ranking-pole-arrieres');
+        if (!rankingPoleAvants || !rankingPoleArrieres) return;
+
+        const cardsAvants = Array.from(document.querySelectorAll('#grid-avants .player-card[data-est-pole="true"]:not([data-peu-parties="true"])'));
+        const cardsArrieres = Array.from(document.querySelectorAll('#grid-arrieres .player-card[data-est-pole="true"]:not([data-peu-parties="true"])'));
+
+        const buildHTML = (cards) => {
+            if (cards.length === 0) return '<div style="font-size: 0.78rem; color: var(--text-muted); padding: 8px;">Aucun joueur avec au moins 2 matchs.</div>';
+            return cards.map((card, idx) => {
+                const name = card.querySelector('.player-name')?.textContent || '';
+                const club = card.querySelector('.player-club')?.textContent || '';
+                const note = card.querySelector('.note-badge')?.innerText || '0/100';
+                const matches = card.querySelector('.nb-matchs')?.textContent || '0';
+                const victoires = card.querySelector('.nb-victoires')?.textContent || '0';
+                const medaille = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}.`;
+
+                return `
+                    <div style="display: flex; align-items: center; justify-content: space-between; background: var(--surface-bg); border: 1px solid var(--surface-border); padding: 10px 14px; border-radius: 14px; box-shadow: var(--card-shadow);">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span style="font-weight: 800; font-size: 1.05rem; width: 24px; text-align: center;">${medaille}</span>
+                            <div>
+                                <div style="font-weight: 800; font-size: 0.85rem; color: var(--text-main);">${name}</div>
+                                <div style="font-size: 0.68rem; color: var(--text-muted);">${club} • ${matches} match(s) (${victoires}V)</div>
+                            </div>
+                        </div>
+                        <div style="font-size: 1.15rem; font-weight: 900; color: var(--accent-green);">${note}</div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        rankingPoleAvants.innerHTML = buildHTML(cardsAvants);
+        rankingPoleArrieres.innerHTML = buildHTML(cardsArrieres);
+    }
+
+    function genererClassementTous() {
+        const rankingTousAvants = document.getElementById('ranking-tous-avants');
+        const rankingTousArrieres = document.getElementById('ranking-tous-arrieres');
+        if (!rankingTousAvants || !rankingTousArrieres) return;
+
+        const joueurs = window.tousLesJoueursFusionnes || [];
+        const parsed = joueurs.map(j => {
+            const id = j.id || j.firebaseId || j.docId;
+            const stats = calculerStatsJoueurComplet(id, j);
+            const nomComplet = `${j.prenom || ''} ${j.nom || ''}`.trim();
+            return {
+                id,
+                name: nomComplet,
+                club: j.club || (j.estDuPole ? 'Pôle Jeunes' : 'Autre Club'),
+                estAvant: stats.estAvant,
+                noteVal: stats.note100,
+                noteStr: `${stats.note100}/100`,
+                matches: stats.nbMatchs,
+                victoires: stats.nbVictoires,
+                estDuPole: Boolean(j.estDuPole)
+            };
+        });
+
+        const plusieursParties = parsed.filter(p => p.matches >= 2);
+        const avants = plusieursParties.filter(p => p.estAvant).sort((a, b) => b.noteVal - a.noteVal);
+        const arrieres = plusieursParties.filter(p => !p.estAvant).sort((a, b) => b.noteVal - a.noteVal);
+
+        const buildHTML = (list) => {
+            if (list.length === 0) return '<div style="font-size: 0.78rem; color: var(--text-muted); padding: 8px;">Aucun joueur avec au moins 2 matchs.</div>';
+            return list.map((p, idx) => {
+                const medaille = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}.`;
+
+                return `
+                    <div style="display: flex; align-items: center; justify-content: space-between; background: var(--surface-bg); border: 1px solid var(--surface-border); padding: 10px 14px; border-radius: 14px; box-shadow: var(--card-shadow);">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span style="font-weight: 800; font-size: 1.05rem; width: 24px; text-align: center;">${medaille}</span>
+                            <div>
+                                <div style="font-weight: 800; font-size: 0.85rem; color: var(--text-main);">${p.name} ${p.estDuPole ? '<span style="font-size: 0.62rem; background: rgba(47, 158, 91, 0.16); color: var(--accent-green); padding: 1px 6px; border-radius: 999px; margin-left: 4px;">Pôle Jeunes</span>' : ''}</div>
+                                <div style="font-size: 0.68rem; color: var(--text-muted);">${p.club} • ${p.matches} match(s) (${p.victoires}V)</div>
+                            </div>
+                        </div>
+                        <div style="font-size: 1.15rem; font-weight: 900; color: var(--accent-blue);">${p.noteStr}</div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        rankingTousAvants.innerHTML = buildHTML(avants);
+        rankingTousArrieres.innerHTML = buildHTML(arrieres);
+    }
+</script>
+
+</body>
+</html>
