@@ -32,7 +32,6 @@
             --badge-border: #0d1b2a;
             --btn-gradient: linear-gradient(135deg, #0f4c5c 0%, #125c6e 100%);
             --btn-hover-gradient: linear-gradient(135deg, #125c6e 0%, #17b890 100%);
-            --jeunes-border: #fbbf24;
         }
 
         /* --- VARIABLES DE COULEURS (Mode Clair) --- */
@@ -47,7 +46,6 @@
             --badge-border: #ffffff;
             --btn-gradient: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
             --btn-hover-gradient: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
-            --jeunes-border: #eab308;
         }
 
         html, body {
@@ -148,8 +146,6 @@
             justify-content: space-between;
             gap: 6px;
             position: relative;
-            border-color: var(--jeunes-border);
-            box-shadow: 0 4px 12px rgba(251, 191, 36, 0.22);
         }
 
         .header-text-group {
@@ -209,6 +205,14 @@
             transform: translateY(-3px); 
             box-shadow: 0 6px 18px rgba(0, 242, 254, 0.25);
         }
+
+        .menu-card.add-player-card {
+            grid-column: 1 / -1;
+            flex-direction: row;
+            justify-content: center;
+            padding: 14px 16px;
+            gap: 10px;
+        }
         
         .menu-card.active-primary { 
             background: linear-gradient(135deg, #0f4c5c 0%, #17b890 100%); 
@@ -257,7 +261,7 @@
 
     <hr class="separator">
 
-    <!-- Titre principal de la page sur deux lignes avec contour jaune -->
+    <!-- Titre principal de la page sur deux lignes -->
     <section class="header-banner-card full-width-block">
         <div class="header-text-group">
             <h1 class="section-title">Pôle performance jeunes<br>Cesta Punta, Saint-Jean-de-Luz</h1>
@@ -268,7 +272,7 @@
         <img src="titre.png" alt="Illustration Pôle Performance Cesta Punta" class="hero-img">
     </div>
 
-    <!-- 4 BLOCS PRINCIPAUX : ENTRAÎNEMENTS, JOUEURS, PARTIES, CLASSEMENT -->
+    <!-- BLOCS PRINCIPAUX : ENTRAÎNEMENTS, JOUEURS, PARTIES, CLASSEMENT + AJOUTER JOUEUR -->
     <nav aria-label="Navigation principale Jeunes" style="display: flex; flex-direction: column; gap: 12px;">
         <div class="menu-group-wrapper">
             <div class="menu-grid">
@@ -293,6 +297,11 @@
                 <a href="jeunes-comparaison.html" class="menu-card">
                     <div class="menu-icon-wrapper" aria-hidden="true">🏆</div>
                     <div class="menu-label">Classement</div>
+                </a>
+
+                <a href="jeunes-joueurs.html" id="addPlayerBtn" class="menu-card add-player-card">
+                    <div class="menu-icon-wrapper" aria-hidden="true" style="font-size: 1.4rem;">➕</div>
+                    <div class="menu-label">Ajouter joueur</div>
                 </a>
             </div>
         </div>
@@ -420,4 +429,5 @@
 
 </body>
 </html>
+
 
