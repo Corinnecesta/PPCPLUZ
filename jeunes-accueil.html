@@ -202,7 +202,7 @@
         /* Contenu principal sur fond blanc */
         .content-body {
             background: #ffffff;
-            padding: 14px;
+            padding: 14px 14px 0;
             display: flex;
             flex-direction: column;
             gap: 14px;
@@ -338,13 +338,21 @@
             font-size: 0.9rem;
         }
 
-        /* Mentions légales */
+        /* Bloc bas adaptatif : espace réparti automatiquement avant la barre */
+        .footer-wrapper {
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding-top: clamp(14px, 4vh, 36px);
+        }
+
         .copyright-footer {
             text-align: center;
             font-size: 0.7rem;
             color: var(--text-muted);
             line-height: 1.45;
-            padding: 4px 6px;
+            padding: 0 6px clamp(14px, 3vh, 28px);
         }
 
         .legal-link-footer {
@@ -360,7 +368,6 @@
             width: 100%;
             min-height: 44px;
             background: var(--header-bg);
-            margin-top: auto;
         }
     </style>
 </head>
@@ -446,16 +453,16 @@
             <span class="seniors-switch-arrow">›</span>
         </a>
 
-        <!-- Mentions légales -->
-        <footer class="copyright-footer">
-            <div>Copyright (c) 2026 Corinne Elissalde — Pôle Performance (PPCPLUZ).</div>
-            <div>Tous droits réservés. Reproduction, copie ou diffusion interdites sans autorisation écrite.</div>
-            <div><a href="Mentions-legales.html" class="legal-link-footer">Conditions d'utilisation &amp; Mentions légales</a></div>
-        </footer>
+        <!-- Mentions légales + espace adaptatif + rectangle bas de page sans icône -->
+        <div class="footer-wrapper">
+            <footer class="copyright-footer">
+                <div>Copyright (c) 2026 Corinne Elissalde — Pôle Performance (PPCPLUZ).</div>
+                <div>Tous droits réservés. Reproduction, copie ou diffusion interdites sans autorisation écrite.</div>
+                <div><a href="Mentions-legales.html" class="legal-link-footer">Conditions d'utilisation &amp; Mentions légales</a></div>
+            </footer>
+            <div class="bottom-color-bar" aria-hidden="true"></div>
+        </div>
     </main>
-
-    <!-- Rectangle bas de page sans icône -->
-    <div class="bottom-color-bar" aria-hidden="true"></div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
@@ -583,8 +590,3 @@
 
 </body>
 </html>
-
-
-
-
-
