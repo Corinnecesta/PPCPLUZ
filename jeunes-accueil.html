@@ -17,7 +17,7 @@
     <!-- Import de la police Plus Jakarta Sans depuis Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
         /* --- VARIABLES DE COULEURS (Mode Sombre - Océan & Lagon) --- */
@@ -32,6 +32,8 @@
             --badge-border: #0d1b2a;
             --btn-gradient: linear-gradient(135deg, #0f4c5c 0%, #125c6e 100%);
             --btn-hover-gradient: linear-gradient(135deg, #125c6e 0%, #17b890 100%);
+            --pill-bg: rgba(0, 242, 254, 0.14);
+            --pill-border: rgba(0, 242, 254, 0.45);
         }
 
         /* --- VARIABLES DE COULEURS (Mode Clair) --- */
@@ -46,6 +48,8 @@
             --badge-border: #ffffff;
             --btn-gradient: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
             --btn-hover-gradient: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+            --pill-bg: rgba(2, 132, 199, 0.12);
+            --pill-border: rgba(2, 132, 199, 0.35);
         }
 
         html, body {
@@ -134,8 +138,8 @@
             box-sizing: border-box;
             background: var(--card-bg);
             border: 2px solid #17b890;
-            border-radius: 16px;
-            box-shadow: 0 4px 12px rgba(23, 184, 144, 0.2);
+            border-radius: 18px;
+            box-shadow: 0 4px 12px rgba(23, 184, 144, 0.22);
             position: relative;
         }
 
@@ -151,13 +155,29 @@
         .header-text-group {
             display: flex;
             flex-direction: column;
-            gap: 3px;
+            align-items: center;
+            gap: 6px;
             flex: 1;
             text-align: center;
         }
 
+        .jeunes-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: var(--pill-bg);
+            border: 1px solid var(--pill-border);
+            color: var(--accent-color);
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
         .section-title {
-            font-size: 0.9rem;
+            font-size: 0.92rem;
             color: var(--accent-color);
             font-weight: 700;
             line-height: 1.35;
@@ -176,7 +196,7 @@
             height: auto;
             display: block;
             object-fit: contain;
-            border-radius: 14px;
+            border-radius: 16px;
         }
 
         .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
@@ -184,7 +204,7 @@
         .menu-card { 
             background: var(--card-bg); 
             border: 2px solid #17b890;
-            border-radius: 16px; 
+            border-radius: 18px; 
             padding: 16px 10px; 
             text-decoration: none; 
             color: var(--container-text); 
@@ -192,9 +212,9 @@
             flex-direction: column; 
             align-items: center; 
             text-align: center; 
-            gap: 10px; 
-            transition: all 0.25s ease; 
-            box-shadow: 0 4px 12px rgba(23, 184, 144, 0.2);
+            gap: 8px; 
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease; 
+            box-shadow: 0 4px 12px rgba(23, 184, 144, 0.22);
             position: relative;
             box-sizing: border-box;
         }
@@ -202,8 +222,12 @@
         .menu-card:hover { 
             background: var(--card-hover-bg); 
             border-color: var(--accent-color);
-            transform: translateY(-3px); 
-            box-shadow: 0 6px 18px rgba(0, 242, 254, 0.25);
+            transform: translateY(-4px) scale(1.015); 
+            box-shadow: 0 8px 20px rgba(0, 242, 254, 0.28);
+        }
+
+        .menu-card:hover .menu-icon-wrapper {
+            transform: scale(1.1) rotate(-3deg);
         }
 
         .menu-card.add-player-card {
@@ -212,6 +236,11 @@
             justify-content: center;
             padding: 14px 16px;
             gap: 10px;
+            border-style: dashed;
+        }
+
+        .menu-card.add-player-card:hover {
+            border-style: solid;
         }
         
         .menu-card.active-primary { 
@@ -223,8 +252,17 @@
         .menu-card.active-primary .menu-label, 
         .menu-card.active-primary .menu-icon-wrapper { color: #ffffff; }
 
-        .menu-icon-wrapper { font-size: 1.8rem; position: relative; } 
-        .menu-label { font-weight: bold; font-size: 0.85rem; } 
+        .menu-icon-wrapper {
+            font-size: 1.85rem;
+            position: relative;
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+        } 
+
+        .menu-label {
+            font-weight: 700;
+            font-size: 0.86rem;
+            letter-spacing: 0.01em;
+        }
 
         .copyright-footer {
             text-align: center;
@@ -261,9 +299,10 @@
 
     <hr class="separator">
 
-    <!-- Titre principal de la page sur deux lignes -->
+    <!-- Titre principal de la page avec badge repère Espace Jeunes -->
     <section class="header-banner-card full-width-block">
         <div class="header-text-group">
+            <span class="jeunes-pill">⚡ Espace Jeunes</span>
             <h1 class="section-title">Pôle performance jeunes<br>Cesta Punta, Saint-Jean-de-Luz</h1>
         </div>
     </section>
