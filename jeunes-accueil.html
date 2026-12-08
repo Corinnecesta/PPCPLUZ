@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="dark">
+<html lang="fr" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -20,38 +20,34 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
-        /* --- VARIABLES DE COULEURS (Mode Sombre - Océan & Lagon) --- */
+        /* --- VARIABLES DE COULEURS (Mode Clair / Fond Blanc par défaut) --- */
         :root {
+            --bg-gradient: #ffffff;
+            --container-text: #0f172a;
+            --card-bg: #ffffff;
+            --card-border: #e2e8f0;
+            --card-hover-bg: #f8fafc;
+            --accent-color: #0284c7;
+            --text-muted: #64748b;
+            --badge-border: #ffffff;
+            --btn-gradient: #f8fafc;
+            --btn-hover-gradient: #e2e8f0;
+            --surface-soft: #f8fafc;
+        }
+
+        /* --- VARIABLES DE COULEURS (Mode Sombre optionnel) --- */
+        [data-theme="dark"] {
             --bg-gradient: linear-gradient(135deg, #0a192f 0%, #0f4c5c 50%, #17b890 100%);
             --container-text: #f8fafc;
-            --card-bg: linear-gradient(135deg, #0d1b2a 0%, #0f4c5c 100%);
+            --card-bg: #0d1b2a;
             --card-border: #17b890;
-            --card-hover-bg: linear-gradient(135deg, #132238 0%, #125c6e 100%);
+            --card-hover-bg: #132238;
             --accent-color: #00f2fe;
             --text-muted: #94a3b8;
             --badge-border: #0d1b2a;
-            --btn-gradient: linear-gradient(135deg, #0f4c5c 0%, #125c6e 100%);
-            --btn-hover-gradient: linear-gradient(135deg, #125c6e 0%, #17b890 100%);
-            --young-badge-bg: linear-gradient(135deg, #00f2fe 0%, #17b890 100%);
-            --young-badge-text: #061826;
-            --sub-card-bg: rgba(10, 25, 47, 0.55);
-        }
-
-        /* --- VARIABLES DE COULEURS (Mode Clair) --- */
-        [data-theme="light"] {
-            --bg-gradient: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
-            --container-text: #0f172a;
-            --card-bg: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
-            --card-border: #cbd5e1;
-            --card-hover-bg: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
-            --accent-color: #0284c7;
-            --text-muted: #475569;
-            --badge-border: #ffffff;
-            --btn-gradient: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
-            --btn-hover-gradient: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
-            --young-badge-bg: linear-gradient(135deg, #0284c7 0%, #17b890 100%);
-            --young-badge-text: #ffffff;
-            --sub-card-bg: rgba(2, 132, 199, 0.08);
+            --btn-gradient: #0f4c5c;
+            --btn-hover-gradient: #125c6e;
+            --surface-soft: rgba(13, 27, 42, 0.75);
         }
 
         html, body {
@@ -66,7 +62,7 @@
             background: var(--bg-gradient); 
             background-attachment: fixed;
             color: var(--container-text); 
-            padding: 10px; 
+            padding: 12px; 
             display: flex; 
             justify-content: center; 
             min-height: 100vh;
@@ -86,7 +82,7 @@
             padding-bottom: 20px; 
             display: flex; 
             flex-direction: column; 
-            gap: 10px; 
+            gap: 12px; 
             position: relative;
             z-index: 1;
         } 
@@ -99,7 +95,7 @@
             gap: 10px;
             margin-bottom: 0; 
         }
-        .logo-img { height: 50px; object-fit: contain; justify-self: start; }
+        .logo-img { height: 48px; object-fit: contain; justify-self: start; }
         
         .header-center-action {
             display: flex;
@@ -107,25 +103,25 @@
             align-items: center;
         }
 
-        .space-tag-top {
-            background: var(--young-badge-bg);
-            color: var(--young-badge-text);
+        .jeunes-pill-top {
+            background: #17b890;
+            color: #ffffff;
             font-size: 0.72rem;
             font-weight: 800;
             letter-spacing: 0.08em;
             text-transform: uppercase;
             padding: 5px 12px;
             border-radius: 999px;
-            box-shadow: 0 3px 10px rgba(0, 242, 254, 0.25);
+            box-shadow: 0 3px 10px rgba(23, 184, 144, 0.28);
         }
 
-        .header-actions { display: flex; gap: 8px; align-items: center; justify-self: end; }
+        .header-actions { display: flex; gap: 7px; align-items: center; justify-self: end; }
 
         .home-btn, .theme-toggle-btn, .profile-btn, .logout-btn { 
             background: var(--btn-gradient); 
             border: 1px solid var(--card-border); 
-            width: 36px; 
-            height: 36px; 
+            width: 35px; 
+            height: 35px; 
             border-radius: 50%; 
             display: flex; 
             align-items: center; 
@@ -133,27 +129,25 @@
             cursor: pointer; 
             text-decoration: none; 
             color: var(--container-text); 
-            font-size: 0.95rem; 
-            transition: all 0.25s ease;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-            position: relative;
-            overflow: hidden;
+            font-size: 0.92rem; 
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
         }
         .home-btn:hover, .theme-toggle-btn:hover, .profile-btn:hover, .logout-btn:hover { 
-            border-color: var(--accent-color); 
+            border-color: #17b890; 
             background: var(--btn-hover-gradient);
             transform: translateY(-2px);
         }
 
-        .separator { border: none; height: 1px; background-color: var(--card-border); margin: 2px 0; width: 100%; }
+        .separator { border: none; height: 1px; background-color: var(--card-border); margin: 0; width: 100%; }
 
         .full-width-block {
             width: 100%;
             box-sizing: border-box;
             background: var(--card-bg);
-            border: 2px solid #17b890;
-            border-radius: 16px;
-            box-shadow: 0 4px 12px rgba(23, 184, 144, 0.22);
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
             position: relative;
         }
 
@@ -162,7 +156,7 @@
             display: flex;
             flex-direction: column;
             gap: 8px;
-            position: relative;
+            border-left: 5px solid #17b890;
         }
 
         .banner-top-row {
@@ -172,37 +166,39 @@
             gap: 8px;
         }
 
-        .jeunes-ribbon {
-            background: var(--young-badge-bg);
-            color: var(--young-badge-text);
-            font-size: 0.72rem;
+        .jeunes-tag {
+            background: #e6fbf4;
+            color: #0b7a5e;
+            border: 1px solid #17b890;
+            font-size: 0.7rem;
             font-weight: 800;
             letter-spacing: 0.06em;
             text-transform: uppercase;
-            padding: 4px 10px;
-            border-radius: 8px;
+            padding: 3px 9px;
+            border-radius: 6px;
         }
 
-        .banner-sub-tag {
+        [data-theme="dark"] .jeunes-tag {
+            background: rgba(23, 184, 144, 0.18);
+            color: #00f2fe;
+        }
+
+        .jeunes-sub {
             font-size: 0.72rem;
             font-weight: 700;
-            color: var(--container-text);
-            background: var(--sub-card-bg);
-            border: 1px solid var(--card-border);
-            padding: 4px 9px;
-            border-radius: 8px;
+            color: var(--text-muted);
         }
 
         .header-text-group {
             display: flex;
             flex-direction: column;
             gap: 2px;
-            text-align: center;
+            text-align: left;
         }
 
         .section-title {
             font-size: 0.95rem;
-            color: var(--accent-color);
+            color: var(--container-text);
             font-weight: 800;
             line-height: 1.3;
             margin: 0;
@@ -210,79 +206,102 @@
 
         .hero-banner { 
             height: auto; 
-            overflow: visible;
+            overflow: hidden;
             display: block;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-            position: relative;
         }
         .hero-img {
             width: 100%;
             height: auto;
             display: block;
             object-fit: contain;
-            border-radius: 14px;
         }
 
-        .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        /* Grille de blocs pleins inspirée de la maquette Accueil */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
         
         .menu-card { 
-            background: var(--card-bg); 
-            border: 2px solid #17b890;
-            border-radius: 16px; 
-            padding: 16px 10px; 
+            border-radius: 12px; 
+            padding: 18px 12px; 
             text-decoration: none; 
-            color: var(--container-text); 
+            color: #ffffff; 
             display: flex; 
             flex-direction: column; 
             align-items: center; 
+            justify-content: center;
             text-align: center; 
             gap: 8px; 
-            transition: all 0.2s ease; 
-            box-shadow: 0 4px 12px rgba(23, 184, 144, 0.22);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease; 
             position: relative;
             box-sizing: border-box;
+            min-height: 102px;
+            border: none;
         }
 
         .menu-card:hover { 
-            background: var(--card-hover-bg); 
-            border-color: var(--accent-color);
             transform: translateY(-3px); 
-            box-shadow: 0 6px 18px rgba(0, 242, 254, 0.28);
+            filter: brightness(1.05);
+        }
+
+        /* Couleurs pleines franches issues de la palette du pôle */
+        .card-entrainements {
+            background: #17b890;
+            box-shadow: 0 6px 16px rgba(23, 184, 144, 0.28);
+        }
+
+        .card-joueurs {
+            background: #0f4c5c;
+            box-shadow: 0 6px 16px rgba(15, 76, 92, 0.25);
+        }
+
+        .card-parties {
+            background: #0284c7;
+            box-shadow: 0 6px 16px rgba(2, 132, 199, 0.25);
+        }
+
+        .card-classement {
+            background: #0d9488;
+            box-shadow: 0 6px 16px rgba(13, 148, 136, 0.25);
         }
 
         .menu-card.add-player-card {
             grid-column: 1 / -1;
             flex-direction: row;
             justify-content: center;
-            padding: 14px 16px;
+            padding: 15px 16px;
+            min-height: 56px;
             gap: 10px;
-            background: var(--young-badge-bg);
-            border: 2px solid var(--accent-color);
-            color: var(--young-badge-text);
-            box-shadow: 0 6px 18px rgba(0, 242, 254, 0.28);
+            background: #0a192f;
+            border: 2px solid #17b890;
+            box-shadow: 0 6px 16px rgba(10, 25, 47, 0.22);
         }
 
-        .menu-card.add-player-card .menu-label,
-        .menu-card.add-player-card .menu-icon-wrapper {
-            color: var(--young-badge-text);
-            font-weight: 800;
+        [data-theme="dark"] .menu-card.add-player-card {
+            background: #00f2fe;
+            color: #061826;
+            border-color: #00f2fe;
         }
 
-        .menu-card.add-player-card:hover {
-            transform: translateY(-3px) scale(1.01);
+        [data-theme="dark"] .menu-card.add-player-card .menu-label,
+        [data-theme="dark"] .menu-card.add-player-card .menu-icon-wrapper {
+            color: #061826;
         }
-        
-        .menu-card.active-primary { 
-            background: linear-gradient(135deg, #0f4c5c 0%, #17b890 100%); 
-            border: 2px solid #00f2fe;
+
+        .menu-icon-wrapper {
+            font-size: 1.75rem;
+            line-height: 1;
             color: #ffffff;
-            box-shadow: 0 6px 20px rgba(23, 184, 144, 0.4);
-        }
-        .menu-card.active-primary .menu-label, 
-        .menu-card.active-primary .menu-icon-wrapper { color: #ffffff; }
+        } 
 
-        .menu-icon-wrapper { font-size: 1.85rem; position: relative; } 
-        .menu-label { font-weight: 800; font-size: 0.88rem; } 
+        .menu-label {
+            font-weight: 800;
+            font-size: 0.92rem;
+            color: #ffffff;
+            letter-spacing: 0.01em;
+        } 
 
         .copyright-footer {
             text-align: center;
@@ -294,10 +313,14 @@
         .legal-link-footer {
             display: inline-block;
             margin-top: 6px;
-            color: var(--accent-color);
+            color: #0284c7;
             text-decoration: underline;
-            font-weight: 600;
+            font-weight: 700;
             font-size: 0.74rem;
+        }
+
+        [data-theme="dark"] .legal-link-footer {
+            color: var(--accent-color);
         }
     </style>
 </head>
@@ -308,12 +331,12 @@
         <img src="logoce.png" alt="Logo Pôle Performance Cesta Punta" class="logo-img">
         
         <div class="header-center-action">
-            <span class="space-tag-top">⚡ JEUNES</span>
+            <span class="jeunes-pill-top">⚡ JEUNES</span>
         </div>
 
         <div class="header-actions">
             <a href="jeunes-accueil.html" class="home-btn" aria-label="Retour à l'accueil jeunes" title="Accueil Jeunes">🏠</a>
-            <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Changer le thème visuel" title="Changer de thème">🌙</button>
+            <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Changer le thème visuel" title="Changer de thème">☀️</button>
             <a href="parametres.html" class="profile-btn" id="profileBtnContainer" aria-label="Accéder au compte" title="Mon Compte">👤</a>
             <button class="logout-btn" onclick="deconnexion()" aria-label="Déconnexion" title="Déconnexion">🚪</button>
         </div>
@@ -321,14 +344,14 @@
 
     <hr class="separator">
 
-    <!-- Titre principal de la page avec repère visuel franc de l'espace Jeunes -->
+    <!-- Titre principal de la page -->
     <section class="header-banner-card full-width-block">
         <div class="banner-top-row">
-            <span class="jeunes-ribbon">🚀 Pôle Jeunes</span>
-            <span class="banner-sub-tag">Suivi & Progression</span>
+            <span class="jeunes-tag">Espace Jeunes</span>
+            <span class="jeunes-sub">Saint-Jean-de-Luz</span>
         </div>
         <div class="header-text-group">
-            <h1 class="section-title">Pôle performance jeunes<br>Cesta Punta, Saint-Jean-de-Luz</h1>
+            <h1 class="section-title">Pôle performance jeunes — Cesta Punta</h1>
         </div>
     </section>
 
@@ -336,35 +359,35 @@
         <img src="titre.png" alt="Illustration Pôle Performance Cesta Punta" class="hero-img">
     </div>
 
-    <!-- BLOCS PRINCIPAUX : ENTRAÎNEMENTS, JOUEURS, PARTIES, CLASSEMENT + AJOUTER JOUEUR -->
+    <!-- BLOCS PLEINS : ENTRAÎNEMENTS, JOUEURS, PARTIES, CLASSEMENT + AJOUTER JOUEUR -->
     <nav aria-label="Navigation principale Jeunes" style="display: flex; flex-direction: column; gap: 12px;">
         <div class="menu-group-wrapper">
             <div class="menu-grid">
-                <a href="jeunes-entrainements.html" class="menu-card active-primary">
-                    <div class="menu-icon-wrapper" aria-hidden="true" style="display: flex; align-items: center; justify-content: center; gap: 6px; height: 35px;">
-                        <img src="chistera.png" alt="Chistera" style="height: 28px; width: auto; object-fit: contain; filter: drop-shadow(0px 2px 4px rgba(0,0,0,0.3));">
-                        <span style="font-size: 1.3rem;">🏋️</span>
+                <a href="jeunes-entrainements.html" class="menu-card card-entrainements">
+                    <div class="menu-icon-wrapper" aria-hidden="true" style="display: flex; align-items: center; justify-content: center; gap: 6px; height: 34px;">
+                        <img src="chistera.png" alt="Chistera" style="height: 28px; width: auto; object-fit: contain; filter: drop-shadow(0px 2px 3px rgba(0,0,0,0.25));">
+                        <span style="font-size: 1.25rem;">🏋️</span>
                     </div>
                     <div class="menu-label">Entraînements</div>
                 </a>
 
-                <a href="jeunes-joueurs.html" class="menu-card">
+                <a href="jeunes-joueurs.html" class="menu-card card-joueurs">
                     <div class="menu-icon-wrapper" aria-hidden="true">👥</div>
                     <div class="menu-label">Joueurs</div>
                 </a>
 
-                <a href="jeunes-match.html" class="menu-card">
+                <a href="jeunes-match.html" class="menu-card card-parties">
                     <div class="menu-icon-wrapper" aria-hidden="true">🎯</div>
                     <div class="menu-label">Parties</div>
                 </a>
 
-                <a href="jeunes-comparaison.html" class="menu-card">
+                <a href="jeunes-comparaison.html" class="menu-card card-classement">
                     <div class="menu-icon-wrapper" aria-hidden="true">🏆</div>
                     <div class="menu-label">Classement</div>
                 </a>
 
                 <a href="jeunes-joueurs.html" id="addPlayerBtn" class="menu-card add-player-card">
-                    <div class="menu-icon-wrapper" aria-hidden="true" style="font-size: 1.4rem;">➕</div>
+                    <div class="menu-icon-wrapper" aria-hidden="true" style="font-size: 1.35rem;">➕</div>
                     <div class="menu-label">Ajouter joueur</div>
                 </a>
             </div>
@@ -468,11 +491,9 @@
     const htmlElement = document.documentElement;
     const themeToggleBtn = document.getElementById('themeToggleBtn');
 
-    const savedTheme = localStorage.getItem('cesta_theme');
-    if (savedTheme) {
-        htmlElement.setAttribute('data-theme', savedTheme);
-        updateButtonIcon(savedTheme);
-    }
+    const savedTheme = localStorage.getItem('cesta_theme') || 'light';
+    htmlElement.setAttribute('data-theme', savedTheme);
+    updateButtonIcon(savedTheme);
 
     function toggleTheme() {
         const currentTheme = htmlElement.getAttribute('data-theme');
