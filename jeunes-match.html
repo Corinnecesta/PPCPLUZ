@@ -361,32 +361,22 @@
 
         <!-- Bouton d'ajout rapide (Réservé strictement à l'admin) -->
         <button type="button" class="action-add-btn admin-only" id="toggleFormBtn" onclick="toggleQuickForm()" style="display: none;">
-            ➕ Ajouter une partie (Sans stats)
+            ➕ Ajouter une partie jeune (Sans stats)
         </button>
 
         <!-- Formulaire d'ajout rapide avec choix de la compétition et titre -->
         <div class="quick-form-card admin-only" id="quickFormCard" style="display: none;">
-            <div class="quick-form-title">Ajouter une partie &amp; Vidéo</div>
+            <div class="quick-form-title">Ajouter une partie jeune &amp; Vidéo</div>
             <div class="form-group">
                 <label>Sélectionner la Compétition</label>
                 <select id="qCompetition">
-                    <option value="All Stars">All Stars</option>
-                    <option value="Cesta de Nadau">Cesta de Nadau</option>
-                    <option value="Cesta Pau Cup">Cesta Pau Cup</option>
-                    <option value="Championnat de France">Championnat de France</option>
-                    <option value="Championnat du Pays Basque">Championnat du Pays Basque</option>
-                    <option value="Gant d'Or de Biarritz">Gant d'Or de Biarritz</option>
-                    <option value="Internationaux de St Jean de Luz">Internationaux de St Jean de Luz</option>
-                    <option value="Jai Alai League">Jai Alai League</option>
-                    <option value="Mondial">Mondial</option>
                     <option value="Pôle">Pôle</option>
-                    <option value="Summer League">Summer League</option>
-                    <option value="Winter Series">Winter Series</option>
+                    <option value="Entraînements">Entraînements</option>
                 </select>
             </div>
             <div class="form-group">
                 <label>Titre de la partie (Optionnel)</label>
-                <input type="text" id="qTitre" placeholder="Ex: Finale, Demi-finale, Poule A...">
+                <input type="text" id="qTitre" placeholder="Ex: Séance du mardi, Opposition...">
             </div>
             <div class="form-group">
                 <label>Date (Format JJ-MM-AAAA)</label>
@@ -402,7 +392,7 @@
             </div>
             <div class="form-group">
                 <label>Joueurs / Équipes (Optionnel)</label>
-                <input type="text" id="qJoueurs" placeholder="Ex: Erkiaga - Lopez vs Olharan - Basque">
+                <input type="text" id="qJoueurs" placeholder="Ex: Joueur 1 - Joueur 2 vs Joueur 3 - Joueur 4">
             </div>
             <div class="form-group">
                 <label>Score (Optionnel)</label>
@@ -417,103 +407,23 @@
 
         <div class="section-header">
             <h1 class="section-title">Compétitions</h1>
-            <div class="total-parties">Parties :<span class="comp-count-badge" id="count-total">-</span></div>
+            <div class="total-parties">Parties :<span class="comp-count-badge" id="count-total">0</span></div>
         </div>
 
         <div class="comp-grid">
-            <a href="all-star.html" class="comp-card" onclick="marquerClicCompetition('All Stars')">
+            <a href="jeunes-pole.html" class="comp-card" onclick="marquerClicCompetition('Pôle')">
                 <div class="comp-left">
-                    <span class="comp-count-badge" id="count-all-star">-</span>
-                    <span>🏆 All Stars Quinielas</span>
-                    <span class="unread-dot" id="dot-All Stars"></span>
-                </div>
-                <span class="comp-arrow" aria-hidden="true"><svg class="ico"><use href="#i-chevron"/></svg></span>
-            </a>
-            <a href="nadau.html" class="comp-card" onclick="marquerClicCompetition('Cesta de Nadau')">
-                <div class="comp-left">
-                    <span class="comp-count-badge" id="count-nadau">-</span>
-                    <span>🏆 Cesta de Nadau</span>
-                    <span class="unread-dot" id="dot-Cesta de Nadau"></span>
-                </div>
-                <span class="comp-arrow" aria-hidden="true"><svg class="ico"><use href="#i-chevron"/></svg></span>
-            </a>
-            <a href="pau-cup.html" class="comp-card" onclick="marquerClicCompetition('Cesta Pau Cup')">
-                <div class="comp-left">
-                    <span class="comp-count-badge" id="count-pau-cup">-</span>
-                    <span>🏆 Cesta Pau Cup</span>
-                    <span class="unread-dot" id="dot-Cesta Pau Cup"></span>
-                </div>
-                <span class="comp-arrow" aria-hidden="true"><svg class="ico"><use href="#i-chevron"/></svg></span>
-            </a>
-            <a href="championnat.html" class="comp-card" onclick="marquerClicCompetition('Championnat de France')">
-                <div class="comp-left">
-                    <span class="comp-count-badge" id="count-championnat">-</span>
-                    <span>🏆 Championnat de France</span>
-                    <span class="unread-dot" id="dot-Championnat de France"></span>
-                </div>
-                <span class="comp-arrow" aria-hidden="true"><svg class="ico"><use href="#i-chevron"/></svg></span>
-            </a>
-            <a href="championnatpb.html" class="comp-card" onclick="marquerClicCompetition('Championnat du Pays Basque')">
-                <div class="comp-left">
-                    <span class="comp-count-badge" id="count-championnatpb">-</span>
-                    <span>🏆 Championnat du Pays Basque</span>
-                    <span class="unread-dot" id="dot-Championnat du Pays Basque"></span>
-                </div>
-                <span class="comp-arrow" aria-hidden="true"><svg class="ico"><use href="#i-chevron"/></svg></span>
-            </a>
-            <a href="gant-dor.html" class="comp-card" onclick="marquerClicCompetition('Gant d\'Or de Biarritz')">
-                <div class="comp-left">
-                    <span class="comp-count-badge" id="count-gant-dor">-</span>
-                    <span>🏆 Gant d'Or de Biarritz</span>
-                    <span class="unread-dot" id="dot-Gant d'Or de Biarritz"></span>
-                </div>
-                <span class="comp-arrow" aria-hidden="true"><svg class="ico"><use href="#i-chevron"/></svg></span>
-            </a>
-            <a href="internationaux.html" class="comp-card" onclick="marquerClicCompetition('Internationaux de St Jean de Luz')">
-                <div class="comp-left">
-                    <span class="comp-count-badge" id="count-internationaux">-</span>
-                    <span>🏆 Internationaux de St Jean de Luz</span>
-                    <span class="unread-dot" id="dot-Internationaux de St Jean de Luz"></span>
-                </div>
-                <span class="comp-arrow" aria-hidden="true"><svg class="ico"><use href="#i-chevron"/></svg></span>
-            </a>
-            <a href="jai-alai.html" class="comp-card" onclick="marquerClicCompetition('Jai Alai League')">
-                <div class="comp-left">
-                    <span class="comp-count-badge" id="count-jai-alai">-</span>
-                    <span>🏆 Jai Alai League</span>
-                    <span class="unread-dot" id="dot-Jai Alai League"></span>
-                </div>
-                <span class="comp-arrow" aria-hidden="true"><svg class="ico"><use href="#i-chevron"/></svg></span>
-            </a>
-            <a href="mondial.html" class="comp-card" onclick="marquerClicCompetition('Mondial')">
-                <div class="comp-left">
-                    <span class="comp-count-badge" id="count-mondial">-</span>
-                    <span>🏆 Mondial</span>
-                    <span class="unread-dot" id="dot-Mondial"></span>
-                </div>
-                <span class="comp-arrow" aria-hidden="true"><svg class="ico"><use href="#i-chevron"/></svg></span>
-            </a>
-            <a href="pole.html" class="comp-card" onclick="marquerClicCompetition('Pôle')">
-                <div class="comp-left">
-                    <span class="comp-count-badge" id="count-pole">-</span>
+                    <span class="comp-count-badge" id="count-pole">0</span>
                     <span>🏆 Pôle</span>
                     <span class="unread-dot" id="dot-Pôle"></span>
                 </div>
                 <span class="comp-arrow" aria-hidden="true"><svg class="ico"><use href="#i-chevron"/></svg></span>
             </a>
-            <a href="summer-league.html" class="comp-card" onclick="marquerClicCompetition('Summer League')">
+            <a href="jeunes-entrainements.html" class="comp-card" onclick="marquerClicCompetition('Entraînements')">
                 <div class="comp-left">
-                    <span class="comp-count-badge" id="count-summer-league">-</span>
-                    <span>🏆 Summer League</span>
-                    <span class="unread-dot" id="dot-Summer League"></span>
-                </div>
-                <span class="comp-arrow" aria-hidden="true"><svg class="ico"><use href="#i-chevron"/></svg></span>
-            </a>
-            <a href="winter-series.html" class="comp-card" onclick="marquerClicCompetition('Winter Series')">
-                <div class="comp-left">
-                    <span class="comp-count-badge" id="count-winter-series">-</span>
-                    <span>🏆 Winter Series</span>
-                    <span class="unread-dot" id="dot-Winter Series"></span>
+                    <span class="comp-count-badge" id="count-entrainements">0</span>
+                    <span>🎯 Entraînements</span>
+                    <span class="unread-dot" id="dot-Entraînements"></span>
                 </div>
                 <span class="comp-arrow" aria-hidden="true"><svg class="ico"><use href="#i-chevron"/></svg></span>
             </a>
@@ -535,14 +445,14 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
 
 <script>
-    // Enregistre le moment du clic sur une compétition spécifique
+    // Enregistre le moment du clic sur une compétition spécifique (Jeunes)
     window.marquerClicCompetition = function(nomCompetition) {
-        localStorage.setItem('dernier_clic_comp_' + nomCompetition, Date.now());
+        localStorage.setItem('dernier_clic_jeunes_comp_' + nomCompetition, Date.now());
     };
 
     // --- EFFACEMENT DE LA PASTILLE SUR L'ICÔNE DU TÉLÉPHONE ET MAJ DU CLIC GLOBAL ---
     async function effacerBadgeMatchs() {
-        localStorage.setItem('dernier_clic_matchs', Date.now());
+        localStorage.setItem('dernier_clic_jeunes_matchs', Date.now());
 
         if ('clearAppBadge' in navigator) {
             try {
@@ -684,26 +594,16 @@
             .trim();
     }
 
-    // Fonction pour compter les parties et afficher les pastilles rouges par compétition
+    // Fonction pour compter les parties jeunes et afficher les pastilles rouges par compétition
     function chargerCompteursMatchs() {
         const competitionsMap = {
-            "Winter Series": { countId: "count-winter-series", dotId: "dot-Winter Series" },
-            "Gant d'Or de Biarritz": { countId: "count-gant-dor", dotId: "dot-Gant d'Or de Biarritz" },
-            "Cesta Pau Cup": { countId: "count-pau-cup", dotId: "dot-Cesta Pau Cup" },
-            "Internationaux de St Jean de Luz": { countId: "count-internationaux", dotId: "dot-Internationaux de St Jean de Luz" },
-            "Jai Alai League": { countId: "count-jai-alai", dotId: "dot-Jai Alai League" },
-            "Championnat de France": { countId: "count-championnat", dotId: "dot-Championnat de France" },
-            "Championnat du Pays Basque": { countId: "count-championnatpb", dotId: "dot-Championnat du Pays Basque" },
-            "All Stars": { countId: "count-all-star", dotId: "dot-All Stars" },
-            "Summer League": { countId: "count-summer-league", dotId: "dot-Summer League" },
             "Pôle": { countId: "count-pole", dotId: "dot-Pôle" },
-            "Mondial": { countId: "count-mondial", dotId: "dot-Mondial" },
-            "Cesta de Nadau": { countId: "count-nadau", dotId: "dot-Cesta de Nadau" }
+            "Entraînements": { countId: "count-entrainements", dotId: "dot-Entraînements" }
         };
 
         Object.keys(competitionsMap).forEach(comp => {
-            if (!localStorage.getItem('dernier_clic_comp_' + comp)) {
-                localStorage.setItem('dernier_clic_comp_' + comp, Date.now());
+            if (!localStorage.getItem('dernier_clic_jeunes_comp_' + comp)) {
+                localStorage.setItem('dernier_clic_jeunes_comp_' + comp, Date.now());
             }
         });
 
@@ -750,7 +650,7 @@
 
                 const dotEl = document.getElementById(config.dotId);
                 if (dotEl) {
-                    const dernierClic = Number(localStorage.getItem('dernier_clic_comp_' + comp) || 0);
+                    const dernierClic = Number(localStorage.getItem('dernier_clic_jeunes_comp_' + comp) || 0);
                     if (dernieresDatesComp[comp] > dernierClic) {
                         dotEl.classList.add('active');
                     } else {
@@ -761,19 +661,19 @@
         }
 
         authPret.then(() => {
-            db.collection("matchs").onSnapshot((snap) => {
+            db.collection("matchs_jeunes").onSnapshot((snap) => {
                 docsMatchs = snap.docs;
                 recalculerUI();
-            }, (err) => console.error("Erreur matchs :", err));
+            }, (err) => console.error("Erreur matchs_jeunes :", err));
 
-            db.collection("parties_rapides").onSnapshot((snap) => {
+            db.collection("parties_rapides_jeunes").onSnapshot((snap) => {
                 docsRapides = snap.docs;
                 recalculerUI();
-            }, (err) => console.error("Erreur parties_rapides :", err));
+            }, (err) => console.error("Erreur parties_rapides_jeunes :", err));
         });
     }
 
-    // Enregistrer une partie rapide liée à la compétition sélectionnée dans Firebase avec le titre
+    // Enregistrer une partie rapide jeune dans Firebase
     async function saveQuickMatch() {
         if (!estAdminActif()) {
             alert("Action réservée à l'administrateur.");
@@ -793,7 +693,7 @@
 
         try {
             await authPret;
-            await db.collection("parties_rapides").add({
+            await db.collection("parties_rapides_jeunes").add({
                 competition: competition,
                 titre: titre || "",
                 date: dateFormatee || "",
@@ -806,7 +706,7 @@
             });
 
             await db.collection("notifications_log").add({
-                titre: `🎯 Nouvelle partie : ${competition}`,
+                titre: `🎯 Nouvelle partie jeunes : ${competition}`,
                 corps: `${titre ? titre + ' - ' : ''}${joueurs ? joueurs : competition} (${dateFormatee || 'Aujourd\'hui'})`,
                 timestamp: firebase.firestore.FieldValue.serverTimestamp(),
                 url: "./jeunes-match.html"
