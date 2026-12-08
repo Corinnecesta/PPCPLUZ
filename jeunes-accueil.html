@@ -2,7 +2,7 @@
 <html lang="fr" data-theme="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Pôle Performance Jeunes - Accueil</title>
 
     <!-- Configuration PWA (Progressive Web App) -->
@@ -14,40 +14,28 @@
     <meta name="apple-mobile-web-app-title" content="Pôle Performance Jeunes">
     <link rel="apple-touch-icon" href="pole.png">
 
-    <!-- Import de la police Plus Jakarta Sans depuis Google Fonts -->
+    <!-- Police Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
         :root {
-            --bg-outer: #f8fafc;
-            --app-bg: #ffffff;
-            --header-bg: #0b2e46;
-            --header-text: #ffffff;
-            --text-main: #0f172a;
-            --text-muted: #64748b;
-            --card-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
-            --surface-bg: #f8fafc;
-            --surface-border: #e2e8f0;
-            --accent-blue: #2b6cb0;
-        }
-
-        [data-theme="dark"] {
             --bg-outer: #eef2f6;
             --app-bg: #ffffff;
-            --header-bg: #0b2e46;
-            --header-text: #ffffff;
+            --navy: #0b2e46;
+            --navy-deep: #071d2e;
             --text-main: #0f172a;
             --text-muted: #64748b;
-            --card-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
-            --surface-bg: #f8fafc;
+            --surface-bg: #ffffff;
             --surface-border: #e2e8f0;
+            --accent-green: #2f9e5b;
+            --accent-blue: #2b6cb0;
+            --card-shadow: 0 4px 14px rgba(15, 23, 42, 0.10);
+            --nav-height: 62px;
         }
 
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
         html, body {
             margin: 0;
@@ -63,152 +51,148 @@
         }
 
         .mobile-container {
+            position: relative;
             width: 100%;
             max-width: 430px;
             min-height: 100vh;
             background: var(--app-bg);
             display: flex;
             flex-direction: column;
-            box-shadow: 0 0 24px rgba(15, 23, 42, 0.08);
+            box-shadow: 0 0 24px rgba(15, 23, 42, 0.10);
         }
 
-        /* En-tête bleu marine type maquette */
+        svg.ico {
+            width: 1em;
+            height: 1em;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+
+        /* ===== En-tête ===== */
         .top-header {
-            background: var(--header-bg);
-            color: var(--header-text);
-            padding: 12px 14px;
+            position: relative;
+            z-index: 30;
+            background: var(--navy);
+            color: #ffffff;
+            padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
         }
 
-        .brand-left {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            min-width: 0;
-        }
+        .brand-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
 
-        .logo-img {
+        .logo-img { height: 40px; width: auto; object-fit: contain; flex-shrink: 0; }
+
+        .brand-title { font-size: 0.98rem; font-weight: 800; line-height: 1.15; }
+        .brand-subtitle { font-size: 0.74rem; font-weight: 600; color: #93c5fd; line-height: 1.2; }
+
+        .menu-btn {
+            width: 40px;
             height: 40px;
-            width: auto;
-            object-fit: contain;
-            flex-shrink: 0;
-        }
-
-        .brand-title-wrap {
-            line-height: 1.15;
-        }
-
-        .brand-title {
-            font-size: 0.95rem;
-            font-weight: 800;
-            letter-spacing: -0.2px;
+            border: 0;
+            background: transparent;
             color: #ffffff;
-        }
-
-        .brand-subtitle {
-            font-size: 0.72rem;
-            font-weight: 600;
-            color: #93c5fd;
-        }
-
-        .header-actions {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-shrink: 0;
-        }
-
-        .icon-circle-btn {
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            border: 1px solid rgba(255, 255, 255, 0.22);
-            background: rgba(255, 255, 255, 0.1);
-            color: #ffffff;
+            font-size: 1.6rem;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            text-decoration: none;
-            font-size: 0.85rem;
+            border-radius: 10px;
             cursor: pointer;
-            transition: transform 0.2s, background 0.2s;
         }
+        .menu-btn:active { background: rgba(255, 255, 255, 0.12); }
 
-        .icon-circle-btn:hover {
-            background: rgba(255, 255, 255, 0.2);
-            transform: translateY(-1px);
+        /* Menu déroulant (hamburger / "Plus") */
+        .menu-panel {
+            position: absolute;
+            top: calc(100% - 4px);
+            right: 12px;
+            min-width: 230px;
+            background: #ffffff;
+            border-radius: 14px;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
+            padding: 6px;
+            display: none;
+            flex-direction: column;
         }
+        .menu-panel.open { display: flex; }
 
-        /* Bannière héro pleine largeur */
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            padding: 12px;
+            border: 0;
+            background: transparent;
+            border-radius: 10px;
+            font: inherit;
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: var(--text-main);
+            text-decoration: none;
+            text-align: left;
+            cursor: pointer;
+        }
+        .menu-item:active, .menu-item:hover { background: #f1f5f9; }
+        .menu-item .ico { font-size: 1.15rem; color: var(--navy); }
+        .menu-item.danger, .menu-item.danger .ico { color: #b42318; }
+        #seniorsAccessCard { display: none; }
+
+        /* ===== Bannière ===== */
         .hero-section {
             position: relative;
             width: 100%;
-            background: #0b2e46;
+            height: 215px;
+            background: var(--navy);
             overflow: hidden;
         }
 
         .hero-img {
+            position: absolute;
+            inset: 0;
             width: 100%;
-            height: 190px;
+            height: 100%;
             object-fit: cover;
+            object-position: right center;
             display: block;
-            opacity: 0.82;
         }
 
         .hero-overlay {
             position: absolute;
             inset: 0;
-            background: linear-gradient(90deg, rgba(7, 29, 46, 0.88) 0%, rgba(7, 29, 46, 0.45) 60%, rgba(7, 29, 46, 0.15) 100%);
+            background:
+                linear-gradient(180deg, var(--navy) 0%, rgba(11, 46, 70, 0) 38%),
+                linear-gradient(90deg, rgba(7, 29, 46, 0.88) 0%, rgba(7, 29, 46, 0.55) 50%, rgba(7, 29, 46, 0.05) 100%);
             display: flex;
-            flex-direction: column;
-            justify-content: flex-end;
-            padding: 16px;
-        }
-
-        .hero-tag {
-            display: inline-block;
-            width: fit-content;
-            background: rgba(45, 106, 79, 0.92);
-            color: #ffffff;
-            font-size: 0.68rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            padding: 3px 8px;
-            border-radius: 999px;
-            margin-bottom: 6px;
+            align-items: center;
+            padding: 24px 18px 8px;
         }
 
         .hero-heading {
             margin: 0;
             color: #ffffff;
-            font-size: 1.05rem;
+            font-size: 1.45rem;
             font-weight: 800;
-            line-height: 1.25;
-            max-width: 260px;
+            line-height: 1.22;
+            letter-spacing: -0.3px;
+            max-width: 195px;
         }
 
-        .hero-sub {
-            margin: 4px 0 0;
-            color: #e2e8f0;
-            font-size: 0.76rem;
-            font-weight: 500;
-        }
-
-        /* Contenu principal sur fond blanc */
+        /* ===== Contenu ===== */
         .content-body {
-            background: #ffffff;
-            padding: 14px;
+            padding: 16px 16px 8px;
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 18px;
             flex: 1;
         }
 
-        /* Grille 2x2 de tuiles aux couleurs adoucies */
         .tiles-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -217,136 +201,78 @@
 
         .action-tile {
             border-radius: 14px;
-            padding: 18px 12px;
+            padding: 20px 12px;
             text-decoration: none;
             color: #ffffff;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            text-align: center;
-            gap: 8px;
-            box-shadow: var(--card-shadow);
-            transition: transform 0.2s ease, filter 0.2s ease;
-            min-height: 102px;
-        }
-
-        .action-tile:hover {
-            transform: translateY(-2px);
-            filter: brightness(1.04);
-        }
-
-        .tile-green {
-            background: linear-gradient(135deg, #2d6a4f 0%, #23533e 100%);
-        }
-
-        .tile-blue {
-            background: linear-gradient(135deg, #2b6cb0 0%, #22548a 100%);
-        }
-
-        .tile-navy {
-            background: linear-gradient(135deg, #1b4362 0%, #122d42 100%);
-        }
-
-        .tile-slate {
-            background: linear-gradient(135deg, #527086 0%, #3d5566 100%);
-        }
-
-        .tile-icon {
-            font-size: 1.5rem;
-            line-height: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-        }
-
-        .tile-label {
-            font-size: 0.88rem;
-            font-weight: 700;
-            letter-spacing: 0.1px;
-        }
-
-        /* Section actions rapides / raccourcis */
-        .section-block-title {
-            font-size: 0.82rem;
-            font-weight: 800;
-            color: var(--text-main);
-            margin: 0 0 8px;
-        }
-
-        .quick-actions-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
             gap: 10px;
+            min-height: 108px;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.15s ease;
+        }
+        .action-tile:active { transform: scale(0.97); }
+
+        .tile-icon { font-size: 2rem; line-height: 1; display: flex; }
+        .tile-icon .ico { stroke-width: 1.7; }
+        .tile-label { font-size: 0.92rem; font-weight: 700; }
+
+        .tile-green { background: #2f9e5b; }
+        .tile-blue  { background: #2e6db4; }
+        .tile-navy  { background: #123a5a; }
+        .tile-slate { background: #4d6a80; }
+
+        .section-block-title {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin: 0 0 10px;
         }
 
-        .quick-pill-btn {
+        .quick-list { display: flex; flex-direction: column; gap: 10px; }
+
+        .quick-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
             background: var(--surface-bg);
             border: 1px solid var(--surface-border);
-            color: var(--text-main);
-            border-radius: 12px;
-            padding: 10px 12px;
+            border-radius: 14px;
+            padding: 12px 14px;
             text-decoration: none;
-            font-size: 0.78rem;
-            font-weight: 700;
+            color: var(--text-main);
+            box-shadow: var(--card-shadow);
+        }
+        .quick-card:active { background: #f8fafc; }
+
+        .quick-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: #e8f5ee;
+            color: var(--accent-green);
+            font-size: 1.3rem;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-            transition: border-color 0.2s, transform 0.2s;
+            flex-shrink: 0;
         }
 
-        .quick-pill-btn:hover {
-            border-color: var(--accent-blue);
-            transform: translateY(-1px);
-        }
+        .quick-text { flex: 1; min-width: 0; line-height: 1.3; }
+        .quick-title { font-size: 0.88rem; font-weight: 700; }
+        .quick-sub { font-size: 0.74rem; color: var(--text-muted); font-weight: 500; }
+        .quick-chevron { color: var(--text-muted); font-size: 1.2rem; }
 
-        /* Carte raccourci Pôle Seniors (staff uniquement) */
-        .seniors-switch-card {
-            display: none;
-            align-items: center;
-            justify-content: space-between;
-            background: var(--surface-bg);
-            border: 1px solid var(--surface-border);
-            border-left: 4px solid var(--accent-blue);
-            border-radius: 12px;
-            padding: 11px 14px;
-            text-decoration: none;
-            color: var(--text-main);
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-            transition: transform 0.2s;
-        }
-
-        .seniors-switch-card:hover {
-            transform: translateY(-1px);
-        }
-
-        .seniors-switch-left {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 0.8rem;
-            font-weight: 700;
-        }
-
-        .seniors-switch-arrow {
-            color: var(--accent-blue);
-            font-weight: 800;
-            font-size: 0.9rem;
-        }
-
-        /* Espacement modéré et équilibré au-dessus du pied de page */
         .copyright-footer {
             margin-top: auto;
-            padding: 16px 6px 6px;
+            padding: 12px 6px 6px;
             text-align: center;
-            font-size: 0.7rem;
+            font-size: 0.68rem;
             color: var(--text-muted);
             line-height: 1.45;
         }
-
         .legal-link-footer {
             display: inline-block;
             margin-top: 4px;
@@ -355,31 +281,114 @@
             font-weight: 600;
         }
 
-        /* Rectangle pleine largeur en bas de page sans icône */
-        .bottom-color-bar {
-            width: 100%;
-            min-height: 44px;
-            background: var(--header-bg);
+        /* ===== Barre de navigation du bas ===== */
+        .bottom-nav {
+            position: sticky;
+            bottom: 0;
+            z-index: 20;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            min-height: var(--nav-height);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+            background: #ffffff;
+            border-top: 1px solid var(--surface-border);
+            box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.06);
         }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            border: 0;
+            background: transparent;
+            font: inherit;
+            font-size: 0.66rem;
+            font-weight: 600;
+            color: #8a97a6;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .nav-item .ico { font-size: 1.45rem; }
+        .nav-item.active { color: var(--accent-green); }
+        .nav-item.active .ico { stroke-width: 2.1; }
+
+        /* ===== Thème sombre ===== */
+        [data-theme="dark"] {
+            --bg-outer: #050f17;
+            --app-bg: #0c1c29;
+            --text-main: #e8eef4;
+            --text-muted: #8fa3b5;
+            --surface-bg: #12283a;
+            --surface-border: #1e3a52;
+            --card-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+        }
+        [data-theme="dark"] .bottom-nav { background: #0c1c29; }
+        [data-theme="dark"] .quick-icon { background: rgba(47, 158, 91, 0.18); }
+        [data-theme="dark"] .quick-card:active { background: #173149; }
+        [data-theme="dark"] .menu-panel { background: #12283a; }
+        [data-theme="dark"] .menu-item { color: #e8eef4; }
+        [data-theme="dark"] .menu-item .ico { color: #93c5fd; }
+        [data-theme="dark"] .menu-item:hover, [data-theme="dark"] .menu-item:active { background: #1b3650; }
     </style>
 </head>
 <body>
 
+<!-- Icônes SVG réutilisables -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+        <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+        <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></symbol>
+        <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.4c2.2.7 3.5 2.5 3.5 5.6"/></symbol>
+        <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></symbol>
+        <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></symbol>
+        <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7M5.5 9.8V20h13V9.8M10 20v-5.5h4V20"/></symbol>
+        <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/></symbol>
+        <symbol id="i-user-plus" viewBox="0 0 24 24"><circle cx="9.5" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-6 7-6s7 2.4 7 6M19 8v6M16 11h6"/></symbol>
+        <symbol id="i-plus-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></symbol>
+        <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+        <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/></symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+        <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></symbol>
+        <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3"/></symbol>
+    </defs>
+</svg>
+
 <div class="mobile-container">
+
     <!-- En-tête -->
     <header class="top-header">
         <div class="brand-left">
             <img src="logoce.png" alt="Logo Pôle Performance Cesta Punta" class="logo-img" onerror="this.style.display='none'">
-            <div class="brand-title-wrap">
+            <div>
                 <div class="brand-title">Pôle Jeunes</div>
                 <div class="brand-subtitle">Cesta Punta • SJDL</div>
             </div>
         </div>
 
-        <div class="header-actions">
-            <button class="icon-circle-btn" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Changer le thème visuel" title="Changer de thème">☀️</button>
-            <a href="parametres.html" class="icon-circle-btn" id="profileBtnContainer" aria-label="Accéder au compte" title="Mon Compte">👤</a>
-            <button class="icon-circle-btn" onclick="deconnexion()" aria-label="Déconnexion" title="Déconnexion">🚪</button>
+        <button class="menu-btn" id="menuBtn" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menuPanel">
+            <svg class="ico"><use href="#i-menu"/></svg>
+        </button>
+
+        <div class="menu-panel" id="menuPanel" role="menu">
+            <button class="menu-item" id="themeToggleBtn" type="button" role="menuitem" onclick="toggleTheme()">
+                <svg class="ico"><use id="themeIconUse" href="#i-moon"/></svg>
+                <span id="themeLabel">Thème sombre</span>
+            </button>
+            <a class="menu-item" href="parametres.html" id="profileBtnContainer" role="menuitem">
+                <svg class="ico"><use href="#i-user"/></svg>
+                <span>Mon compte</span>
+            </a>
+            <a class="menu-item" href="accueil.html" onclick="localStorage.setItem('cesta_pole', 'seniors')" id="seniorsAccessCard" role="menuitem" aria-label="Revenir au Pôle Performance Seniors">
+                <svg class="ico"><use href="#i-swap"/></svg>
+                <span>Pôle Performance Seniors</span>
+            </a>
+            <button class="menu-item danger" type="button" role="menuitem" onclick="deconnexion()">
+                <svg class="ico"><use href="#i-logout"/></svg>
+                <span>Déconnexion</span>
+            </button>
         </div>
     </header>
 
@@ -387,63 +396,53 @@
     <section class="hero-section">
         <img src="titre.png" alt="Illustration Pôle Performance Cesta Punta Jeunes" class="hero-img">
         <div class="hero-overlay">
-            <span class="hero-tag">Pôle Performance Jeunes</span>
-            <h1 class="hero-heading">Suivi &amp; développement des jeunes joueurs</h1>
-            <p class="hero-sub">Saint-Jean-de-Luz • Entraînements, parties &amp; classements</p>
+            <h1 class="hero-heading">Suivi et développement des jeunes joueurs</h1>
         </div>
     </section>
 
     <!-- Contenu -->
     <main class="content-body">
-        <!-- Grille 2x2 principale -->
         <nav class="tiles-grid" aria-label="Navigation principale Jeunes">
             <a href="jeunes-entrainements.html" class="action-tile tile-green">
-                <div class="tile-icon" aria-hidden="true">
-                    <img src="chistera.png" alt="" style="height: 24px; width: auto; object-fit: contain;" onerror="this.style.display='none'">
-                    <span>🏋️</span>
-                </div>
+                <div class="tile-icon" aria-hidden="true"><svg class="ico"><use href="#i-dumbbell"/></svg></div>
                 <div class="tile-label">Entraînements</div>
             </a>
-
             <a href="jeunes-joueurs.html" class="action-tile tile-blue">
-                <div class="tile-icon" aria-hidden="true">👥</div>
+                <div class="tile-icon" aria-hidden="true"><svg class="ico"><use href="#i-users"/></svg></div>
                 <div class="tile-label">Joueurs</div>
             </a>
-
             <a href="jeunes-match.html" class="action-tile tile-navy">
-                <div class="tile-icon" aria-hidden="true">🎯</div>
+                <div class="tile-icon" aria-hidden="true"><svg class="ico"><use href="#i-target"/></svg></div>
                 <div class="tile-label">Parties</div>
             </a>
-
             <a href="jeunes-comparaison.html" class="action-tile tile-slate">
-                <div class="tile-icon" aria-hidden="true">🏆</div>
+                <div class="tile-icon" aria-hidden="true"><svg class="ico"><use href="#i-trophy"/></svg></div>
                 <div class="tile-label">Classement</div>
             </a>
         </nav>
 
-        <!-- Actions rapides : Ajouter joueur / Ajouter partie -->
-        <div>
-            <div class="section-block-title">Saisie rapide</div>
-            <div class="quick-actions-row">
-                <a href="ajouter-jeunejoueur.html" id="addPlayerBtn" class="quick-pill-btn">
-                    <span>➕</span>
-                    <span>Ajouter joueur</span>
+        <!-- Saisie rapide -->
+        <section>
+            <h2 class="section-block-title">Saisie rapide</h2>
+            <div class="quick-list">
+                <a href="ajouter-jeunejoueur.html" id="addPlayerBtn" class="quick-card">
+                    <span class="quick-icon"><svg class="ico"><use href="#i-user-plus"/></svg></span>
+                    <span class="quick-text">
+                        <span class="quick-title" style="display:block">Ajouter un joueur</span>
+                        <span class="quick-sub" style="display:block">Nouveau profil jeune</span>
+                    </span>
+                    <svg class="ico quick-chevron"><use href="#i-chevron"/></svg>
                 </a>
-                <a href="ajouter-partiejeune.html" id="addMatchBtn" class="quick-pill-btn">
-                    <span>➕</span>
-                    <span>Ajouter partie</span>
+                <a href="ajouter-partiejeune.html" id="addMatchBtn" class="quick-card">
+                    <span class="quick-icon"><svg class="ico"><use href="#i-plus-circle"/></svg></span>
+                    <span class="quick-text">
+                        <span class="quick-title" style="display:block">Ajouter une partie</span>
+                        <span class="quick-sub" style="display:block">Enregistrer un résultat</span>
+                    </span>
+                    <svg class="ico quick-chevron"><use href="#i-chevron"/></svg>
                 </a>
             </div>
-        </div>
-
-        <!-- Bascule vers Pôle Performance Seniors (visible pour le staff) -->
-        <a href="accueil.html" onclick="localStorage.setItem('cesta_pole', 'seniors')" id="seniorsAccessCard" class="seniors-switch-card" aria-label="Revenir au Pôle Performance Seniors">
-            <span class="seniors-switch-left">
-                <span aria-hidden="true">🏅</span>
-                <span>Pôle Performance Seniors</span>
-            </span>
-            <span class="seniors-switch-arrow">›</span>
-        </a>
+        </section>
 
         <!-- Mentions légales -->
         <footer class="copyright-footer">
@@ -453,8 +452,24 @@
         </footer>
     </main>
 
-    <!-- Rectangle pleine largeur en bas de page sans icône -->
-    <div class="bottom-color-bar" aria-hidden="true"></div>
+    <!-- Barre de navigation du bas -->
+    <nav class="bottom-nav" aria-label="Navigation rapide">
+        <a href="jeunes-accueil.html" class="nav-item active" aria-current="page">
+            <svg class="ico"><use href="#i-home"/></svg><span>Accueil</span>
+        </a>
+        <a href="jeunes-joueurs.html" class="nav-item">
+            <svg class="ico"><use href="#i-users"/></svg><span>Joueurs</span>
+        </a>
+        <a href="jeunes-match.html" class="nav-item">
+            <svg class="ico"><use href="#i-target"/></svg><span>Parties</span>
+        </a>
+        <a href="jeunes-comparaison.html" class="nav-item">
+            <svg class="ico"><use href="#i-trophy"/></svg><span>Classement</span>
+        </a>
+        <button type="button" class="nav-item" id="moreBtn" aria-label="Plus d'options">
+            <svg class="ico"><use href="#i-dots"/></svg><span>Plus</span>
+        </button>
+    </nav>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
@@ -556,8 +571,41 @@
         window.location.href = 'index.html';
     };
 
+    /* ----- Menu déroulant ----- */
+    const menuBtn = document.getElementById('menuBtn');
+    const moreBtn = document.getElementById('moreBtn');
+    const menuPanel = document.getElementById('menuPanel');
+
+    function toggleMenu(forceState) {
+        const open = typeof forceState === 'boolean' ? forceState : !menuPanel.classList.contains('open');
+        menuPanel.classList.toggle('open', open);
+        menuBtn.setAttribute('aria-expanded', String(open));
+        if (open) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    menuBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleMenu(); });
+    moreBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleMenu(); });
+    document.addEventListener('click', (e) => {
+        if (!menuPanel.contains(e.target)) toggleMenu(false);
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') toggleMenu(false);
+    });
+
+    /* ----- Thème clair / sombre ----- */
     const htmlElement = document.documentElement;
-    const themeToggleBtn = document.getElementById('themeToggleBtn');
+
+    function updateButtonIcon(theme) {
+        const useEl = document.getElementById('themeIconUse');
+        const label = document.getElementById('themeLabel');
+        if (theme === 'light') {
+            useEl.setAttribute('href', '#i-moon');
+            label.textContent = 'Thème sombre';
+        } else {
+            useEl.setAttribute('href', '#i-sun');
+            label.textContent = 'Thème clair';
+        }
+    }
 
     const savedTheme = localStorage.getItem('cesta_theme') || 'light';
     htmlElement.setAttribute('data-theme', savedTheme);
@@ -569,14 +617,6 @@
         htmlElement.setAttribute('data-theme', newTheme);
         localStorage.setItem('cesta_theme', newTheme);
         updateButtonIcon(newTheme);
-    }
-
-    function updateButtonIcon(theme) {
-        if (theme === 'light') {
-            themeToggleBtn.innerHTML = '☀️';
-        } else {
-            themeToggleBtn.innerHTML = '🌙';
-        }
     }
 </script>
 
