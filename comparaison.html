@@ -1334,6 +1334,87 @@
         return 0;
     }
 
+    /* --- Recherche des stats d'un joueur dans une partie (identique à cartes.html) --- */
+    function normaliserChaine(valeur) {
+        return String(valeur || "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .trim();
+    }
+
+    function construireIdsCandidatsJoueur(joueur, match, idParamUrl = "") {
+        const candidats = [
+            idParamUrl,
+            joueur?.id,
+            joueur?.firebaseId,
+            joueur?.docId,
+            joueur?.uid,
+            joueur?.nom,
+            joueur?.prenom,
+            joueur?.prenom && joueur?.nom ? `${joueur.prenom} ${joueur.nom}` : "",
+            joueur?.nom && joueur?.prenom ? `${joueur.nom} ${joueur.prenom}` : ""
+        ]
+            .map((v) => String(v || "").trim())
+            .filter(Boolean);
+
+        const reperesJoueur = [
+            joueur?.nom,
+            joueur?.prenom,
+            joueur?.id,
+            joueur?.firebaseId,
+            idParamUrl
+        ]
+            .map(normaliserChaine)
+            .filter(Boolean);
+
+        function ajouterParPosition(texteEquipe, listeIdsEquipe) {
+            if (!texteEquipe || !Array.isArray(listeIdsEquipe)) return;
+            const segments = String(texteEquipe).split(/\s*[-–/]\s*/);
+
+            segments.forEach((segment, index) => {
+                const segNorm = normaliserChaine(segment);
+                if (!segNorm) return;
+
+                const correspond = reperesJoueur.some(
+                    (rep) =>
+                        rep === segNorm ||
+                        segNorm.includes(rep) ||
+                        rep.includes(segNorm)
+                );
+
+                if (correspond && listeIdsEquipe[index]) {
+                    candidats.push(String(listeIdsEquipe[index]).trim());
+                }
+            });
+        }
+
+        ajouterParPosition(match?.equipe1, match?.joueursEquipe1);
+        ajouterParPosition(match?.equipe2, match?.joueursEquipe2);
+
+        return [...new Set(candidats)];
+    }
+
+    function trouverCleStatsJoueurDansMatch(match, joueur, idParamUrl = "") {
+        const statsMap = match?.statsParJoueur;
+        if (!statsMap || typeof statsMap !== "object") return null;
+
+        const candidats = construireIdsCandidatsJoueur(joueur, match, idParamUrl);
+        const candidatsNorm = candidats.map(normaliserChaine).filter(Boolean);
+        const cles = Object.keys(statsMap);
+
+        for (const cle of cles) {
+            const cleTrim = String(cle).trim();
+            const cleNorm = normaliserChaine(cleTrim);
+
+            if (candidats.includes(cleTrim) || candidatsNorm.includes(cleNorm)) {
+                return cle;
+            }
+        }
+
+        return null;
+    }
+
     function obtenirMatchsEnrichisPourJoueur(jId, jObj) {
         const listeMatchs = window.matchsCloudCharges || [];
         const currentIdStr = String(jId).trim().toLowerCase();
@@ -1343,10 +1424,7 @@
         return listeMatchs.map(match => {
             let sourceBrute = {};
             if (match.statsParJoueur) {
-                let foundKey = Object.keys(match.statsParJoueur).find(k => {
-                    const keyLower = String(k).trim().toLowerCase();
-                    return keyLower === currentIdStr || keyLower === nomJoueur || keyLower === prenomJoueur;
-                });
+                const foundKey = trouverCleStatsJoueurDansMatch(match, jObj, jId);
                 if (foundKey) sourceBrute = match.statsParJoueur[foundKey];
             }
             if (!Object.keys(sourceBrute).length) {
