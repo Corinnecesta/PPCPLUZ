@@ -68,7 +68,7 @@
     <div class="section-title">Répertoire des Joueurs — Pôle Jeunes</div>
 
     <!-- Bouton d'ajout visible uniquement pour admin / entraîneur / entraîneur plus -->
-    <a href="ajouter_joueur.html?pole=jeunes" id="addPlayerBtn" class="add-player-btn">➕ Ajouter un nouveau joueur jeune</a>
+    <a href="ajouter-jeunejoueur.html" id="addPlayerBtn" class="add-player-btn">➕ Ajouter un nouveau joueur jeune</a>
 
     <!-- Onglets de sélection -->
     <div class="tabs-nav">
@@ -150,6 +150,19 @@
         return valeurs.some(v => normaliserTexte(v).includes('jeun'));
     }
 
+    function estMatchJeune(match = {}) {
+        if (match.estJeunesMatch === true || match.isJeunes === true) return true;
+        const champs = [
+            match.pole,
+            match.categorie,
+            match.categoriePole,
+            match.groupe,
+            match.division,
+            match.type
+        ];
+        return champs.some(v => normaliserTexte(v).includes('jeun'));
+    }
+
     let roleActuel = normaliserTexte(localStorage.getItem('cesta_user_role') || localStorage.getItem('user_role') || 'joueur');
     let matchsCloud = [];
     let joueursCloud = [];
@@ -197,45 +210,65 @@
         return Number(str) || 0;
     }
 
+    function joueurPresentDansEquipe(equipe, joueurObj) {
+        if (!equipe) return false;
+
+        const idCherche = normaliserTexte(joueurObj.id);
+        const nomCherche = normaliserTexte(joueurObj.nom);
+        const prenomCherche = normaliserTexte(joueurObj.prenom);
+
+        if (Array.isArray(equipe)) {
+            return equipe.some(membre => joueurPresentDansEquipe(membre, joueurObj));
+        }
+
+        if (typeof equipe === 'object') {
+            const membreId = normaliserTexte(equipe.id || equipe.joueurId);
+            const membreNom = normaliserTexte(equipe.nom);
+            const membrePrenom = normaliserTexte(equipe.prenom);
+            const membreComplet = normaliserTexte(equipe.nomComplet || equipe.label || `${membrePrenom} ${membreNom}`);
+
+            if (idCherche && membreId && idCherche === membreId) return true;
+            if (nomCherche && prenomCherche && membreNom === nomCherche && membrePrenom === prenomCherche) return true;
+            if (prenomCherche && membreComplet.includes(prenomCherche) && nomCherche && membreComplet.includes(nomCherche)) return true;
+            return false;
+        }
+
+        const texteEquipe = normaliserTexte(equipe);
+        if (!texteEquipe) return false;
+        if (prenomCherche && nomCherche && texteEquipe.includes(prenomCherche) && texteEquipe.includes(nomCherche)) return true;
+        return false;
+    }
+
     function getPlayerStats(joueurObj) {
         let victoires = 0;
         let defaites = 0;
 
-        if (Array.isArray(matchsCloud) && matchsCloud.length > 0) {
-            matchsCloud.forEach(match => {
-                const nomCherche = (joueurObj.nom || "").toLowerCase().trim();
-                const prenomCherche = (joueurObj.prenom || "").toLowerCase().trim();
-                const idCherche = String(joueurObj.id || "").toLowerCase().trim();
+        const matchsJeunes = Array.isArray(matchsCloud)
+            ? matchsCloud.filter(match => estMatchJeune(match))
+            : [];
 
-                const equipe1Texte = JSON.stringify(match.equipe1 || "").toLowerCase();
-                const equipe2Texte = JSON.stringify(match.equipe2 || "").toLowerCase();
+        matchsJeunes.forEach(match => {
+            const isInTeam1 = joueurPresentDansEquipe(match.equipe1, joueurObj);
+            const isInTeam2 = joueurPresentDansEquipe(match.equipe2, joueurObj);
 
-                const isInTeam1 = (nomCherche && equipe1Texte.includes(nomCherche)) || 
-                                  (prenomCherche && equipe1Texte.includes(prenomCherche)) ||
-                                  (idCherche && equipe1Texte.includes(idCherche));
+            if (isInTeam1 || isInTeam2) {
+                const raw1 = match.equipe1Score ?? match.score1 ?? match.scoreEquipe1 ?? 0;
+                const raw2 = match.equipe2Score ?? match.score2 ?? match.scoreEquipe2 ?? 0;
 
-                const isInTeam2 = (nomCherche && equipe2Texte.includes(nomCherche)) || 
-                                  (prenomCherche && equipe2Texte.includes(prenomCherche)) ||
-                                  (idCherche && equipe2Texte.includes(idCherche));
+                const score1 = parseScoreValue(raw1);
+                const score2 = parseScoreValue(raw2);
 
-                if (isInTeam1 || isInTeam2) {
-                    const raw1 = match.equipe1Score ?? match.score1 ?? match.scoreEquipe1 ?? 0;
-                    const raw2 = match.equipe2Score ?? match.score2 ?? match.scoreEquipe2 ?? 0;
+                const team1Won = score1 > score2;
+                const playerWon = (isInTeam1 && team1Won) || (isInTeam2 && !team1Won);
 
-                    const score1 = parseScoreValue(raw1);
-                    const score2 = parseScoreValue(raw2);
-
-                    const team1Won = score1 > score2;
-                    const playerWon = (isInTeam1 && team1Won) || (isInTeam2 && !team1Won);
-
-                    if (playerWon) {
-                        victoires++;
-                    } else {
-                        defaites++;
-                    }
+                if (playerWon) {
+                    victoires++;
+                } else {
+                    defaites++;
                 }
-            });
-        }
+            }
+        });
+
         return { victoires, defaites };
     }
 
@@ -380,3 +413,4 @@
 
 </body>
 </html>
+
