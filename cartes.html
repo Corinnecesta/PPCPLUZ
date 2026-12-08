@@ -902,6 +902,8 @@
         });
     });
 
+    const MIN_MATCHS_CLASSEMENT = 2;
+
     window.matchsCloudCharges = [];
     window.joueursFirebaseCharges = [];
     window.tousLesJoueursFusionnes = [];
@@ -1120,7 +1122,7 @@
             const clubTexte = joueur.club || (joueur.estDuPole ? 'Pôle Performance' : 'Autre');
 
             const carteHTML = `
-            <a href="detail-joueur.html?id=${joueurId}" class="player-card" data-id="${joueurId}" data-est-avant="${estAvant}" data-est-pole="${joueur.estDuPole}">
+            <a href="detail-joueur.html?id=${joueurId}" class="player-card" data-id="${joueurId}" data-est-avant="${estAvant}" data-est-pole="${joueur.estDuPole}" data-nb-matchs="0" style="display: none;">
                 <div class="player-card-header">
                     <img src="ICP.png" alt="Logo ICP" class="logo-icp">
                     <div class="player-info-left">
@@ -1611,6 +1613,38 @@
         return nbMatchs > 0 ? String(Math.round(valeur / nbMatchs)) : "0";
     }
 
+    function carteCorrespondAuFiltre(card, type) {
+        const nbMatchs = Number(card.getAttribute('data-nb-matchs') || 0);
+        if (nbMatchs < MIN_MATCHS_CLASSEMENT) return false;
+
+        if (type === 'all') return true;
+        if (type === 'avants') return card.getAttribute('data-est-avant') === 'true';
+        if (type === 'arrieres') return card.getAttribute('data-est-avant') === 'false';
+        if (type === 'pole') return card.getAttribute('data-est-pole') === 'true';
+        if (type === 'autres') return card.getAttribute('data-est-pole') !== 'true';
+        return true;
+    }
+
+    function appliquerVisibiliteCartes() {
+        const type = window.filtreActif || 'all';
+        const sectionAvants = document.getElementById('section-avants');
+        const sectionArrieres = document.getElementById('section-arrieres');
+        const allCards = document.querySelectorAll('.player-card');
+
+        if (sectionAvants) sectionAvants.style.display = 'block';
+        if (sectionArrieres) sectionArrieres.style.display = 'block';
+
+        if (type === 'avants') {
+            if (sectionArrieres) sectionArrieres.style.display = 'none';
+        } else if (type === 'arrieres') {
+            if (sectionAvants) sectionAvants.style.display = 'none';
+        }
+
+        allCards.forEach(card => {
+            card.style.display = carteCorrespondAuFiltre(card, type) ? 'flex' : 'none';
+        });
+    }
+
     function calculerToutesLesStatsJoueurs() {
         const listeJoueurs = window.tousLesJoueursFusionnes || [];
         if (!listeJoueurs.length) return;
@@ -1624,6 +1658,7 @@
             if (!card) return;
 
             const stats = calculerStatsJoueurComplet(joueurId, joueur);
+            card.setAttribute('data-nb-matchs', String(stats.nbMatchs));
 
             card.querySelector('.note-100').innerHTML = `${stats.note100}<span>/100</span>`;
             card.querySelector('.nb-matchs').textContent = stats.nbMatchs;
@@ -1671,10 +1706,12 @@
             card.querySelector('.pts-amenes-rec-adv-neg-moy').textContent = moyParPartie(stats.sumPtsAmenesRecAdvNeg, stats.nbMatchs);
             card.querySelector('.pts-amenes-rec-adv-neg-pct').textContent = `${stats.pctPtsAmenesRecAdvNeg}%`;
 
-            if (stats.estAvant) {
-                listAvants.push({ card, note: stats.note100 });
-            } else {
-                listArrieres.push({ card, note: stats.note100 });
+            if (stats.nbMatchs >= MIN_MATCHS_CLASSEMENT) {
+                if (stats.estAvant) {
+                    listAvants.push({ card, note: stats.note100 });
+                } else {
+                    listArrieres.push({ card, note: stats.note100 });
+                }
             }
         });
 
@@ -1690,6 +1727,8 @@
         if (gridArrieres) {
             listArrieres.forEach(item => gridArrieres.appendChild(item.card));
         }
+
+        appliquerVisibiliteCartes();
     }
 
     window.filterPlayers = function(type) {
@@ -1698,34 +1737,7 @@
         const activeBtn = document.getElementById(`btn-${type}`);
         if (activeBtn) activeBtn.classList.add('active');
 
-        const sectionAvants = document.getElementById('section-avants');
-        const sectionArrieres = document.getElementById('section-arrieres');
-        const allCards = document.querySelectorAll('.player-card');
-
-        if (sectionAvants) sectionAvants.style.display = 'block';
-        if (sectionArrieres) sectionArrieres.style.display = 'block';
-
-        if (type === 'all') {
-            allCards.forEach(card => card.style.display = 'flex');
-        } else if (type === 'avants') {
-            if (sectionArrieres) sectionArrieres.style.display = 'none';
-            allCards.forEach(card => {
-                card.style.display = card.getAttribute('data-est-avant') === 'true' ? 'flex' : 'none';
-            });
-        } else if (type === 'arrieres') {
-            if (sectionAvants) sectionAvants.style.display = 'none';
-            allCards.forEach(card => {
-                card.style.display = card.getAttribute('data-est-avant') === 'false' ? 'flex' : 'none';
-            });
-        } else if (type === 'pole') {
-            allCards.forEach(card => {
-                card.style.display = card.getAttribute('data-est-pole') === 'true' ? 'flex' : 'none';
-            });
-        } else if (type === 'autres') {
-            allCards.forEach(card => {
-                card.style.display = card.getAttribute('data-est-pole') !== 'true' ? 'flex' : 'none';
-            });
-        }
+        appliquerVisibiliteCartes();
     };
 
     window.exporterCartesPDF = function() {
