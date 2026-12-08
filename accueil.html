@@ -740,6 +740,14 @@
         }
     });
 
+    function mettreAJourVisibiliteBoutonNotif() {
+        const notifContainer = document.getElementById('notifButtonContainer');
+        if (!notifContainer) return;
+        const forcerBouton = localStorage.getItem('forcer_bouton_notif') === '1';
+        const permissionOk = ('Notification' in window) && Notification.permission === 'granted';
+        notifContainer.style.display = (!permissionOk || forcerBouton) ? 'flex' : 'none';
+    }
+
     async function synchroniserJetonFCM(silencieux = false) {
         if (!('Notification' in window) || !('serviceWorker' in navigator)) return;
 
@@ -753,14 +761,14 @@
                 const data = payload.notification || payload.data || {};
                 const title = data.title || data.titre || "Pôle Performance";
                 const body = data.body || data.corps || "Nouvelle notification";
-                
+
                 swRegistration.showNotification(title, {
                     body: body,
                     icon: 'pole.png',
                     vibrate: [200, 100, 200]
                 });
             });
-            
+
             const currentToken = await messaging.getToken({
                 vapidKey: 'BNKyUB9icw5qaIypqEMcrJ4ME_zk5tkFaLZnPZO97Y-H7rx7qBzpKNyeSJYuvLJRBk-FetO3bvsV3qVeWl9SuqY',
                 serviceWorkerRegistration: swRegistration
@@ -777,10 +785,8 @@
                         lastNotificationUpdate: new Date().toISOString()
                     }, { merge: true });
 
-                    const notifContainer = document.getElementById('notifButtonContainer');
-                    if (notifContainer) {
-                        notifContainer.style.display = 'none';
-                    }
+                    localStorage.removeItem('forcer_bouton_notif');
+                    mettreAJourVisibiliteBoutonNotif();
 
                     if (!silencieux) {
                         alert('Notifications activées et synchronisées avec succès !');
@@ -821,7 +827,7 @@
     function toggleTheme() {
         const currentTheme = htmlElement.getAttribute('data-theme');
         const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-        
+
         htmlElement.setAttribute('data-theme', newTheme);
         localStorage.setItem('cesta_theme', newTheme);
         updateButtonIcon(newTheme);
@@ -898,7 +904,7 @@
     function appliquerDroitsAcces(userDocData = null) {
         const roleNormalise = normaliserRole(localStorage.getItem('cesta_user_role') || '');
         const userEmail = (localStorage.getItem('cesta_user_email') || '').toLowerCase();
-        
+
         let isStaffMember = false;
         if (userEmail && typeof staffData !== 'undefined') {
             isStaffMember = staffData.some(s => s.email && s.email.toLowerCase() === userEmail);
@@ -990,6 +996,7 @@
         verifierAnniversaires();
         chargerProchainEntrainement();
         chargerPhotoProfilLocale();
+        mettreAJourVisibiliteBoutonNotif();
     });
 
     let unsubscribesBadges = [];
@@ -1102,7 +1109,7 @@
 
     function chargerProchainEntrainement() {
         let trainingsData = null;
-        
+
         for (let i = 0; i < localStorage.length; i++) {
             const key = localStorage.key(i);
             if (key && (key.includes('trainings') || key.includes('entrainement') || key.includes('calendar'))) {
@@ -1123,7 +1130,7 @@
         detailsContainer.classList.remove('skeleton-loader');
 
         if (!trainingsData || trainingsData.length === 0) {
-            detailsContainer.textContent = ""; 
+            detailsContainer.textContent = "";
             return;
         }
 
@@ -1147,7 +1154,7 @@
             const lieu = prochain.lieu || prochain.emplacement || "Fronton";
             detailsContainer.textContent = `${dateFormatee} • ${lieu}`;
         } else {
-            detailsContainer.textContent = ""; 
+            detailsContainer.textContent = "";
         }
     }
 
@@ -1237,7 +1244,7 @@
             const unsubEchanges = db.collection("echanges_messages").orderBy("timestamp", "desc").onSnapshot((snapshot) => {
                 let nonLus = 0;
                 const dernierVisite = Number(localStorage.getItem('dernier_clic_echanges') || 0);
-                
+
                 snapshot.forEach(doc => {
                     const data = doc.data();
                     if (data.timestamp) {
