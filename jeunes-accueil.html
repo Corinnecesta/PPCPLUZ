@@ -27,11 +27,10 @@
             --header-text: #ffffff;
             --text-main: #0f172a;
             --text-muted: #64748b;
-            --card-shadow: 0 6px 16px rgba(11, 46, 70, 0.12);
+            --card-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
             --surface-bg: #f8fafc;
             --surface-border: #e2e8f0;
-            --accent-green: #16a34a;
-            --accent-blue: #1d6fd8;
+            --accent-blue: #2b6cb0;
         }
 
         [data-theme="dark"] {
@@ -41,7 +40,7 @@
             --header-text: #ffffff;
             --text-main: #0f172a;
             --text-muted: #64748b;
-            --card-shadow: 0 6px 16px rgba(11, 46, 70, 0.12);
+            --card-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
             --surface-bg: #f8fafc;
             --surface-border: #e2e8f0;
         }
@@ -112,7 +111,7 @@
         .brand-subtitle {
             font-size: 0.72rem;
             font-weight: 600;
-            color: #7dd3fc;
+            color: #93c5fd;
         }
 
         .header-actions {
@@ -172,7 +171,7 @@
         .hero-tag {
             display: inline-block;
             width: fit-content;
-            background: rgba(22, 163, 74, 0.92);
+            background: rgba(45, 106, 79, 0.92);
             color: #ffffff;
             font-size: 0.68rem;
             font-weight: 700;
@@ -205,11 +204,11 @@
             padding: 14px;
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 12px;
             flex: 1;
         }
 
-        /* Grille 2x2 de tuiles colorées */
+        /* Grille 2x2 de tuiles aux couleurs adoucies */
         .tiles-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -229,32 +228,32 @@
             gap: 8px;
             box-shadow: var(--card-shadow);
             transition: transform 0.2s ease, filter 0.2s ease;
-            min-height: 104px;
+            min-height: 102px;
         }
 
         .action-tile:hover {
             transform: translateY(-2px);
-            filter: brightness(1.05);
+            filter: brightness(1.04);
         }
 
         .tile-green {
-            background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+            background: linear-gradient(135deg, #2d6a4f 0%, #23533e 100%);
         }
 
         .tile-blue {
-            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            background: linear-gradient(135deg, #2b6cb0 0%, #22548a 100%);
         }
 
         .tile-navy {
-            background: linear-gradient(135deg, #0f3b5c 0%, #092438 100%);
+            background: linear-gradient(135deg, #1b4362 0%, #122d42 100%);
         }
 
         .tile-slate {
-            background: linear-gradient(135deg, #476c86 0%, #335066 100%);
+            background: linear-gradient(135deg, #527086 0%, #3d5566 100%);
         }
 
         .tile-icon {
-            font-size: 1.55rem;
+            font-size: 1.5rem;
             line-height: 1;
             display: flex;
             align-items: center;
@@ -287,7 +286,7 @@
             border: 1px solid var(--surface-border);
             color: var(--text-main);
             border-radius: 12px;
-            padding: 11px 12px;
+            padding: 10px 12px;
             text-decoration: none;
             font-size: 0.78rem;
             font-weight: 700;
@@ -295,7 +294,7 @@
             align-items: center;
             justify-content: center;
             gap: 6px;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
             transition: border-color 0.2s, transform 0.2s;
         }
 
@@ -313,10 +312,10 @@
             border: 1px solid var(--surface-border);
             border-left: 4px solid var(--accent-blue);
             border-radius: 12px;
-            padding: 12px 14px;
+            padding: 11px 14px;
             text-decoration: none;
             color: var(--text-main);
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
             transition: transform 0.2s;
         }
 
@@ -338,10 +337,10 @@
             font-size: 0.9rem;
         }
 
-        /* Mentions légales poussées naturellement vers le bas avec ajustement automatique */
+        /* Espacement modéré et équilibré au-dessus du pied de page */
         .copyright-footer {
             margin-top: auto;
-            padding: clamp(16px, 4vh, 36px) 6px 4px;
+            padding: 16px 6px 6px;
             text-align: center;
             font-size: 0.7rem;
             color: var(--text-muted);
@@ -446,7 +445,7 @@
             <span class="seniors-switch-arrow">›</span>
         </a>
 
-        <!-- Mentions légales (l'espace au-dessus s'adapte automatiquement) -->
+        <!-- Mentions légales -->
         <footer class="copyright-footer">
             <div>Copyright (c) 2026 Corinne Elissalde — Pôle Performance (PPCPLUZ).</div>
             <div>Tous droits réservés. Reproduction, copie ou diffusion interdites sans autorisation écrite.</div>
