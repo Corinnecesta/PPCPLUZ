@@ -969,6 +969,20 @@
             .trim();
     }
 
+    function estJoueurJeune(joueur = {}) {
+        const champsCategorie = [
+            joueur.pole,
+            joueur.categorie,
+            joueur.categoriePole,
+            joueur.groupe,
+            joueur.division,
+            joueur.section,
+            joueur.niveau,
+            joueur.club
+        ];
+        return champsCategorie.some(val => normaliserChaine(val).includes('jeun'));
+    }
+
     function construireIdsCandidatsJoueur(joueur, match, idParamUrl = "") {
         const candidats = [
             idParamUrl,
@@ -1058,6 +1072,7 @@
 
         if (typeof joueursData !== 'undefined' && Array.isArray(joueursData)) {
             joueursData.forEach((joueur, index) => {
+                if (estJoueurJeune(joueur)) return;
                 if (joueur.statut === "retraite" || joueur.retraite === true) return;
 
                 const joueurId = joueur.id || joueur.firebaseId || joueur.docId || `pole_${index}`;
@@ -1079,6 +1094,7 @@
         }
 
         (window.joueursFirebaseCharges || []).forEach((jFb, index) => {
+            if (estJoueurJeune(jFb)) return;
             if (jFb.statut === "retraite" || jFb.retraite === true) return;
 
             const nomComplet = `${jFb.prenom || ''} ${jFb.nom || ''}`.trim();
