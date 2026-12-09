@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cesta Punta - Création d'Entraînement Jeunes & Convocations</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .section-title { font-size: 0.85rem; color: var(--accent-color); text-transform: uppercase; font-weight: 700; margin-bottom: 12px; letter-spacing: 0.5px; }
+        
+        .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .header-actions { display: flex; gap: 8px; align-items: center; }
+        
+        .home-btn, .theme-toggle-btn, .profile-btn { 
+            text-decoration: none; 
+            font-size: 1.1rem; 
+            background: var(--card-bg); 
+            border: 1px solid var(--card-border); 
+            width: 38px; 
+            height: 38px; 
+            border-radius: 50%; 
+            cursor: pointer; 
+            color: var(--container-text); 
+            display: inline-flex; 
+            align-items: center; 
+            justify-content: center; 
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--accent-color);
+            text-decoration: none;
+            font-size: 0.78rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            transition: opacity 0.2s;
+        }
+        .back-link:hover { opacity: 0.8; }
+
+        .form-container { background: var(--card-bg); border: 2px solid var(--accent-color); border-radius: 16px; padding: 16px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(23, 184, 144, 0.2); }
+        .form-input, .form-select { width: 100%; background: rgba(15, 76, 92, 0.2); border: 1px solid var(--card-border); border-radius: 8px; padding: 8px; color: var(--container-text); font-size: 0.78rem; margin-bottom: 10px; box-sizing: border-box; font-family: inherit; }
+        .form-select option { color: #000000; background: #ffffff; }
+
+        .form-btn { background: var(--btn-gradient); border: 1px solid var(--accent-color); color: var(--container-text); padding: 10px; border-radius: 8px; font-size: 0.8rem; font-weight: bold; cursor: pointer; width: 100%; text-align: center; }
+        
+        .players-checkbox-grid { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 8px 12px; 
+            max-height: 180px; 
+            overflow-y: auto; 
+            background: rgba(15, 76, 92, 0.15); 
+            border: 1px solid var(--card-border); 
+            border-radius: 8px; 
+            padding: 10px; 
+            margin-bottom: 12px; 
+            box-sizing: border-box; 
+        }
+        .player-checkbox-item { display: flex; align-items: center; gap: 8px; font-size: 0.75rem; color: var(--container-text); cursor: pointer; }
+        .player-checkbox-item input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent-color); cursor: pointer; }
+        .player-checkbox-item label { cursor: pointer; width: 100%; }
+    </style>
+</head>
+<body>
+
+<div class="mobile-container">
+    <div class="top-header">
+        <img src="logoce.png" alt="Logo Cesta Punta" class="logo-img" style="height: 35px;">
+        <div class="header-actions">
+            <a href="accueil.html" class="home-btn" title="Retour Accueil">🏠</a>
+            <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Changer de thème">🌙</button>
+            <a href="parametres.html" class="profile-btn" title="Mon Compte">👤</a>
+        </div>
+    </div>
+
+    <hr class="separator" style="margin-bottom: 10px;">
+
+    <a href="javascript:history.back()" class="back-link">
+        <span>←</span> Page précédente
+    </a>
+
+    <div class="section-title">Planifier un nouvel entraînement (Jeunes)</div>
+
+    <div class="form-container">
+        <form id="formNouvelEntrainement">
+            
+            <label style="font-size: 0.65rem; color: var(--text-muted); display: block; margin-bottom: 2px;">Titre de l'entraînement :</label>
+            <input type="text" id="inputTitre" class="form-input" placeholder="Ex: Entraînement Collectif Jeunes" required>
+
+            <div style="display: flex; gap: 8px;">
+                <div style="flex: 1;">
+                    <label style="font-size: 0.65rem; color: var(--text-muted); display: block; margin-bottom: 2px;">Date de début :</label>
+                    <input type="date" id="inputStartDate" class="form-input" required>
+                </div>
+                <div style="flex: 1;">
+                    <label style="font-size: 0.65rem; color: var(--text-muted); display: block; margin-bottom: 2px;">Date de fin (optionnel) :</label>
+                    <input type="date" id="inputEndDate" class="form-input">
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 8px;">
+                <div style="flex: 1;">
+                    <label style="font-size: 0.65rem; color: var(--text-muted); display: block; margin-bottom: 2px;">Heure de début :</label>
+                    <input type="time" id="inputHeureDebut" class="form-input" value="18:00" required>
+                </div>
+                <div style="flex: 1;">
+                    <label style="font-size: 0.65rem; color: var(--text-muted); display: block; margin-bottom: 2px;">Heure de fin :</label>
+                    <input type="time" id="inputHeureFin" class="form-input" value="19:30" required>
+                </div>
+            </div>
+
+            <label style="font-size: 0.65rem; color: var(--text-muted); display: block; margin-bottom: 2px;">Lieu :</label>
+            <input type="text" id="inputLieu" class="form-input" placeholder="Ex: Jai Alai de Biarritz">
+
+            <label style="font-size: 0.65rem; color: var(--text-muted); display: block; margin-bottom: 2px;">Type de séance :</label>
+            <select id="inputType" class="form-select">
+                <option value="collectif-technique">🎯 Collectif (Technique)</option>
+                <option value="collectif-physique">⚡ Collectif (Physique)</option>
+            </select>
+
+            <label style="font-size: 0.65rem; color: var(--text-muted); display: block; margin-bottom: 4px;">Sélectionner les jeunes convoqués :</label>
+            <div id="playersCheckboxGrid" class="players-checkbox-grid">
+                <div style="grid-column: 1 / -1; font-size: 0.72rem; color: var(--text-muted);">Chargement des jeunes...</div>
+            </div>
+
+            <button type="submit" class="form-btn" id="submitBtn">Créer l'entraînement et envoyer les convocations</button>
+        </form>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyBTujsGZneEGx1_V27zgRNf9-qM9zFFHQA",
+        authDomain: "ppcestapunta64500.firebaseapp.com",
+        projectId: "ppcestapunta64500",
+        storageBucket: "ppcestapunta64500.firebasestorage.app",
+        messagingSenderId: "80945272911",
+        appId: "1:80945272911:web:154437e054b190e7ebb23a",
+        measurementId: "G-SCYGWMW7VF"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    window.authCloud = auth;
+    window.authPret = new Promise((resolve) => {
+        const stop = onAuthStateChanged(auth, (user) => {
+            stop();
+            resolve(user || null);
+        });
+    });
+
+    const htmlElement = document.documentElement;
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const savedTheme = localStorage.getItem('cesta_theme');
+    if (savedTheme) {
+        htmlElement.setAttribute('data-theme', savedTheme);
+        themeToggleBtn.innerHTML = (savedTheme === 'light') ? '☀️' : '🌙';
+    }
+
+    window.toggleTheme = function() {
+        const currentTheme = htmlElement.getAttribute('data-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        htmlElement.setAttribute('data-theme', newTheme);
+        localStorage.setItem('cesta_theme', newTheme);
+        themeToggleBtn.innerHTML = (newTheme === 'light') ? '☀️' : '🌙';
+    }
+
+    function estJeune(data) {
+        const categorie = String(data.categorie || "").trim().toLowerCase();
+        const pole = String(data.pole || "").trim().toLowerCase();
+        return categorie === "jeunes" || pole === "jeunes";
+    }
+
+    function formaterIdentite(docId, data) {
+        const prenom = (data.prenom || "").trim();
+        const nom = (data.nom || "").trim();
+        const nomComplet = `${prenom} ${nom}`.trim() || data.nomComplet || docId;
+        return {
+            id: data.id || docId,
+            nom: nomComplet,
+            triNom: (nom || nomComplet).toLowerCase()
+        };
+    }
+
+    async function chargerJeunesDepuisFirebase() {
+        const grid = document.getElementById('playersCheckboxGrid');
+        if (!grid) return;
+
+        try {
+            if (window.authPret) {
+                await window.authPret;
+            }
+
+            const jeunesMap = new Map();
+            const snap = await getDocs(collection(db, "joueurs"));
+
+            snap.forEach((docSnap) => {
+                const data = docSnap.data() || {};
+                if (estJeune(data)) {
+                    const joueur = formaterIdentite(docSnap.id, data);
+                    jeunesMap.set(joueur.id, joueur);
+                }
+            });
+
+            const jeunesTries = Array.from(jeunesMap.values()).sort((a, b) =>
+                a.triNom.localeCompare(b.triNom, "fr")
+            );
+
+            grid.innerHTML = "";
+
+            if (jeunesTries.length === 0) {
+                grid.innerHTML = `<div style="grid-column: 1 / -1; font-size: 0.72rem; color: var(--text-muted);">Aucun joueur avec categorie ou pole "jeunes" trouvé.</div>`;
+                return;
+            }
+
+            jeunesTries.forEach((j) => {
+                grid.innerHTML += `
+                    <div class="player-checkbox-item">
+                        <input type="checkbox" name="convoque" value="${j.id}" data-nom="${j.nom}" id="player_${j.id}" checked>
+                        <label for="player_${j.id}">${j.nom}</label>
+                    </div>
+                `;
+            });
+        } catch (error) {
+            console.error("Erreur lors du chargement des jeunes depuis Firebase :", error);
+            grid.innerHTML = `<div style="grid-column: 1 / -1; font-size: 0.72rem; color: #ff6b6b;">Erreur de chargement Firestore.</div>`;
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById('inputStartDate').value = new Date().toISOString().split('T')[0];
+        chargerJeunesDepuisFirebase();
+    });
+
+    document.getElementById('formNouvelEntrainement').addEventListener('submit', async function(event) {
+        event.preventDefault();
+
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Création et envoi en cours...";
+
+        const titre = document.getElementById('inputTitre').value.trim();
+        const startDate = document.getElementById('inputStartDate').value;
+        const endDate = document.getElementById('inputEndDate').value || startDate;
+        const heureDebut = document.getElementById('inputHeureDebut').value;
+        const heureFin = document.getElementById('inputHeureFin').value;
+        const lieu = document.getElementById('inputLieu').value.trim() || "Lieu non spécifié";
+        const type = document.getElementById('inputType').value;
+
+        const checkboxes = document.querySelectorAll('input[name="convoque"]:checked');
+        let convoques = [];
+        checkboxes.forEach(cb => {
+            convoques.push({
+                id: cb.value,
+                nom: cb.getAttribute('data-nom'),
+                statut: "en_attente",
+                motif: ""
+            });
+        });
+
+        try {
+            if (window.authPret) {
+                await window.authPret;
+            }
+
+            // 1. Enregistrement Firestore de l'entraînement
+            await addDoc(collection(db, "entrainements"), {
+                titre: titre,
+                startDate: startDate,
+                endDate: endDate,
+                heureDebut: heureDebut,
+                heureFin: heureFin,
+                lieu: lieu,
+                type: type,
+                categorie: "jeunes",
+                pole: "jeunes",
+                createur: "Entraîneur / Staff",
+                statut: "Ouvert",
+                convoques: convoques,
+                createdAt: new Date().toISOString()
+            });
+
+            // 2. Écriture obligatoire dans notifications_log pour déclencher la Cloud Function FCM
+            await addDoc(collection(db, "notifications_log"), {
+                titre: `📅 Nouvel entraînement Jeunes : ${titre}`,
+                corps: `Prévu le ${startDate} à ${heureDebut} (${lieu})`,
+                url: "./entrainements.html",
+                timestamp: serverTimestamp()
+            });
+
+            alert("Entraînement Jeunes créé avec succès et notifications push envoyées !");
+            window.location.href = "entrainements.html";
+
+        } catch (error) {
+            console.error("Erreur lors de la création de l'entraînement :", error);
+            alert("Erreur lors de l'enregistrement sur Firebase.");
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Créer l'entraînement et envoyer les convocations";
+        }
+    });
+</script>
+
+</body>
+</html>
