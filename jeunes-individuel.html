@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Pôle Performance Jeunes - Fiche Individuelle &amp; Suivi</title>
+
+    <!-- Configuration PWA (Progressive Web App) -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0b2e46">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Pôle Performance Jeunes">
+    <link rel="apple-touch-icon" href="pole.png">
+
+    <!-- Police Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-outer: #eef2f6;
+            --app-bg: #ffffff;
+            --navy: #0b2e46;
+            --navy-deep: #071d2e;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --surface-bg: #ffffff;
+            --surface-border: #e2e8f0;
+            --accent-green: #2f9e5b;
+            --accent-blue: #2e6db4;
+            --card-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+        }
+
+        [data-theme="dark"] {
+            --bg-outer: #050f17;
+            --app-bg: #0c1c29;
+            --text-main: #e8eef4;
+            --text-muted: #8fa3b5;
+            --surface-bg: #12283a;
+            --surface-border: #1e3a52;
+            --card-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100vh;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-outer);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+
+        .mobile-container {
+            position: relative;
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            background: var(--app-bg);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 24px rgba(15, 23, 42, 0.10);
+        }
+
+        svg.ico {
+            width: 1em;
+            height: 1em;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+
+        /* ===== En-tête ===== */
+        .top-header {
+            position: relative;
+            z-index: 30;
+            background: var(--navy);
+            color: #ffffff;
+            padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .brand-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+        .logo-img { height: 40px; width: auto; object-fit: contain; flex-shrink: 0; }
+
+        .brand-title { font-size: 0.98rem; font-weight: 800; line-height: 1.15; }
+        .brand-subtitle { font-size: 0.74rem; font-weight: 600; color: #93c5fd; line-height: 1.2; }
+
+        .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.10);
+            color: #ffffff;
+            font-size: 1.15rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            cursor: pointer;
+            padding: 0;
+        }
+        .icon-btn:active { background: rgba(255, 255, 255, 0.22); }
+
+        /* ===== Contenu ===== */
+        .content-body {
+            padding: 16px 16px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .top-nav-bar {
+            display: flex;
+            justify-content: flex-start;
+        }
+
+        .btn-back-prev {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--surface-bg);
+            border: 1px solid var(--surface-border);
+            color: var(--accent-blue);
+            padding: 7px 12px;
+            border-radius: 10px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: var(--card-shadow);
+            transition: border-color 0.2s ease, transform 0.15s ease;
+        }
+        [data-theme="dark"] .btn-back-prev { color: #93c5fd; }
+        .btn-back-prev:hover { border-color: var(--accent-blue); }
+        .btn-back-prev:active { transform: scale(0.98); }
+
+        .section-title {
+            font-size: 0.88rem;
+            color: var(--text-main);
+            text-transform: uppercase;
+            font-weight: 800;
+            margin-bottom: 10px;
+            letter-spacing: 0.4px;
+        }
+
+        .profile-card {
+            background: var(--surface-bg);
+            border: 1px solid var(--surface-border);
+            border-radius: 14px;
+            padding: 18px 15px;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+        }
+
+        .profile-photo {
+            width: 84px;
+            height: 84px;
+            border-radius: 50%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+            margin: 0 auto 10px auto;
+            border: 2px solid var(--accent-blue);
+            background: rgba(46, 109, 180, 0.12);
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        .profile-photo:hover { transform: scale(1.05); }
+
+        .profile-avatar-icon {
+            width: 84px;
+            height: 84px;
+            border-radius: 50%;
+            border: 2px solid var(--accent-blue);
+            background: rgba(46, 109, 180, 0.12);
+            color: var(--accent-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            margin: 0 auto 10px auto;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        [data-theme="dark"] .profile-avatar-icon {
+            background: rgba(46, 109, 180, 0.22);
+            color: #93c5fd;
+        }
+        .profile-avatar-icon:hover { transform: scale(1.05); }
+
+        /* Modale plein écran pour agrandir la photo */
+        #photoModal {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.88);
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            cursor: pointer;
+        }
+        #modalImage {
+            max-width: 92%;
+            max-height: 85vh;
+            border-radius: 14px;
+            border: 2px solid var(--accent-blue);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+            object-fit: contain;
+        }
+
+        .profile-name {
+            font-size: 1.12rem;
+            font-weight: 800;
+            margin-bottom: 2px;
+            color: var(--text-main);
+        }
+        .profile-club {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .profile-details-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin: 10px 0;
+            padding: 8px 4px;
+            background: var(--app-bg);
+            border: 1px solid var(--surface-border);
+            border-radius: 12px;
+        }
+        .detail-item { display: flex; flex-direction: column; align-items: center; }
+        .detail-label { font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; }
+        .detail-value { font-size: 0.75rem; color: var(--text-main); font-weight: 700; margin-top: 2px; }
+
+        .badge {
+            background: rgba(46, 109, 180, 0.14);
+            border: 1px solid rgba(46, 109, 180, 0.35);
+            color: var(--accent-blue);
+            padding: 4px 14px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: inline-block;
+        }
+        [data-theme="dark"] .badge {
+            background: rgba(147, 197, 253, 0.14);
+            border-color: rgba(147, 197, 253, 0.35);
+            color: #93c5fd;
+        }
+
+        /* Navigation onglets */
+        .tabs-nav {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .tab-btn {
+            background: var(--surface-bg);
+            border: 1px solid var(--surface-border);
+            border-radius: 12px;
+            padding: 10px 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .tab-btn.full-width { grid-column: span 2; }
+        .tab-btn:hover { border-color: var(--accent-blue); color: var(--text-main); }
+        .tab-btn.active {
+            background: var(--accent-blue);
+            border-color: var(--accent-blue);
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(46, 109, 180, 0.30);
+        }
+
+        .aia-grid-btn {
+            background: rgba(46, 109, 180, 0.12);
+            border: 1px solid var(--accent-blue);
+            color: var(--accent-blue);
+            gap: 10px;
+        }
+        [data-theme="dark"] .aia-grid-btn { color: #93c5fd; }
+        .aia-grid-btn:hover {
+            background: var(--accent-blue);
+            color: #ffffff;
+        }
+        .aia-logo-icon {
+            height: 28px;
+            width: auto;
+            max-width: 60px;
+            object-fit: contain;
+            border-radius: 4px;
+            background: #ffffff;
+            padding: 2px;
+        }
+
+        .sub-tabs-container {
+            display: none;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+        .sub-tabs-container.active { display: grid; }
+        .sub-tab-btn {
+            background: var(--surface-bg);
+            border: 1px solid var(--surface-border);
+            border-radius: 10px;
+            padding: 8px 6px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+        .sub-tab-btn.active {
+            background: var(--accent-blue);
+            border-color: var(--accent-blue);
+            color: #ffffff;
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .stat-box {
+            background: var(--surface-bg);
+            border: 1px solid var(--surface-border);
+            border-radius: 14px;
+            padding: 14px;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+        }
+        .stat-num { font-size: 1.45rem; font-weight: 900; color: var(--accent-green); margin-bottom: 2px; }
+        [data-theme="dark"] .stat-num { color: #34d399; }
+        .stat-label { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }
+
+        .card-item {
+            background: var(--surface-bg);
+            border: 1px solid var(--surface-border);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 10px;
+            box-shadow: var(--card-shadow);
+        }
+        .item-title {
+            font-weight: 800;
+            font-size: 0.85rem;
+            color: var(--text-main);
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        .item-sub { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; line-height: 1.4; }
+
+        .edit-evo-btn {
+            background: rgba(46, 109, 180, 0.14);
+            border: 1px solid var(--accent-blue);
+            color: var(--accent-blue);
+            font-size: 0.68rem;
+            padding: 3px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+        [data-theme="dark"] .edit-evo-btn { color: #93c5fd; }
+
+        .evo-textarea {
+            width: 100%;
+            background: var(--app-bg);
+            border: 1px solid var(--surface-border);
+            border-radius: 8px;
+            padding: 8px;
+            color: var(--text-main);
+            font-size: 0.76rem;
+            margin-top: 6px;
+            box-sizing: border-box;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 54px;
+        }
+        .save-evo-btn {
+            background: var(--accent-green);
+            border: none;
+            color: #ffffff;
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 6px;
+        }
+
+        /* Calendrier */
+        .calendar-container {
+            background: var(--surface-bg);
+            border: 1px solid var(--surface-border);
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: var(--card-shadow);
+        }
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-weight: 800;
+            color: var(--text-main);
+            font-size: 0.9rem;
+        }
+        .cal-nav-btn {
+            background: var(--app-bg);
+            border: 1px solid var(--surface-border);
+            color: var(--text-main);
+            padding: 5px 11px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.78rem;
+        }
+        .cal-nav-btn:hover { border-color: var(--accent-blue); }
+
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; }
+        .calendar-day-name { font-size: 0.68rem; color: var(--text-muted); font-weight: 700; padding-bottom: 4px; }
+        .calendar-day {
+            background: var(--app-bg);
+            border: 1px solid var(--surface-border);
+            border-radius: 8px;
+            padding: 6px 2px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+            min-height: 36px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            transition: all 0.18s ease;
+        }
+        .calendar-day:hover { border-color: var(--accent-blue); }
+        .calendar-day.empty { background: transparent; border: none; cursor: default; }
+
+        .calendar-day.has-technique { border-color: #eab308; background: rgba(234, 179, 8, 0.16); font-weight: 800; }
+        .calendar-day.has-physique-co,
+        .calendar-day.has-physique { border-color: #a855f7; background: rgba(168, 85, 247, 0.16); font-weight: 800; }
+        .calendar-day.has-perso { border-color: #ef4444; background: rgba(239, 68, 68, 0.16); font-weight: 800; }
+        .calendar-day.has-match { border-color: var(--accent-green); background: rgba(47, 158, 91, 0.16); font-weight: 800; }
+        .calendar-day.selected { border: 2px solid var(--accent-blue) !important; box-shadow: 0 0 0 2px rgba(46, 109, 180, 0.25); }
+        [data-theme="dark"] .calendar-day.selected { border: 2px solid #93c5fd !important; }
+
+        .match-dot { width: 5px; height: 5px; border-radius: 50%; margin-top: 2px; }
+        .dot-technique { background-color: #eab308; }
+        .dot-physique-co,
+        .dot-physique { background-color: #a855f7; }
+        .dot-perso { background-color: #ef4444; }
+        .dot-default { background-color: var(--accent-green); }
+
+        .match-preview-box {
+            background: var(--app-bg);
+            border: 1px solid var(--surface-border);
+            border-radius: 12px;
+            padding: 10px;
+            margin-bottom: 10px;
+            font-size: 0.78rem;
+            display: none;
+        }
+        .match-preview-box.active { display: block; }
+
+        .coach-form {
+            background: var(--surface-bg);
+            border: 1px solid var(--surface-border);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 12px;
+            box-shadow: var(--card-shadow);
+        }
+        .coach-input, .coach-textarea {
+            width: 100%;
+            background: var(--app-bg);
+            border: 1px solid var(--surface-border);
+            border-radius: 10px;
+            padding: 8px 10px;
+            color: var(--text-main);
+            font-size: 0.78rem;
+            margin-bottom: 8px;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+        .coach-input:focus, .coach-textarea:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+        }
+        .coach-textarea { resize: vertical; min-height: 70px; }
+        .coach-btn {
+            background: var(--accent-green);
+            border: none;
+            color: #ffffff;
+            padding: 9px 12px;
+            border-radius: 10px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .convocation-card {
+            background: var(--surface-bg);
+            border: 1px solid var(--surface-border);
+            border-radius: 10px;
+            padding: 10px;
+            margin-top: 8px;
+        }
+        .convocation-actions { display: flex; gap: 6px; margin-top: 8px; }
+        .btn-present { background: var(--accent-green); color: #ffffff; border: none; padding: 6px 10px; border-radius: 8px; font-size: 0.72rem; font-weight: 700; cursor: pointer; flex: 1; }
+        .btn-absent { background: #e11d48; color: #ffffff; border: none; padding: 6px 10px; border-radius: 8px; font-size: 0.72rem; font-weight: 700; cursor: pointer; flex: 1; }
+        .btn-modifier {
+            background: rgba(46, 109, 180, 0.14);
+            border: 1px solid var(--accent-blue);
+            color: var(--accent-blue);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        [data-theme="dark"] .btn-modifier { color: #93c5fd; }
+        .motif-box { display: none; margin-top: 6px; }
+
+        .prep-app-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .prep-app-logo {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1px solid var(--surface-border);
+        }
+        .prep-app-btn {
+            background: var(--accent-blue);
+            color: #ffffff;
+            padding: 7px 12px;
+            border-radius: 10px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        /* Pied de page */
+        .copyright-footer {
+            margin-top: auto;
+            padding: 12px 6px calc(12px + env(safe-area-inset-bottom, 0px));
+            text-align: center;
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+        .legal-link-footer {
+            display: inline-block;
+            margin-top: 4px;
+            color: var(--accent-blue);
+            text-decoration: underline;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Icônes SVG réutilisables -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+        <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7M5.5 9.8V20h13V9.8M10 20v-5.5h4V20"/></symbol>
+        <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/></symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+        <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+    </defs>
+</svg>
+
+<div class="mobile-container">
+
+    <!-- En-tête -->
+    <header class="top-header">
+        <div class="brand-left">
+            <img src="logoce.png" alt="Logo Pôle Performance Cesta Punta" class="logo-img" onerror="this.style.display='none'">
+            <div>
+                <div class="brand-title">Pôle Jeunes</div>
+                <div class="brand-subtitle">Cesta Punta • SJDL</div>
+            </div>
+        </div>
+
+        <div class="header-actions">
+            <a href="jeunes-joueurs.html" class="icon-btn" aria-label="Retour aux joueurs jeunes" title="Retour aux joueurs jeunes">
+                <svg class="ico"><use href="#i-home"/></svg>
+            </a>
+            <button class="icon-btn" id="themeToggleBtn" type="button" onclick="toggleTheme()" aria-label="Passer au thème clair" title="Changer de thème">
+                <svg class="ico"><use id="themeIconUse" href="#i-moon"/></svg>
+            </button>
+            <a href="parametres.html" class="icon-btn" aria-label="Mon compte" title="Mon compte">
+                <svg class="ico"><use href="#i-user"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <!-- Contenu -->
+    <main class="content-body">
+
+        <div class="top-nav-bar">
+            <button type="button" class="btn-back-prev" onclick="window.history.back()">
+                <svg class="ico"><use href="#i-arrow-left"/></svg>
+                <span>Page précédente</span>
+            </button>
+        </div>
+
+        <div id="playerProfileContainer">
+            <div class="card-item" style="text-align: center; color: var(--text-muted);">Chargement du profil jeune...</div>
+        </div>
+
+        <nav class="tabs-nav" id="tabsNavContainer" aria-label="Sections du profil jeune">
+            <button type="button" class="tab-btn full-width active" id="tabGeneralBtn" onclick="switchTab('stats', this)">Général</button>
+            <button type="button" class="tab-btn" id="tabCalendrierBtn" onclick="switchTab('calendrier', this)">Calendrier &amp; Convocations</button>
+            <button type="button" class="tab-btn" id="tabEntrainementBtn" onclick="switchTab('entrainement', this)">Entraînement</button>
+            <a href="#" id="statLink" class="tab-btn">Statistiques</a>
+            <a href="#" id="playlistLink" class="tab-btn" onclick="verifierAccesPlaylistFirebase(event)">Playlist</a>
+            <a href="https://multisports-front.azurewebsites.net/cesta-punta/players" id="aiaFullLink" class="tab-btn full-width aia-grid-btn" target="_blank" rel="noopener noreferrer">
+                <img src="aia.jpeg" alt="Logo AIA" class="aia-logo-icon" onerror="this.style.display='none'">
+                <span>Statistiques Détaillées &amp; Vidéos (AIA) ↗</span>
+            </a>
+        </nav>
+
+        <div class="sub-tabs-container" id="subTabsEntrainement">
+            <button type="button" class="sub-tab-btn active" onclick="switchSubEntrainement('prepa', this)">Prépa physique</button>
+            <button type="button" class="sub-tab-btn" onclick="switchSubEntrainement('evolution', this)">Évolution</button>
+            <button type="button" class="sub-tab-btn" onclick="switchSubEntrainement('coach', this)">Notes coachs</button>
+        </div>
+
+        <div id="tab-stats" class="tab-content active">
+            <div class="section-title">Statistiques Globales</div>
+            <div class="stats-grid" id="statsGridContainer"></div>
+        </div>
+
+        <div id="tab-calendrier" class="tab-content">
+            <div class="section-title">Calendrier &amp; Convocations</div>
+
+            <div class="coach-form">
+                <div style="font-size: 0.8rem; font-weight: 800; color: var(--text-main); margin-bottom: 8px;">Ajouter un événement personnel</div>
+                <form id="formAjoutEvenement" onsubmit="ajouterEvenementPersonnel(event)">
+                    <input type="text" id="inputTitreEvenement" class="coach-input" placeholder="Titre (ex: Championnat, Kiné...)" required>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                        <div>
+                            <label style="font-size: 0.62rem; color: var(--text-muted); display: block; margin-bottom: 2px;">Date de début</label>
+                            <input type="date" id="inputDateDebut" class="coach-input" required>
+                        </div>
+                        <div>
+                            <label style="font-size: 0.62rem; color: var(--text-muted); display: block; margin-bottom: 2px;">Date de fin (optionnel)</label>
+                            <input type="date" id="inputDateFin" class="coach-input">
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                        <div>
+                            <label style="font-size: 0.62rem; color: var(--text-muted); display: block; margin-bottom: 2px;">Heure de début (optionnel)</label>
+                            <input type="time" id="inputHeureDebut" class="coach-input">
+                        </div>
+                        <div>
+                            <label style="font-size: 0.62rem; color: var(--text-muted); display: block; margin-bottom: 2px;">Heure de fin (optionnel)</label>
+                            <input type="time" id="inputHeureFin" class="coach-input">
+                        </div>
+                    </div>
+
+                    <label style="font-size: 0.62rem; color: var(--text-muted); display: block; margin-bottom: 2px;">Lieu (optionnel)</label>
+                    <input type="text" id="inputLieuEvenement" class="coach-input" placeholder="Lieu (ex: St Jean de Luz)">
+
+                    <label style="font-size: 0.62rem; color: var(--text-muted); display: block; margin-bottom: 2px;">Description / Équipes (optionnel)</label>
+                    <input type="text" id="inputDescriptionEvenement" class="coach-input" placeholder="Détail / Affiche">
+
+                    <button type="submit" class="coach-btn" id="submitEvenementBtn">Enregistrer dans mon calendrier</button>
+                </form>
+            </div>
+
+            <div class="calendar-container">
+                <div class="calendar-header">
+                    <button type="button" class="cal-nav-btn" onclick="changerMois(-1)">◀</button>
+                    <span id="calendarMonthYearTitle">Mois Année</span>
+                    <button type="button" class="cal-nav-btn" onclick="changerMois(1)">▶</button>
+                </div>
+
+                <div id="matchPreviewBox" class="match-preview-box">
+                    <div id="matchPreviewContent" style="color: var(--text-main); font-weight: 600;">Cliquez sur un jour pour voir les détails.</div>
+                </div>
+
+                <div class="calendar-grid" id="calendarGrid"></div>
+            </div>
+        </div>
+
+        <div id="tab-entrainement" class="tab-content">
+            <div id="sub-prepa" class="sub-entrainement-content active">
+                <div class="card-item prep-app-card">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <img src="logojulien.png" alt="Logo Prépa Physique" class="prep-app-logo" onerror="this.src='logoce.png'">
+                        <div>
+                            <div style="font-weight: 800; font-size: 0.82rem; color: var(--text-main);">Application Prépa Physique (Hexfit)</div>
+                            <div style="font-size: 0.7rem; color: var(--text-muted);">Accéder au programme et suivi externe</div>
+                        </div>
+                    </div>
+                    <a href="https://app.hexfit.com/#/signin" target="_blank" rel="noopener noreferrer" class="prep-app-btn">Ouvrir ↗</a>
+                </div>
+
+                <div id="sectionAjoutPrepa">
+                    <div class="section-title">Ajouter un suivi / annotation physique</div>
+                    <div class="coach-form">
+                        <input type="text" id="prepaNameInput" class="coach-input" placeholder="Votre nom / Rôle (ex: Prépa Physique)">
+                        <textarea id="prepaNoteInput" class="coach-textarea" placeholder="Notez l'état de forme ou le programme de la semaine..."></textarea>
+                        <button type="button" class="coach-btn" onclick="ajouterAnnotationPrepa()">Ajouter l'annotation physique</button>
+                    </div>
+                </div>
+
+                <div class="section-title">Historique &amp; Programme Physique</div>
+                <div id="prepaNotesListContainer"></div>
+            </div>
+
+            <div id="sub-evolution" class="sub-entrainement-content" style="display: none;">
+                <div class="section-title">Évolution physique</div>
+                <div id="evolutionContainer"></div>
+            </div>
+
+            <div id="sub-coach" class="sub-entrainement-content" style="display: none;">
+                <div class="section-title">Dernière évaluation du staff</div>
+                <div class="card-item" id="staffEvalDisplayCard">
+                    <div class="item-title"><span>Avis du Staff / Entraîneur</span></div>
+                    <div class="item-sub" id="staffEvalContent">Aucune évaluation enregistrée par le staff pour le moment.</div>
+                </div>
+
+                <div id="sectionAjoutCoach">
+                    <div class="section-title">Ajouter une annotation</div>
+                    <div class="coach-form">
+                        <input type="text" id="coachNameInput" class="coach-input" placeholder="Votre nom / Rôle (ex: Coach)">
+                        <textarea id="coachNoteInput" class="coach-textarea" placeholder="Écrivez votre annotation ici..."></textarea>
+                        <button type="button" class="coach-btn" onclick="ajouterAnnotation()">Ajouter l'annotation</button>
+                    </div>
+                </div>
+
+                <div class="section-title">Historique des annotations</div>
+                <div id="annotationsListContainer"></div>
+            </div>
+        </div>
+
+        <!-- Mentions légales -->
+        <footer class="copyright-footer">
+            <div>Copyright (c) 2026 Corinne Elissalde — Pôle Performance (PPCPLUZ).</div>
+            <div>Tous droits réservés. Reproduction, copie ou diffusion interdites sans autorisation écrite.</div>
+            <div><a href="Mentions-legales.html" class="legal-link-footer">Conditions d'utilisation &amp; Mentions légales</a></div>
+        </footer>
+    </main>
+
+</div>
+
+<!-- Modale d'agrandissement de la photo -->
+<div id="photoModal" onclick="fermerModalPhoto()">
+    <img id="modalImage" src="" alt="Photo agrandie du joueur">
+</div>
+
+<script src="joueurs-data.js?v=7"></script>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, collection, getDocs, doc, getDoc, updateDoc, addDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyBTujsGZneEGx1_V27zgRNf9-qM9zFFHQA",
+        authDomain: "ppcestapunta64500.firebaseapp.com",
+        projectId: "ppcestapunta64500",
+        storageBucket: "ppcestapunta64500.firebasestorage.app",
+        messagingSenderId: "80945272911",
+        appId: "1:80945272911:web:154437e054b190e7ebb23a",
+        measurementId: "G-SCYGWMW7VF"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+    const authPret = new Promise(resolve => {
+        const stop = onAuthStateChanged(auth, user => { stop(); resolve(user); });
+    });
+
+    const COLLECTION_JEUNES_ENTRAINEMENTS = "jeunes_entrainements";
+    const COLLECTION_JEUNES_NOTIFS = "jeunes_notifications_log";
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const playerId = urlParams.get('id') || "";
+
+    function normaliserTexte(val) {
+        return String(val || '')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .trim();
+    }
+
+    const userRole = normaliserTexte(urlParams.get('role') || localStorage.getItem('cesta_user_role') || 'joueur');
+    const isCoach = ['coach', 'admin', 'administrateur', 'entraineur', 'entraineurplus', 'entraineur_plus', 'entraineur+', 'entraineur plus'].includes(userRole);
+
+    document.addEventListener("DOMContentLoaded", () => {
+        if (!isCoach) {
+            const sectionAjoutCoach = document.getElementById('sectionAjoutCoach');
+            if (sectionAjoutCoach) sectionAjoutCoach.style.display = 'none';
+
+            const sectionAjoutPrepa = document.getElementById('sectionAjoutPrepa');
+            if (sectionAjoutPrepa) sectionAjoutPrepa.style.display = 'none';
+        }
+    });
+
+    /* ----- Thème clair / sombre ----- */
+    const htmlElement = document.documentElement;
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+
+    function updateButtonIcon(theme) {
+        const useEl = document.getElementById('themeIconUse');
+        if (theme === 'light') {
+            if (useEl) useEl.setAttribute('href', '#i-sun');
+            themeToggleBtn.setAttribute('aria-label', 'Passer au thème sombre');
+        } else {
+            if (useEl) useEl.setAttribute('href', '#i-moon');
+            themeToggleBtn.setAttribute('aria-label', 'Passer au thème clair');
+        }
+    }
+
+    const savedTheme = localStorage.getItem('cesta_theme') || 'dark';
+    htmlElement.setAttribute('data-theme', savedTheme);
+    updateButtonIcon(savedTheme);
+
+    window.toggleTheme = function() {
+        const currentTheme = htmlElement.getAttribute('data-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        htmlElement.setAttribute('data-theme', newTheme);
+        localStorage.setItem('cesta_theme', newTheme);
+        updateButtonIcon(newTheme);
+    };
+
+    window.ouvrirModalPhoto = function(urlPhoto) {
+        const modal = document.getElementById('photoModal');
+        const modalImg = document.getElementById('modalImage');
+        if (modal && modalImg) {
+            modalImg.src = urlPhoto;
+            modal.style.display = 'flex';
+        }
+    };
+
+    window.fermerModalPhoto = function() {
+        const modal = document.getElementById('photoModal');
+        if (modal) {
+            modal.style.display = 'none';
+        }
+    };
+
+    window.switchTab = function(tabName, element) {
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => {
+            if (!b.hasAttribute('href')) b.classList.remove('active');
+        });
+        document.getElementById(`tab-${tabName}`).classList.add('active');
+        element.classList.add('active');
+
+        const subNav = document.getElementById('subTabsEntrainement');
+        if (tabName === 'entrainement') {
+            subNav.classList.add('active');
+        } else {
+            subNav.classList.remove('active');
+        }
+    };
+
+    window.switchSubEntrainement = function(subName, element) {
+        document.querySelectorAll('.sub-entrainement-content').forEach(c => c.style.display = 'none');
+        document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(`sub-${subName}`).style.display = 'block';
+        element.classList.add('active');
+    };
+
+    function calculerAge(dateNaissanceStr) {
+        if (!dateNaissanceStr) return "N/C";
+        const parties = String(dateNaissanceStr).split('/');
+        if (parties.length !== 3) return "N/C";
+        const naissance = new Date(parties[2], parties[1] - 1, parties[0]);
+        const aujourdHui = new Date();
+        let age = aujourdHui.getFullYear() - naissance.getFullYear();
+        const m = aujourdHui.getMonth() - naissance.getMonth();
+        if (m < 0 || (m === 0 && aujourdHui.getDate() < naissance.getDate())) age--;
+        return age + " ans";
+    }
+
+    let joueur = null;
+
+    window.verifierAccesPlaylistFirebase = function(event) {
+        event.preventDefault();
+
+        const currentUserEmail = localStorage.getItem('cesta_user_email') || "";
+        const currentUserId = localStorage.getItem('cesta_user_id') || "";
+        const role = normaliserTexte(localStorage.getItem('cesta_user_role') || 'joueur');
+        const isAdminOuCoach = ['coach', 'admin', 'administrateur', 'entraineur', 'entraineurplus', 'entraineur_plus', 'entraineur+', 'entraineur plus'].includes(role);
+
+        const targetId = joueur ? joueur.id : playerId;
+
+        if (isAdminOuCoach) {
+            window.location.href = `playlist.html?id=${encodeURIComponent(targetId)}`;
+            return;
+        }
+
+        const estSonPropreProfil =
+            (currentUserId && currentUserId === targetId) ||
+            (currentUserEmail && targetId && currentUserEmail.toLowerCase().includes(targetId.toLowerCase()));
+
+        if (estSonPropreProfil) {
+            window.location.href = `playlist.html?id=${encodeURIComponent(targetId)}`;
+        } else {
+            alert("Accès restreint : vous ne pouvez voir que votre propre playlist.");
+        }
+    };
+
+    let currentDate = new Date();
+    let selectedDateStr = new Date().toISOString().split('T')[0];
+    let calendrierCloudEvents = [];
+
+    async function chargerCalendrierFirebase() {
+        try {
+            await authPret;
+            const querySnapshot = await getDocs(collection(db, COLLECTION_JEUNES_ENTRAINEMENTS));
+            calendrierCloudEvents = [];
+
+            querySnapshot.forEach((docSnap) => {
+                calendrierCloudEvents.push({ id: docSnap.id, ...docSnap.data() });
+            });
+
+            renderCalendar();
+            selectCalendarDate(selectedDateStr);
+        } catch (error) {
+            console.error("Erreur lors du chargement des entraînements jeunes :", error);
+        }
+    }
+
+    window.ajouterEvenementPersonnel = async function(event) {
+        event.preventDefault();
+
+        const submitBtn = document.getElementById('submitEvenementBtn');
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Enregistrement en cours...";
+
+        const titre = document.getElementById('inputTitreEvenement').value.trim();
+        const startDate = document.getElementById('inputDateDebut').value;
+        const endDateInput = document.getElementById('inputDateFin').value;
+        const endDate = endDateInput ? endDateInput : startDate;
+
+        const heureDebut = document.getElementById('inputHeureDebut').value;
+        const heureFin = document.getElementById('inputHeureFin').value;
+        const lieu = document.getElementById('inputLieuEvenement').value.trim();
+        const description = document.getElementById('inputDescriptionEvenement').value.trim();
+
+        if (!titre || !startDate) {
+            alert("Veuillez remplir le titre et la date de début.");
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Enregistrer dans mon calendrier";
+            return;
+        }
+
+        try {
+            const auteurNom = joueur ? `${joueur.prenom || ''} ${joueur.nom || ''}`.trim() : (playerId || "Membre");
+
+            await authPret;
+            await addDoc(collection(db, COLLECTION_JEUNES_ENTRAINEMENTS), {
+                titre: titre,
+                startDate: startDate,
+                endDate: endDate,
+                heureDebut: heureDebut || "",
+                heureFin: heureFin || "",
+                lieu: lieu || "",
+                description: description || "",
+                type: "perso",
+                categorie: "jeunes",
+                pole: "jeunes",
+                createur: auteurNom,
+                createdAt: new Date().toISOString()
+            });
+
+            await authPret;
+            await addDoc(collection(db, COLLECTION_JEUNES_NOTIFS), {
+                pole: "jeunes",
+                cible: "jeunes_et_staff",
+                titre: `Nouvel événement Jeunes : ${titre}`,
+                corps: `${auteurNom} a ajouté : ${titre} (${startDate})`,
+                url: "./jeunes-entrainements.html",
+                timestamp: new Date().toISOString()
+            });
+
+            alert("Événement personnel ajouté avec succès !");
+            document.getElementById('formAjoutEvenement').reset();
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Enregistrer dans mon calendrier";
+
+            await chargerCalendrierFirebase();
+        } catch (e) {
+            console.error("Erreur lors de l'ajout de l'événement :", e);
+            alert("Erreur lors de l'enregistrement.");
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Enregistrer dans mon calendrier";
+        }
+    };
+
+    function estDansLaPlage(dateStr, event) {
+        const start = event.startDate || event.date;
+        const end = event.endDate || start;
+        if (!start) return false;
+        return dateStr >= start && dateStr <= end;
+    }
+
+    function getTypeOfEvent(event) {
+        const typeStr = (event.type || "").toLowerCase();
+        const titleStr = (event.titre || event.title || "").toLowerCase();
+
+        if (typeStr === 'perso' || typeStr === 'info' || titleStr.includes('perso') || titleStr.includes('kiné') || titleStr.includes('personnel')) {
+            return 'perso';
+        }
+        if (typeStr.includes('physique') && (typeStr.includes('co') || typeStr.includes('collectif'))) {
+            return 'physique-co';
+        }
+        if (typeStr.includes('physique') || titleStr.includes('physique') || titleStr.includes('muscu') || titleStr.includes('prepa')) {
+            return 'physique';
+        }
+        return 'technique';
+    }
+
+    function renderCalendar() {
+        const year = currentDate.getFullYear();
+        const month = currentDate.getMonth();
+        const moisNoms = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+        document.getElementById('calendarMonthYearTitle').innerText = `${moisNoms[month]} ${year}`;
+
+        const firstDayIndex = (new Date(year, month, 1).getDay() + 6) % 7;
+        const totalDays = new Date(year, month + 1, 0).getDate();
+        const grid = document.getElementById('calendarGrid');
+        grid.innerHTML = `
+            <div class="calendar-day-name">Lun</div><div class="calendar-day-name">Mar</div><div class="calendar-day-name">Mer</div><div class="calendar-day-name">Jeu</div><div class="calendar-day-name">Ven</div><div class="calendar-day-name">Sam</div><div class="calendar-day-name">Dim</div>
+        `;
+
+        for (let i = 0; i < firstDayIndex; i++) {
+            grid.innerHTML += `<div class="calendar-day empty"></div>`;
+        }
+
+        for (let day = 1; day <= totalDays; day++) {
+            const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            const eventsDuJour = calendrierCloudEvents.filter(e => estDansLaPlage(dateStr, e));
+
+            let matchClass = '';
+            let dotHtml = '';
+
+            if (eventsDuJour.length > 0) {
+                const hasPerso = eventsDuJour.some(e => getTypeOfEvent(e) === 'perso');
+                const hasPhysiqueCo = eventsDuJour.some(e => getTypeOfEvent(e) === 'physique-co');
+                const hasPhysique = eventsDuJour.some(e => getTypeOfEvent(e) === 'physique');
+                const hasTechnique = eventsDuJour.some(e => getTypeOfEvent(e) === 'technique');
+
+                if (hasPerso) {
+                    matchClass = 'has-perso';
+                    dotHtml = '<div class="match-dot dot-perso"></div>';
+                } else if (hasPhysiqueCo) {
+                    matchClass = 'has-physique-co';
+                    dotHtml = '<div class="match-dot dot-physique-co"></div>';
+                } else if (hasPhysique && !hasTechnique) {
+                    matchClass = 'has-physique';
+                    dotHtml = '<div class="match-dot dot-physique"></div>';
+                } else if (hasTechnique) {
+                    matchClass = 'has-technique';
+                    dotHtml = '<div class="match-dot dot-technique"></div>';
+                } else {
+                    matchClass = 'has-match';
+                    dotHtml = '<div class="match-dot dot-default"></div>';
+                }
+            }
+
+            if (dateStr === selectedDateStr) {
+                matchClass += ' selected';
+            }
+
+            grid.innerHTML += `
+                <div class="calendar-day ${matchClass}" onclick="selectCalendarDate('${dateStr}')">
+                    ${day} ${dotHtml}
+                </div>
+            `;
+        }
+    }
+
+    window.changerMois = function(direction) {
+        currentDate.setMonth(currentDate.getMonth() + direction);
+        renderCalendar();
+    };
+
+    window.selectCalendarDate = function(dateStr) {
+        selectedDateStr = dateStr;
+        const parts = dateStr.split('-');
+        renderCalendar();
+
+        const matchingEvents = calendrierCloudEvents.filter(e => estDansLaPlage(dateStr, e));
+        const previewBox = document.getElementById('matchPreviewBox');
+        const previewContent = document.getElementById('matchPreviewContent');
+
+        const activePlayerId = joueur ? joueur.id : playerId;
+
+        if (matchingEvents.length > 0) {
+            let htmlText = `<strong>Sessions du ${parts[2]}/${parts[1]}/${parts[0]} :</strong><br>`;
+
+            matchingEvents.forEach(ev => {
+                const heureDebut = ev.heureDebut ? `${ev.heureDebut}${ev.heureFin ? ' - ' + ev.heureFin : ''}` : '';
+                const lieu = ev.lieu ? `${ev.lieu}` : '';
+                const description = ev.description ? `<div style="font-size: 0.73rem; color: var(--text-main); margin-top: 3px;">${ev.description}</div>` : '';
+
+                if (ev.type === "info" || ev.type === "perso") {
+                    htmlText += `
+                        <div class="convocation-card">
+                            <div style="font-weight:800; font-size:0.82rem; color:var(--text-main);">${ev.titre || ev.title}</div>
+                            <div style="font-size:0.7rem; color:var(--text-muted); margin-top:2px;">${heureDebut} ${heureDebut && lieu ? '• ' : ''}${lieu}</div>
+                            ${description}
+                            <div style="font-size: 0.7rem; color: #ef4444; font-weight: 700; margin-top: 6px;">Événement personnel ${ev.createur ? '(' + ev.createur + ')' : ''}</div>
+                        </div>
+                    `;
+                } else {
+                    const convoques = ev.convoques || [];
+                    const conv = convoques.find(c =>
+                        String(c.id).toLowerCase() === String(activePlayerId).toLowerCase() ||
+                        (joueur && c.nom && c.nom.toLowerCase().includes((joueur.nom || '').toLowerCase()))
+                    );
+
+                    const estConvoque = conv !== undefined;
+                    let actionsHtml = "";
+
+                    if (!estConvoque) {
+                        actionsHtml = `
+                            <div style="margin-top: 8px; border-top: 1px dashed var(--surface-border); padding-top: 6px;">
+                                <span style="font-size:0.73rem; color: var(--text-muted);">Non convoqué sur cette session.</span>
+                            </div>
+                        `;
+                    } else {
+                        const statutActuel = conv.statut ? String(conv.statut).toLowerCase().trim() : "";
+                        const dejaRepondu = (statutActuel === 'present' || statutActuel === 'absent');
+
+                        let statutTexte = "En attente de réponse";
+                        if (statutActuel === 'present') statutTexte = "Présent";
+                        else if (statutActuel === 'absent') statutTexte = `Absent (${conv.motif || 'Aucun motif'})`;
+
+                        if (dejaRepondu) {
+                            actionsHtml = `
+                                <div style="margin-top: 8px; border-top: 1px dashed var(--surface-border); padding-top: 6px; display:flex; justify-content:space-between; align-items:center; gap: 6px;">
+                                    <span style="font-size:0.74rem; color:var(--text-main);">Statut : <strong>${statutTexte}</strong></span>
+                                    <button type="button" class="btn-modifier" onclick="basculerModeModification('${ev.id}')">Modifier</button>
+                                </div>
+                                <div id="edit-box-${ev.id}" style="display:none; margin-top:8px;">
+                                    <div class="convocation-actions">
+                                        <button type="button" class="btn-present" onclick="repondreConvocation('${ev.id}', 'present')">Présent</button>
+                                        <button type="button" class="btn-absent" onclick="afficherChampMotif('${ev.id}')">Absent</button>
+                                    </div>
+                                    <div id="motif-box-${ev.id}" class="motif-box">
+                                        <input type="text" id="input-motif-${ev.id}" class="coach-input" placeholder="Précisez le motif de l'absence..." style="margin-bottom:4px; font-size:0.72rem;">
+                                        <button type="button" class="btn-absent" onclick="validerAbsence('${ev.id}')" style="padding:5px 8px; font-size:0.7rem; width:100%;">Valider l'absence</button>
+                                    </div>
+                                </div>
+                            `;
+                        } else {
+                            actionsHtml = `
+                                <div style="margin-top: 8px; border-top: 1px dashed var(--surface-border); padding-top: 6px;">
+                                    <span style="font-size:0.72rem; color:var(--text-muted); display:block; margin-bottom:4px;">Statut : <strong>En attente de réponse</strong></span>
+                                    <div class="convocation-actions">
+                                        <button type="button" class="btn-present" onclick="repondreConvocation('${ev.id}', 'present')">Présent</button>
+                                        <button type="button" class="btn-absent" onclick="afficherChampMotif('${ev.id}')">Absent</button>
+                                    </div>
+                                    <div id="motif-box-${ev.id}" class="motif-box">
+                                        <input type="text" id="input-motif-${ev.id}" class="coach-input" placeholder="Précisez le motif de l'absence..." style="margin-bottom:4px; font-size:0.72rem;">
+                                        <button type="button" class="btn-absent" onclick="validerAbsence('${ev.id}')" style="padding:5px 8px; font-size:0.7rem; width:100%;">Valider l'absence</button>
+                                    </div>
+                                </div>
+                            `;
+                        }
+                    }
+
+                    htmlText += `
+                        <div class="convocation-card">
+                            <div style="font-weight:800; font-size:0.82rem; color:var(--text-main);">${ev.titre || ev.title}</div>
+                            <div style="font-size:0.7rem; color:var(--text-muted); margin-top:2px;">${heureDebut} ${heureDebut && lieu ? '• ' : ''}${lieu}</div>
+                            ${description}
+                            ${actionsHtml}
+                        </div>
+                    `;
+                }
+            });
+            previewContent.innerHTML = htmlText;
+            previewBox.classList.add('active');
+        } else {
+            previewContent.innerHTML = `Aucun événement prévu le ${parts[2]}/${parts[1]}/${parts[0]}.`;
+            previewBox.classList.add('active');
+        }
+    };
+
+    window.basculerModeModification = function(eventId) {
+        const editBox = document.getElementById(`edit-box-${eventId}`);
+        if (editBox) {
+            editBox.style.display = editBox.style.display === 'block' ? 'none' : 'block';
+        }
+    };
+
+    window.afficherChampMotif = function(eventId) {
+        const box = document.getElementById(`motif-box-${eventId}`);
+        if (box) {
+            box.style.display = box.style.display === 'block' ? 'none' : 'block';
+        }
+    };
+
+    window.repondreConvocation = async function(eventId, statut, motif = "") {
+        try {
+            const evRef = doc(db, COLLECTION_JEUNES_ENTRAINEMENTS, eventId);
+            const evObj = calendrierCloudEvents.find(e => e.id === eventId);
+            if (!evObj) return;
+
+            const activePlayerId = joueur ? joueur.id : playerId;
+            let convoques = evObj.convoques || [];
+            const index = convoques.findIndex(c =>
+                String(c.id).toLowerCase() === String(activePlayerId).toLowerCase() ||
+                (joueur && c.nom && c.nom.toLowerCase().includes((joueur.nom || '').toLowerCase()))
+            );
+
+            const joueurInfo = {
+                id: activePlayerId,
+                nom: joueur ? `${joueur.prenom || ''} ${joueur.nom || ''}`.trim() : activePlayerId,
+                statut: statut,
+                motif: motif
+            };
+
+            if (index >= 0) {
+                convoques[index] = joueurInfo;
+            } else {
+                convoques.push(joueurInfo);
+            }
+
+            await authPret;
+            await updateDoc(evRef, { convoques: convoques });
+            alert("Réponse enregistrée avec succès !");
+            await chargerCalendrierFirebase();
+            selectCalendarDate(selectedDateStr);
+        } catch (e) {
+            console.error("Erreur lors de la mise à jour de la réponse :", e);
+            alert("Erreur lors de la mise à jour.");
+        }
+    };
+
+    window.validerAbsence = function(eventId) {
+        const motifInput = document.getElementById(`input-motif-${eventId}`);
+        const motif = motifInput ? motifInput.value.trim() : "";
+        if (!motif) {
+            alert("Veuillez indiquer un motif.");
+            return;
+        }
+        repondreConvocation(eventId, 'absent', motif);
+    };
+
+    const evolutionStorageKey = () => `cesta_jeunes_evolution_${joueur ? joueur.id : playerId}`;
+    function chargerEvolution() {
+        const evoData = JSON.parse(localStorage.getItem(evolutionStorageKey())) || {
+            poidsText: "Suivi en cours sur le trimestre.",
+            vmaText: "Tests physiques et appuis en suivi."
+        };
+
+        const btnModifierPoids = isCoach ? '<button type="button" class="edit-evo-btn" onclick="activerEditionEvo(\'poids\')">Modifier</button>' : '';
+        const btnModifierVma = isCoach ? '<button type="button" class="edit-evo-btn" onclick="activerEditionEvo(\'vma\')">Modifier</button>' : '';
+
+        document.getElementById('evolutionContainer').innerHTML = `
+            <div class="card-item">
+                <div class="item-title"><span>Suivi du Poids et Croissance</span>${btnModifierPoids}</div>
+                <div class="item-sub" id="evo-poids-text">${evoData.poidsText}</div>
+            </div>
+            <div class="card-item">
+                <div class="item-title"><span>Tests d'explosivité / VMA</span>${btnModifierVma}</div>
+                <div class="item-sub" id="evo-vma-text">${evoData.vmaText}</div>
+            </div>
+        `;
+    }
+
+    window.activerEditionEvo = function(type) {
+        if (!isCoach) return;
+        const textElement = document.getElementById(`evo-${type}-text`);
+        textElement.innerHTML = `
+            <textarea class="evo-textarea" id="textarea-${type}">${textElement.innerText}</textarea>
+            <button type="button" class="save-evo-btn" onclick="sauvegarderEvolution('${type}')">Enregistrer</button>
+        `;
+    };
+
+    window.sauvegarderEvolution = function(type) {
+        if (!isCoach) return;
+        const evoData = JSON.parse(localStorage.getItem(evolutionStorageKey())) || {};
+        evoData[type === 'poids' ? 'poidsText' : 'vmaText'] = document.getElementById(`textarea-${type}`).value.trim();
+        localStorage.setItem(evolutionStorageKey(), JSON.stringify(evoData));
+        chargerEvolution();
+    };
+
+    const prepaStorageKey = () => `cesta_jeunes_prepa_${joueur ? joueur.id : playerId}`;
+    function chargerNotesPrepa() {
+        const notes = JSON.parse(localStorage.getItem(prepaStorageKey())) || [];
+        const container = document.getElementById('prepaNotesListContainer');
+        if (!notes.length) {
+            container.innerHTML = '<div class="card-item item-sub">Aucune annotation physique enregistrée.</div>';
+            return;
+        }
+        container.innerHTML = "";
+        notes.forEach(note => {
+            container.innerHTML += `<div class="card-item"><div class="item-title">Suivi du ${note.date} — ${note.auteur}</div><div class="item-sub">"${note.texte}"</div></div>`;
+        });
+    }
+
+    window.ajouterAnnotationPrepa = function() {
+        if (!isCoach) return;
+        const auteur = document.getElementById('prepaNameInput').value.trim();
+        const texte = document.getElementById('prepaNoteInput').value.trim();
+        if (!auteur || !texte) return alert("Remplissez tous les champs.");
+        const notes = JSON.parse(localStorage.getItem(prepaStorageKey())) || [];
+        notes.unshift({ date: new Date().toLocaleDateString('fr-FR'), auteur, texte });
+        localStorage.setItem(prepaStorageKey(), JSON.stringify(notes));
+        document.getElementById('prepaNameInput').value = "";
+        document.getElementById('prepaNoteInput').value = "";
+        chargerNotesPrepa();
+    };
+
+    const notesStorageKey = () => `cesta_jeunes_notes_${joueur ? joueur.id : playerId}`;
+    function chargerNotes() {
+        const notes = JSON.parse(localStorage.getItem(notesStorageKey())) || [];
+        const container = document.getElementById('annotationsListContainer');
+        if (!notes.length) {
+            container.innerHTML = '<div class="card-item item-sub">Aucune annotation enregistrée.</div>';
+            return;
+        }
+        container.innerHTML = "";
+        notes.forEach(note => {
+            container.innerHTML += `<div class="card-item"><div class="item-title">Note du ${note.date} — ${note.auteur}</div><div class="item-sub">"${note.texte}"</div></div>`;
+        });
+    }
+
+    window.ajouterAnnotation = function() {
+        if (!isCoach) return;
+        const auteur = document.getElementById('coachNameInput').value.trim();
+        const texte = document.getElementById('coachNoteInput').value.trim();
+        if (!auteur || !texte) return alert("Remplissez tous les champs.");
+        const notes = JSON.parse(localStorage.getItem(notesStorageKey())) || [];
+        notes.unshift({ date: new Date().toLocaleDateString('fr-FR'), auteur, texte });
+        localStorage.setItem(notesStorageKey(), JSON.stringify(notes));
+        document.getElementById('coachNameInput').value = "";
+        document.getElementById('coachNoteInput').value = "";
+        chargerNotes();
+    };
+
+    function parseScoreValue(val) {
+        if (typeof val === 'number') return val;
+        if (!val) return 0;
+        const str = String(val).trim();
+        if (str.includes('/')) {
+            const parts = str.split('/').map(n => Number(n.trim()) || 0);
+            return parts[parts.length - 1];
+        }
+        return Number(str) || 0;
+    }
+
+    function genererAvatarProfil(joueurObj) {
+        const photoValide = String(joueurObj.photo || '').trim();
+        const estLogoParDefaut = !photoValide || normaliserTexte(photoValide).includes('logoce');
+        const altTexte = `${joueurObj.prenom || ''} ${joueurObj.nom || ''}`.trim() || 'Joueur';
+
+        if (estLogoParDefaut) {
+            return `
+                <div class="profile-avatar-icon" onclick="ouvrirModalPhoto('logoce.png')" title="Cliquer pour agrandir" aria-label="${altTexte}">
+                    <svg class="ico"><use href="#i-user"/></svg>
+                </div>
+            `;
+        }
+
+        return `
+            <img src="${photoValide}" alt="${altTexte}" class="profile-photo"
+                 onclick="ouvrirModalPhoto('${photoValide}')" title="Cliquer pour agrandir la photo"
+                 onerror="this.outerHTML='<div class=\\'profile-avatar-icon\\' onclick=\\'ouvrirModalPhoto(\\'logoce.png\\')\\' title=\\'Cliquer pour agrandir\\'><svg class=\\'ico\\'><use href=\\'#i-user\\'/></svg></div>'">
+        `;
+    }
+
+    async function initialiserPageJoueur() {
+        try {
+            await authPret;
+
+            if (playerId) {
+                const docSnap = await getDoc(doc(db, "joueurs", playerId));
+                if (docSnap.exists()) {
+                    joueur = { id: docSnap.id, ...docSnap.data() };
+                } else {
+                    const joueursSnap = await getDocs(collection(db, "joueurs"));
+                    let joueurTrouve = null;
+
+                    joueursSnap.forEach((snapItem) => {
+                        const data = snapItem.data();
+                        const docId = snapItem.id.toLowerCase();
+                        const paramId = playerId.toLowerCase();
+                        const nomJoueur = (data.nom || "").toLowerCase();
+                        const prenomJoueur = (data.prenom || "").toLowerCase();
+
+                        if (docId === paramId || nomJoueur.includes(paramId) || prenomJoueur.includes(paramId)) {
+                            joueurTrouve = { id: snapItem.id, ...data };
+                        }
+                    });
+
+                    if (joueurTrouve) {
+                        joueur = joueurTrouve;
+                    } else if (typeof joueursData !== 'undefined') {
+                        joueur = joueursData.find(j => String(j.id).toLowerCase() === String(playerId).toLowerCase());
+                    }
+                }
+            }
+
+            if (!joueur) {
+                joueur = {
+                    id: playerId || "jeune",
+                    prenom: "Joueur",
+                    nom: "Jeune",
+                    club: "N/C",
+                    dateNaissance: "N/C",
+                    taille: "N/C",
+                    poids: "N/C",
+                    specialite: "N/C",
+                    photo: "logoce.png"
+                };
+            }
+
+            document.getElementById('statLink').href = `statjoueur.html?id=${encodeURIComponent(joueur.id)}`;
+
+            const matchsCloud = [];
+            const matchsSnap = await getDocs(collection(db, "matchs"));
+            matchsSnap.forEach((snapItem) => {
+                matchsCloud.push({ id: snapItem.id, ...snapItem.data() });
+            });
+
+            let totalMatches = 0, victoires = 0, defaites = 0;
+
+            matchsCloud.forEach(match => {
+                const nomCherche = (joueur.nom || "").toLowerCase().trim();
+                const prenomCherche = (joueur.prenom || "").toLowerCase().trim();
+                const idCherche = String(joueur.id || "").toLowerCase().trim();
+
+                const equipe1Texte = JSON.stringify(match.equipe1 || "").toLowerCase();
+                const equipe2Texte = JSON.stringify(match.equipe2 || "").toLowerCase();
+
+                const isInTeam1 = (nomCherche && equipe1Texte.includes(nomCherche)) ||
+                                  (prenomCherche && equipe1Texte.includes(prenomCherche)) ||
+                                  (idCherche && equipe1Texte.includes(idCherche));
+
+                const isInTeam2 = (nomCherche && equipe2Texte.includes(nomCherche)) ||
+                                  (prenomCherche && equipe2Texte.includes(prenomCherche)) ||
+                                  (idCherche && equipe2Texte.includes(idCherche));
+
+                if (isInTeam1 || isInTeam2) {
+                    totalMatches++;
+
+                    const raw1 = match.equipe1Score ?? match.score1 ?? match.scoreEquipe1 ?? 0;
+                    const raw2 = match.equipe2Score ?? match.score2 ?? match.scoreEquipe2 ?? 0;
+
+                    const score1 = parseScoreValue(raw1);
+                    const score2 = parseScoreValue(raw2);
+
+                    const team1Won = score1 > score2;
+                    const playerWon = (isInTeam1 && team1Won) || (isInTeam2 && !team1Won);
+
+                    if (playerWon) {
+                        victoires++;
+                    } else {
+                        defaites++;
+                    }
+                }
+            });
+
+            const tauxVictoire = totalMatches > 0 ? Math.round((victoires / totalMatches) * 100) : 0;
+            const dateNaiss = joueur.dateNaissance || joueur.naissance || "N/C";
+
+            document.getElementById('playerProfileContainer').innerHTML = `
+                <div class="profile-card">
+                    ${genererAvatarProfil(joueur)}
+                    <div class="profile-name">${joueur.prenom || ''} ${joueur.nom || ''}</div>
+                    <div class="profile-club">${joueur.club || 'Club non renseigné'}</div>
+                    <div class="profile-details-grid">
+                        <div class="detail-item"><span class="detail-label">Naissance</span><span class="detail-value">${dateNaiss}</span></div>
+                        <div class="detail-item"><span class="detail-label">Âge</span><span class="detail-value">${calculerAge(dateNaiss)}</span></div>
+                        <div class="detail-item"><span class="detail-label">Taille</span><span class="detail-value">${joueur.taille || "N/C"}</span></div>
+                        <div class="detail-item"><span class="detail-label">Poids</span><span class="detail-value">${joueur.poids || "N/C"}</span></div>
+                    </div>
+                    <div class="badge">Poste : ${joueur.specialite || joueur.poste || "N/C"}</div>
+                </div>
+            `;
+
+            document.getElementById('statsGridContainer').innerHTML = `
+                <div class="stat-box"><div class="stat-num">${victoires}</div><div class="stat-label">Victoires</div></div>
+                <div class="stat-box"><div class="stat-num" style="color: #ef4444;">${defaites}</div><div class="stat-label">Défaites</div></div>
+                <div class="stat-box"><div class="stat-num" style="color: var(--accent-blue);">${tauxVictoire}%</div><div class="stat-label">Réussite</div></div>
+                <div class="stat-box"><div class="stat-num" style="color: var(--text-main);">${totalMatches}</div><div class="stat-label">Total Matchs</div></div>
+            `;
+
+            chargerEvolution();
+            chargerNotesPrepa();
+            chargerNotes();
+            await chargerCalendrierFirebase();
+        } catch (error) {
+            console.error("Erreur lors du chargement de la fiche jeune :", error);
+        }
+    }
+
+    initialiserPageJoueur();
+</script>
+
+</body>
+</html>
