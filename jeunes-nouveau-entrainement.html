@@ -2,137 +2,463 @@
 <html lang="fr" data-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cesta Punta - Création d'Entraînement Jeunes & Convocations</title>
-    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Pôle Performance Jeunes - Nouvel Entraînement</title>
+
+    <!-- Configuration PWA (Progressive Web App) -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0b2e46">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Pôle Performance Jeunes">
+    <link rel="apple-touch-icon" href="pole.png">
+
+    <!-- Police Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
-        .section-title { font-size: 0.85rem; color: var(--accent-color); text-transform: uppercase; font-weight: 700; margin-bottom: 12px; letter-spacing: 0.5px; }
-        
-        .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
-        .header-actions { display: flex; gap: 8px; align-items: center; }
-        
-        .home-btn, .theme-toggle-btn, .profile-btn { 
-            text-decoration: none; 
-            font-size: 1.1rem; 
-            background: var(--card-bg); 
-            border: 1px solid var(--card-border); 
-            width: 38px; 
-            height: 38px; 
-            border-radius: 50%; 
-            cursor: pointer; 
-            color: var(--container-text); 
-            display: inline-flex; 
-            align-items: center; 
-            justify-content: center; 
+        :root {
+            --bg-outer: #eef2f6;
+            --app-bg: #ffffff;
+            --navy: #0b2e46;
+            --navy-deep: #071d2e;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --surface-bg: #ffffff;
+            --surface-border: #e2e8f0;
+            --accent-green: #2f9e5b;
+            --accent-blue: #2e6db4;
+            --accent-purple: #a855f7;
+            --accent-yellow: #eab308;
+            --card-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+        }
+
+        [data-theme="dark"] {
+            --bg-outer: #050f17;
+            --app-bg: #0c1c29;
+            --text-main: #e8eef4;
+            --text-muted: #8fa3b5;
+            --surface-bg: #12283a;
+            --surface-border: #1e3a52;
+            --card-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100vh;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-outer);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+
+        .mobile-container {
+            position: relative;
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            background: var(--app-bg);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 24px rgba(15, 23, 42, 0.10);
+        }
+
+        svg.ico {
+            width: 1em;
+            height: 1em;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+
+        /* ===== En-tête ===== */
+        .top-header {
+            position: relative;
+            z-index: 30;
+            background: var(--navy);
+            color: #ffffff;
+            padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .brand-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+        .logo-img { height: 40px; width: auto; object-fit: contain; flex-shrink: 0; }
+
+        .brand-title { font-size: 0.98rem; font-weight: 800; line-height: 1.15; }
+        .brand-subtitle { font-size: 0.74rem; font-weight: 600; color: #93c5fd; line-height: 1.2; }
+
+        .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.10);
+            color: #ffffff;
+            font-size: 1.15rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            cursor: pointer;
+            padding: 0;
+        }
+        .icon-btn:active { background: rgba(255, 255, 255, 0.22); }
+
+        .icon-btn.disabled-link {
+            opacity: 0.65;
+            cursor: default;
+        }
+
+        /* ===== Contenu ===== */
+        .content-body {
+            padding: 16px 16px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .page-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .section-title {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin: 0;
+        }
+
+        .type-pill {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid var(--accent-yellow);
+            background: rgba(234, 179, 8, 0.16);
+            color: #ca8a04;
+            transition: all 0.2s ease;
+        }
+        [data-theme="dark"] .type-pill {
+            color: #facc15;
+        }
+        .type-pill.is-physique {
+            border-color: var(--accent-purple);
+            background: rgba(168, 85, 247, 0.16);
+            color: #9333ea;
+        }
+        [data-theme="dark"] .type-pill.is-physique {
+            color: #c084fc;
+        }
+
+        .type-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent-yellow);
+        }
+        .type-pill.is-physique .type-dot {
+            background: var(--accent-purple);
         }
 
         .back-link {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            color: var(--accent-color);
+            color: var(--accent-blue);
             text-decoration: none;
             font-size: 0.78rem;
-            font-weight: 600;
-            margin-bottom: 12px;
-            transition: opacity 0.2s;
+            font-weight: 700;
+            transition: opacity 0.2s ease;
         }
+        [data-theme="dark"] .back-link { color: #93c5fd; }
         .back-link:hover { opacity: 0.8; }
 
-        .form-container { background: var(--card-bg); border: 2px solid var(--accent-color); border-radius: 16px; padding: 16px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(23, 184, 144, 0.2); }
-        .form-input, .form-select { width: 100%; background: rgba(15, 76, 92, 0.2); border: 1px solid var(--card-border); border-radius: 8px; padding: 8px; color: var(--container-text); font-size: 0.78rem; margin-bottom: 10px; box-sizing: border-box; font-family: inherit; }
-        .form-select option { color: #000000; background: #ffffff; }
-
-        .form-btn { background: var(--btn-gradient); border: 1px solid var(--accent-color); color: var(--container-text); padding: 10px; border-radius: 8px; font-size: 0.8rem; font-weight: bold; cursor: pointer; width: 100%; text-align: center; }
-        
-        .players-checkbox-grid { 
-            display: grid; 
-            grid-template-columns: 1fr 1fr; 
-            gap: 8px 12px; 
-            max-height: 180px; 
-            overflow-y: auto; 
-            background: rgba(15, 76, 92, 0.15); 
-            border: 1px solid var(--card-border); 
-            border-radius: 8px; 
-            padding: 10px; 
-            margin-bottom: 12px; 
-            box-sizing: border-box; 
+        .form-container {
+            background: var(--surface-bg);
+            border: 1px solid var(--surface-border);
+            border-top: 3px solid var(--accent-yellow);
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: var(--card-shadow);
+            transition: border-top-color 0.2s ease;
         }
-        .player-checkbox-item { display: flex; align-items: center; gap: 8px; font-size: 0.75rem; color: var(--container-text); cursor: pointer; }
-        .player-checkbox-item input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent-color); cursor: pointer; }
-        .player-checkbox-item label { cursor: pointer; width: 100%; }
+        .form-container.is-physique {
+            border-top-color: var(--accent-purple);
+        }
+
+        .field-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            background: var(--app-bg);
+            border: 1px solid var(--surface-border);
+            border-radius: 10px;
+            padding: 9px 11px;
+            color: var(--text-main);
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-bottom: 10px;
+            box-sizing: border-box;
+            font-family: inherit;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 2px rgba(46, 109, 180, 0.20);
+        }
+        .form-select option {
+            color: #0f172a;
+            background: #ffffff;
+        }
+
+        .players-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .players-count-tag {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--accent-green);
+            background: rgba(47, 158, 91, 0.14);
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+        [data-theme="dark"] .players-count-tag {
+            background: rgba(52, 211, 153, 0.16);
+            color: #34d399;
+        }
+
+        .players-checkbox-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px 10px;
+            max-height: 185px;
+            overflow-y: auto;
+            background: var(--app-bg);
+            border: 1px solid var(--surface-border);
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 12px;
+            box-sizing: border-box;
+        }
+
+        .player-checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+            padding: 3px 4px;
+            border-radius: 6px;
+        }
+        .player-checkbox-item:hover {
+            background: rgba(46, 109, 180, 0.10);
+        }
+        .player-checkbox-item input[type="checkbox"] {
+            width: 15px;
+            height: 15px;
+            accent-color: var(--accent-green);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .player-checkbox-item label {
+            cursor: pointer;
+            width: 100%;
+            line-height: 1.25;
+        }
+
+        .form-btn {
+            background: var(--accent-green);
+            border: none;
+            color: #ffffff;
+            padding: 11px 14px;
+            border-radius: 14px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+        .form-btn:active {
+            transform: scale(0.98);
+            opacity: 0.92;
+        }
+        .form-btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Pied de page */
+        .copyright-footer {
+            margin-top: auto;
+            padding: 12px 6px calc(12px + env(safe-area-inset-bottom, 0px));
+            text-align: center;
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+        .legal-link-footer {
+            display: inline-block;
+            margin-top: 4px;
+            color: var(--accent-blue);
+            text-decoration: underline;
+            font-weight: 600;
+            cursor: default;
+        }
     </style>
 </head>
 <body>
 
+<!-- Icônes SVG réutilisables -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+        <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7M5.5 9.8V20h13V9.8M10 20v-5.5h4V20"/></symbol>
+        <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/></symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+        <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+    </defs>
+</svg>
+
 <div class="mobile-container">
-    <div class="top-header">
-        <img src="logoce.png" alt="Logo Cesta Punta" class="logo-img" style="height: 35px;">
-        <div class="header-actions">
-            <a href="jeunes-accueil.html" class="home-btn" title="Retour Accueil Jeunes">🏠</a>
-            <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Changer de thème">🌙</button>
-            <a href="parametres.html" class="profile-btn" title="Mon Compte">👤</a>
+
+    <!-- En-tête -->
+    <header class="top-header">
+        <div class="brand-left">
+            <img src="logoce.png" alt="Logo Pôle Performance Cesta Punta" class="logo-img" onerror="this.style.display='none'">
+            <div>
+                <div class="brand-title">Pôle Jeunes</div>
+                <div class="brand-subtitle">Cesta Punta • SJDL</div>
+            </div>
         </div>
-    </div>
 
-    <hr class="separator" style="margin-bottom: 10px;">
+        <div class="header-actions">
+            <a class="icon-btn" href="jeunes-accueil.html" aria-label="Accueil Jeunes" title="Accueil Jeunes">
+                <svg class="ico"><use href="#i-home"/></svg>
+            </a>
+            <button class="icon-btn" id="themeToggleBtn" type="button" onclick="toggleTheme()" aria-label="Passer au thème clair" title="Changer de thème">
+                <svg class="ico"><use id="themeIconUse" href="#i-moon"/></svg>
+            </button>
+            <span class="icon-btn disabled-link" aria-disabled="true" title="Mon compte (lien désactivé)">
+                <svg class="ico"><use href="#i-user"/></svg>
+            </span>
+        </div>
+    </header>
 
-    <a href="jeunes-entrainements.html" class="back-link">
-        <span>←</span> Page précédente
-    </a>
+    <!-- Contenu -->
+    <main class="content-body">
 
-    <div class="section-title">Planifier un nouvel entraînement (Jeunes)</div>
+        <a href="jeunes-entrainements.html" class="back-link">
+            <svg class="ico"><use href="#i-arrow-left"/></svg>
+            <span>Retour aux entraînements</span>
+        </a>
 
-    <div class="form-container">
-        <form id="formNouvelEntrainement">
-            
-            <label style="font-size: 0.65rem; color: var(--text-muted); display: block; margin-bottom: 2px;">Titre de l'entraînement :</label>
-            <input type="text" id="inputTitre" class="form-input" placeholder="Ex: Entraînement Collectif Jeunes" required>
+        <div class="page-header-row">
+            <h1 class="section-title">Nouvel entraînement — Jeunes</h1>
+            <span class="type-pill" id="typeBadgePill">
+                <span class="type-dot"></span>
+                <span id="typeBadgeLabel">Technique</span>
+            </span>
+        </div>
 
-            <div style="display: flex; gap: 8px;">
-                <div style="flex: 1;">
-                    <label style="font-size: 0.65rem; color: var(--text-muted); display: block; margin-bottom: 2px;">Date de début :</label>
-                    <input type="date" id="inputStartDate" class="form-input" required>
+        <section class="form-container" id="formCardContainer" aria-label="Formulaire de création d'entraînement jeunes">
+            <form id="formNouvelEntrainement">
+
+                <label class="field-label" for="inputTitre">Titre de l'entraînement :</label>
+                <input type="text" id="inputTitre" class="form-input" placeholder="Ex: Entraînement Collectif Jeunes" required>
+
+                <div style="display: flex; gap: 8px;">
+                    <div style="flex: 1;">
+                        <label class="field-label" for="inputStartDate">Date de début :</label>
+                        <input type="date" id="inputStartDate" class="form-input" required>
+                    </div>
+                    <div style="flex: 1;">
+                        <label class="field-label" for="inputEndDate">Date de fin (optionnel) :</label>
+                        <input type="date" id="inputEndDate" class="form-input">
+                    </div>
                 </div>
-                <div style="flex: 1;">
-                    <label style="font-size: 0.65rem; color: var(--text-muted); display: block; margin-bottom: 2px;">Date de fin (optionnel) :</label>
-                    <input type="date" id="inputEndDate" class="form-input">
+
+                <div style="display: flex; gap: 8px;">
+                    <div style="flex: 1;">
+                        <label class="field-label" for="inputHeureDebut">Heure de début :</label>
+                        <input type="time" id="inputHeureDebut" class="form-input" value="18:00" required>
+                    </div>
+                    <div style="flex: 1;">
+                        <label class="field-label" for="inputHeureFin">Heure de fin :</label>
+                        <input type="time" id="inputHeureFin" class="form-input" value="19:30" required>
+                    </div>
                 </div>
-            </div>
 
-            <div style="display: flex; gap: 8px;">
-                <div style="flex: 1;">
-                    <label style="font-size: 0.65rem; color: var(--text-muted); display: block; margin-bottom: 2px;">Heure de début :</label>
-                    <input type="time" id="inputHeureDebut" class="form-input" value="18:00" required>
+                <label class="field-label" for="inputLieu">Lieu :</label>
+                <input type="text" id="inputLieu" class="form-input" placeholder="Ex: Jai Alai de Biarritz">
+
+                <label class="field-label" for="inputType">Type de séance :</label>
+                <select id="inputType" class="form-select" onchange="mettreAJourCouleurType()">
+                    <option value="collectif-technique">Collectif (Technique — Jaune)</option>
+                    <option value="collectif-physique">Collectif (Physique — Violet)</option>
+                </select>
+
+                <div class="players-toolbar">
+                    <label class="field-label" style="margin-bottom: 0;">Jeunes convoqués :</label>
+                    <span class="players-count-tag" id="selectedPlayersCount">0 sélectionné</span>
                 </div>
-                <div style="flex: 1;">
-                    <label style="font-size: 0.65rem; color: var(--text-muted); display: block; margin-bottom: 2px;">Heure de fin :</label>
-                    <input type="time" id="inputHeureFin" class="form-input" value="19:30" required>
+                <div id="playersCheckboxGrid" class="players-checkbox-grid">
+                    <div style="grid-column: 1 / -1; font-size: 0.72rem; color: var(--text-muted);">Chargement des jeunes...</div>
                 </div>
-            </div>
 
-            <label style="font-size: 0.65rem; color: var(--text-muted); display: block; margin-bottom: 2px;">Lieu :</label>
-            <input type="text" id="inputLieu" class="form-input" placeholder="Ex: Jai Alai de Biarritz">
+                <button type="submit" class="form-btn" id="submitBtn">Créer l'entraînement et envoyer les convocations</button>
+            </form>
+        </section>
 
-            <label style="font-size: 0.65rem; color: var(--text-muted); display: block; margin-bottom: 2px;">Type de séance :</label>
-            <select id="inputType" class="form-select">
-                <option value="collectif-technique">🎯 Collectif (Technique)</option>
-                <option value="collectif-physique">⚡ Collectif (Physique)</option>
-            </select>
+        <!-- Mentions légales (lien neutralisé pour l'instant) -->
+        <footer class="copyright-footer">
+            <div>Copyright (c) 2026 Corinne Elissalde — Pôle Performance (PPCPLUZ).</div>
+            <div>Tous droits réservés. Reproduction, copie ou diffusion interdites sans autorisation écrite.</div>
+            <div><span class="legal-link-footer" aria-disabled="true">Conditions d'utilisation &amp; Mentions légales</span></div>
+        </footer>
+    </main>
 
-            <label style="font-size: 0.65rem; color: var(--text-muted); display: block; margin-bottom: 4px;">Sélectionner les jeunes convoqués :</label>
-            <div id="playersCheckboxGrid" class="players-checkbox-grid">
-                <div style="grid-column: 1 / -1; font-size: 0.72rem; color: var(--text-muted);">Chargement des jeunes...</div>
-            </div>
-
-            <button type="submit" class="form-btn" id="submitBtn">Créer l'entraînement et envoyer les convocations</button>
-        </form>
-    </div>
 </div>
 
 <script type="module">
@@ -162,21 +488,53 @@
         });
     });
 
+    /* ----- Thème clair / sombre (identique à jeunes-entrainements.html) ----- */
     const htmlElement = document.documentElement;
     const themeToggleBtn = document.getElementById('themeToggleBtn');
-    const savedTheme = localStorage.getItem('cesta_theme');
-    if (savedTheme) {
-        htmlElement.setAttribute('data-theme', savedTheme);
-        themeToggleBtn.innerHTML = (savedTheme === 'light') ? '☀️' : '🌙';
+
+    function updateButtonIcon(theme) {
+        const useEl = document.getElementById('themeIconUse');
+        if (theme === 'light') {
+            if (useEl) useEl.setAttribute('href', '#i-sun');
+            themeToggleBtn.setAttribute('aria-label', 'Passer au thème sombre');
+        } else {
+            if (useEl) useEl.setAttribute('href', '#i-moon');
+            themeToggleBtn.setAttribute('aria-label', 'Passer au thème clair');
+        }
     }
+
+    const savedTheme = localStorage.getItem('cesta_theme') || 'dark';
+    htmlElement.setAttribute('data-theme', savedTheme);
+    updateButtonIcon(savedTheme);
 
     window.toggleTheme = function() {
         const currentTheme = htmlElement.getAttribute('data-theme');
         const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
         htmlElement.setAttribute('data-theme', newTheme);
         localStorage.setItem('cesta_theme', newTheme);
-        themeToggleBtn.innerHTML = (newTheme === 'light') ? '☀️' : '🌙';
+        updateButtonIcon(newTheme);
     };
+
+    /* ----- Code couleur type de séance (jaune technique / violet physique) ----- */
+    window.mettreAJourCouleurType = function() {
+        const selectEl = document.getElementById('inputType');
+        const containerEl = document.getElementById('formCardContainer');
+        const pillEl = document.getElementById('typeBadgePill');
+        const labelEl = document.getElementById('typeBadgeLabel');
+        if (!selectEl || !containerEl || !pillEl || !labelEl) return;
+
+        const isPhysique = selectEl.value.includes('physique');
+        containerEl.classList.toggle('is-physique', isPhysique);
+        pillEl.classList.toggle('is-physique', isPhysique);
+        labelEl.textContent = isPhysique ? 'Physique' : 'Technique';
+    };
+
+    function mettreAJourCompteurConvoques() {
+        const countEl = document.getElementById('selectedPlayersCount');
+        if (!countEl) return;
+        const checkedCount = document.querySelectorAll('input[name="convoque"]:checked').length;
+        countEl.textContent = `${checkedCount} ${checkedCount > 1 ? 'sélectionnés' : 'sélectionné'}`;
+    }
 
     function estJeune(data) {
         const categorie = String(data.categorie || "").trim().toLowerCase();
@@ -223,25 +581,30 @@
 
             if (jeunesTries.length === 0) {
                 grid.innerHTML = `<div style="grid-column: 1 / -1; font-size: 0.72rem; color: var(--text-muted);">Aucun joueur avec categorie ou pole "jeunes" trouvé.</div>`;
+                mettreAJourCompteurConvoques();
                 return;
             }
 
             jeunesTries.forEach((j) => {
                 grid.innerHTML += `
                     <div class="player-checkbox-item">
-                        <input type="checkbox" name="convoque" value="${j.id}" data-nom="${j.nom}" id="player_${j.id}" checked>
+                        <input type="checkbox" name="convoque" value="${j.id}" data-nom="${j.nom}" id="player_${j.id}" checked onchange="mettreAJourCompteurConvoques()">
                         <label for="player_${j.id}">${j.nom}</label>
                     </div>
                 `;
             });
+            mettreAJourCompteurConvoques();
         } catch (error) {
             console.error("Erreur lors du chargement des jeunes depuis Firebase :", error);
-            grid.innerHTML = `<div style="grid-column: 1 / -1; font-size: 0.72rem; color: #ff6b6b;">Erreur de chargement Firestore.</div>`;
+            grid.innerHTML = `<div style="grid-column: 1 / -1; font-size: 0.72rem; color: #ef4444;">Erreur de chargement Firestore.</div>`;
         }
     }
 
+    window.mettreAJourCompteurConvoques = mettreAJourCompteurConvoques;
+
     document.addEventListener("DOMContentLoaded", () => {
         document.getElementById('inputStartDate').value = new Date().toISOString().split('T')[0];
+        mettreAJourCouleurType();
         chargerJeunesDepuisFirebase();
     });
 
@@ -297,7 +660,7 @@
             await addDoc(collection(db, "jeunes_notifications_log"), {
                 pole: "jeunes",
                 cible: "jeunes_et_staff",
-                titre: `📅 Nouvel entraînement Jeunes : ${titre}`,
+                titre: `Nouvel entraînement Jeunes : ${titre}`,
                 corps: `Prévu le ${startDate} à ${heureDebut} (${lieu})`,
                 url: "./jeunes-entrainements.html",
                 timestamp: serverTimestamp()
