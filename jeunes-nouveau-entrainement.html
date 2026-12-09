@@ -74,7 +74,7 @@
     <div class="top-header">
         <img src="logoce.png" alt="Logo Cesta Punta" class="logo-img" style="height: 35px;">
         <div class="header-actions">
-            <a href="accueil.html" class="home-btn" title="Retour Accueil">🏠</a>
+            <a href="jeunes-accueil.html" class="home-btn" title="Retour Accueil Jeunes">🏠</a>
             <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Changer de thème">🌙</button>
             <a href="parametres.html" class="profile-btn" title="Mon Compte">👤</a>
         </div>
@@ -82,7 +82,7 @@
 
     <hr class="separator" style="margin-bottom: 10px;">
 
-    <a href="javascript:history.back()" class="back-link">
+    <a href="jeunes-entrainements.html" class="back-link">
         <span>←</span> Page précédente
     </a>
 
@@ -176,7 +176,7 @@
         htmlElement.setAttribute('data-theme', newTheme);
         localStorage.setItem('cesta_theme', newTheme);
         themeToggleBtn.innerHTML = (newTheme === 'light') ? '☀️' : '🌙';
-    }
+    };
 
     function estJeune(data) {
         const categorie = String(data.categorie || "").trim().toLowerCase();
@@ -276,8 +276,8 @@
                 await window.authPret;
             }
 
-            // 1. Enregistrement Firestore de l'entraînement
-            await addDoc(collection(db, "entrainements"), {
+            // 1. Enregistrement Firestore de l'entraînement Jeunes
+            await addDoc(collection(db, "jeunes_entrainements"), {
                 titre: titre,
                 startDate: startDate,
                 endDate: endDate,
@@ -293,16 +293,18 @@
                 createdAt: new Date().toISOString()
             });
 
-            // 2. Écriture obligatoire dans notifications_log pour déclencher la Cloud Function FCM
-            await addDoc(collection(db, "notifications_log"), {
+            // 2. Écriture dans jeunes_notifications_log pour notifier uniquement les jeunes et le staff
+            await addDoc(collection(db, "jeunes_notifications_log"), {
+                pole: "jeunes",
+                cible: "jeunes_et_staff",
                 titre: `📅 Nouvel entraînement Jeunes : ${titre}`,
                 corps: `Prévu le ${startDate} à ${heureDebut} (${lieu})`,
-                url: "./entrainements.html",
+                url: "./jeunes-entrainements.html",
                 timestamp: serverTimestamp()
             });
 
             alert("Entraînement Jeunes créé avec succès et notifications push envoyées !");
-            window.location.href = "entrainements.html";
+            window.location.href = "jeunes-entrainements.html";
 
         } catch (error) {
             console.error("Erreur lors de la création de l'entraînement :", error);
