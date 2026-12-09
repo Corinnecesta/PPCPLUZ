@@ -665,6 +665,25 @@
         return new Date(0);
     }
 
+    function normaliserTexte(val) {
+        return String(val || '')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .trim();
+    }
+
+    function determinerCategoriePoleEntrainement(match) {
+        const brut = normaliserTexte(match.competition || match.titre || '');
+        if (brut.includes('entrainement')) {
+            return 'Entraînements';
+        }
+        if (brut.includes('pole')) {
+            return 'Pôle';
+        }
+        return null;
+    }
+
     function determinerVainqueur(s1, s2) {
         if (s1 === undefined || s2 === undefined) return 0;
         const str1 = String(s1).trim();
@@ -805,7 +824,7 @@
                 tousLesMatchsBruts.push({ id: snapItem.id, ...snapItem.data() });
             });
 
-            const matchsDuJoueur = tousLesMatchsBruts.filter(m => estMatchDuJoueur(m));
+            const matchsDuJoueur = tousLesMatchsBruts.filter(m => estMatchDuJoueur(m) && determinerCategoriePoleEntrainement(m) !== null);
 
             const totalMatchs = matchsDuJoueur.length;
             let totalVictoires = 0;
@@ -884,44 +903,24 @@
         gridContainer.innerHTML = '';
         detailsArea.innerHTML = '';
 
-        const ordreCompetitions = [
-            "Winter Series",
-            "Gant d'Or de Biarritz",
-            "Cesta Pau Cup",
-            "Internationaux de St Jean de Luz",
-            "Jai Alai League",
-            "Championnat de France",
-            "Championnat du Pays Basque",
-            "Summer League",
-            "Pôle",
-            "Mondial"
-        ];
-
-        const groupCompetitions = {};
-        ordreCompetitions.forEach(comp => {
-            groupCompetitions[comp] = [];
-        });
+        const categoriesAutorisees = ["Pôle", "Entraînements"];
+        const groupCompetitions = {
+            "Pôle": [],
+            "Entraînements": []
+        };
 
         listeMatchsJoueur.forEach(match => {
-            const comp = match.competition || match.titre || "Autres compétitions";
-            if (!groupCompetitions[comp]) {
-                groupCompetitions[comp] = [];
+            const cat = determinerCategoriePoleEntrainement(match);
+            if (cat && groupCompetitions[cat]) {
+                groupCompetitions[cat].push(match);
             }
-            groupCompetitions[comp].push(match);
         });
 
-        Object.keys(groupCompetitions).forEach(comp => {
+        categoriesAutorisees.forEach(comp => {
             groupCompetitions[comp].sort((a, b) => parseDateMatch(b.date) - parseDateMatch(a.date));
         });
 
-        const competitionsTriees = [...ordreCompetitions];
-        Object.keys(groupCompetitions).forEach(comp => {
-            if (!competitionsTriees.includes(comp)) {
-                competitionsTriees.push(comp);
-            }
-        });
-
-        competitionsTriees.forEach((comp) => {
+        categoriesAutorisees.forEach((comp) => {
             const matchesComp = groupCompetitions[comp] || [];
             const safeKey = comp.replace(/[^a-zA-Z0-9]/g, '_');
 
@@ -941,7 +940,7 @@
             fullContentDiv.className = `competition-full-content`;
 
             if (matchesComp.length === 0) {
-                fullContentDiv.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 10px; font-size: 0.75rem;">Aucun match dans cette compétition.</div>`;
+                fullContentDiv.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 10px; font-size: 0.75rem;">Aucune partie enregistrée dans ${comp}.</div>`;
             } else {
                 matchesComp.forEach((match) => {
                     const dateFormatted = formaterDateFR(match.date);
@@ -983,11 +982,13 @@
             matchActifId = matchIdParam;
             const matchCibleObj = listeMatchsJoueur.find(m => m.id === matchIdParam);
             if (matchCibleObj) {
-                const compCible = matchCibleObj.competition || matchCibleObj.titre || "Autres compétitions";
-                const safeKey = compCible.replace(/[^a-zA-Z0-9]/g, '_');
-                const contentEl = document.getElementById(`comp_full_content_${safeKey}`);
-                if (contentEl) {
-                    contentEl.classList.add('open');
+                const catCible = determinerCategoriePoleEntrainement(matchCibleObj);
+                if (catCible) {
+                    const safeKey = catCible.replace(/[^a-zA-Z0-9]/g, '_');
+                    const contentEl = document.getElementById(`comp_full_content_${safeKey}`);
+                    if (contentEl) {
+                        contentEl.classList.add('open');
+                    }
                 }
             }
             changerPartieSelectionnee(matchIdParam);
@@ -1081,7 +1082,7 @@
 
         document.getElementById('detailsPartieContainer').innerHTML = `
             <div class="full-match-title-box">
-                <div>${match.competition || match.titre || 'Match'} — ${formaterDateFR(match.date)}${match.lieu ? ' à ' + match.lieu : ''}</div>
+                <div>${match.competition || match.titre || 'Partie'} — ${formaterDateFR(match.date)}${match.lieu ? ' à ' + match.lieu : ''}</div>
                 <div style="margin-top: 8px; font-size: 0.92rem; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
                     <span style="color: ${color1}; flex: 1; text-align: left;">${equipe1Nom}</span>
                     <span style="background: var(--app-bg); padding: 4px 12px; border-radius: 8px; border: 1px solid var(--surface-border); display: inline-flex; flex-direction: column; align-items: center;">
@@ -1612,7 +1613,7 @@
         if (!containerTotales) return;
 
         containerTotales.innerHTML = `
-            <div class="full-match-title-box">Cumul global pour ${joueur.prenom || ''} ${joueur.nom || ''} (${nb} parties)</div>
+            <div class="full-match-title-box">Cumul Pôle &amp; Entraînements — ${joueur.prenom || ''} ${joueur.nom || ''} (${nb} parties)</div>
 
             <div class="card-item">
                 <div class="item-title">Pelotes &amp; Points (Cumul)</div>
