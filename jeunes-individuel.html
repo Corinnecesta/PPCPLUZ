@@ -1469,7 +1469,7 @@
                 };
             }
 
-            document.getElementById('statLink').href = `statjoueur.html?id=${encodeURIComponent(joueur.id)}`;
+            document.getElementById('statLink').href = `jeunesstats.html?id=${encodeURIComponent(joueur.id)}`;
 
             const matchsCloud = [];
             const matchsSnap = await getDocs(collection(db, "matchs"));
