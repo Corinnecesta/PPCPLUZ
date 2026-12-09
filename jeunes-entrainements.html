@@ -170,7 +170,7 @@
             border-radius: 14px;
             font-size: 0.86rem;
             font-weight: 700;
-            cursor: default;
+            cursor: pointer;
             width: 100%;
             text-align: center;
             display: flex;
@@ -180,8 +180,9 @@
             text-decoration: none;
             margin-bottom: 10px;
             box-shadow: var(--card-shadow);
-            opacity: 0.88;
+            transition: transform 0.15s ease, opacity 0.15s ease;
         }
+        .program-btn:active { transform: scale(0.98); opacity: 0.92; }
 
         .btn-toggle-form {
             background: var(--accent-blue);
@@ -554,10 +555,10 @@
 
         <!-- Actions réservées aux admins / entraîneurs -->
         <div id="adminActionSection" style="display: none;">
-            <span class="program-btn" aria-disabled="true" title="Lien désactivé pour l'instant">
+            <a href="jeunes-nouveau-entrainement.html" class="program-btn" title="Programmer un entraînement">
                 <svg class="ico"><use href="#i-calendar-plus"/></svg>
                 <span>Programmer un entraînement</span>
-            </span>
+            </a>
 
             <span class="btn-toggle-form" aria-disabled="true" title="Lien désactivé pour l'instant">
                 <svg class="ico"><use href="#i-plus-circle"/></svg>
