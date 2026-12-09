@@ -767,10 +767,11 @@
         await authPret;
         await addDoc(collection(db, COLLECTION_JEUNES_NOTIFS), {
             pole: "jeunes",
+            cible: "jeunes_et_staff",
             titre: titreNotif,
             corps: corpsNotif,
             timestamp: new Date().toISOString(),
-            url: "./jeune-entrainements.html"
+            url: "./jeunes-entrainements.html"
         });
     }
 
@@ -1256,3 +1257,4 @@
 
 </body>
 </html>
+
