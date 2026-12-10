@@ -212,6 +212,11 @@
         .legend-green { background: var(--status-green-bg); color: var(--status-green-text); border: 1px solid var(--status-green-border); }
         .legend-orange { background: var(--status-orange-bg); color: var(--status-orange-text); border: 1px solid var(--status-orange-border); }
         .legend-red { background: var(--status-red-bg); color: var(--status-red-text); border: 1px solid var(--status-red-border); }
+        .legend-recent {
+            background: rgba(0, 242, 254, 0.12);
+            color: var(--accent-color);
+            border: 1px solid var(--accent-color);
+        }
 
         .filter-row {
             display: flex;
@@ -425,21 +430,22 @@
                 </div>
             </div>
 
-            <div class="legend-row" role="group" aria-label="Filtrer par niveau d'activité">
+            <div class="legend-row" role="group" aria-label="Filtrer par niveau d'activité et trier">
                 <button type="button" id="filterBtnAll" class="legend-badge legend-all active-filter" onclick="basculerFiltreActivite('all')">Tous</button>
                 <button type="button" id="filterBtnGreen" class="legend-badge legend-green" onclick="basculerFiltreActivite('green')" title="Au moins 3 connexions sur 7 jours">🟢 ≥ 3/7j</button>
                 <button type="button" id="filterBtnOrange" class="legend-badge legend-orange" onclick="basculerFiltreActivite('orange')" title="1 à 2 connexions sur 7 jours ou connexion récente">🟠 1–2/7j</button>
                 <button type="button" id="filterBtnRed" class="legend-badge legend-red" onclick="basculerFiltreActivite('red')" title="0 connexion sur 7 jours ou jamais connecté">🔴 0/7j</button>
+                <button type="button" id="sortBtnRecent" class="legend-badge legend-recent dimmed" onclick="basculerTriRecent()" title="Trier du plus récent au plus ancien">🕒 Récents</button>
             </div>
         </div>
 
         <div class="card-block">
             <div class="filter-row">
                 <input type="text" id="searchInput" class="search-input" placeholder="Rechercher un nom..." oninput="filtrerEtAfficher()">
-                <select id="sortSelect" class="sort-select" onchange="filtrerEtAfficher()">
+                <select id="sortSelect" class="sort-select" onchange="mettreAJourBoutonTriRecent(); filtrerEtAfficher();">
                     <option value="hierarchy">Rôle : Joueurs → Entraîneurs</option>
                     <option value="activity">Activité : Vert → Rouge</option>
-                    <option value="lastSeen">Dernière visite</option>
+                    <option value="lastSeen">Dernière visite (récent → ancien)</option>
                     <option value="count7d">Fréquence (7j)</option>
                     <option value="count30d">Fréquence (30j)</option>
                     <option value="total">Total cumulé</option>
@@ -667,6 +673,16 @@
         });
     }
 
+    function mettreAJourBoutonTriRecent() {
+        const btnRecent = document.getElementById('sortBtnRecent');
+        const sortSelect = document.getElementById('sortSelect');
+        if (!btnRecent || !sortSelect) return;
+
+        const estRecent = (sortSelect.value === 'lastSeen');
+        btnRecent.classList.toggle('active-filter', estRecent);
+        btnRecent.classList.toggle('dimmed', !estRecent);
+    }
+
     function basculerFiltreActivite(couleur) {
         if (couleur === 'all') {
             filtreActiviteActif = 'all';
@@ -674,6 +690,15 @@
             filtreActiviteActif = (filtreActiviteActif === couleur) ? 'all' : couleur;
         }
         mettreAJourBoutonsFiltre();
+        filtrerEtAfficher();
+    }
+
+    function basculerTriRecent() {
+        const sortSelect = document.getElementById('sortSelect');
+        if (!sortSelect) return;
+
+        sortSelect.value = (sortSelect.value === 'lastSeen') ? 'hierarchy' : 'lastSeen';
+        mettreAJourBoutonTriRecent();
         filtrerEtAfficher();
     }
 
@@ -704,6 +729,7 @@
 
             adminDashboard.style.display = 'flex';
             mettreAJourBoutonsFiltre();
+            mettreAJourBoutonTriRecent();
             await chargerStatistiquesConnexions();
         } catch (err) {
             console.error("Erreur vérification admin :", err);
@@ -867,6 +893,14 @@
                 }
                 if (b.count7d !== a.count7d) return b.count7d - a.count7d;
                 return (b.lastSeen || 0) - (a.lastSeen || 0);
+            }
+            if (sortBy === 'lastSeen') {
+                const aSeen = a.lastSeen || 0;
+                const bSeen = b.lastSeen || 0;
+                if (aSeen === 0 && bSeen === 0) return a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base' });
+                if (aSeen === 0) return 1;
+                if (bSeen === 0) return -1;
+                return bSeen - aSeen;
             }
             return (b[sortBy] || 0) - (a[sortBy] || 0);
         });
