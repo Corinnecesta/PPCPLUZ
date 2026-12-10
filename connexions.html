@@ -433,7 +433,7 @@
             <div class="legend-row" role="group" aria-label="Filtrer par niveau d'activité et trier">
                 <button type="button" id="filterBtnAll" class="legend-badge legend-all active-filter" onclick="basculerFiltreActivite('all')">Tous</button>
                 <button type="button" id="filterBtnGreen" class="legend-badge legend-green" onclick="basculerFiltreActivite('green')" title="Au moins 3 connexions sur 7 jours">🟢 ≥ 3/7j</button>
-                <button type="button" id="filterBtnOrange" class="legend-badge legend-orange" onclick="basculerFiltreActivite('orange')" title="1 à 2 connexions sur 7 jours ou connexion récente">🟠 1–2/7j</button>
+                <button type="button" id="filterBtnOrange" class="legend-badge legend-orange" onclick="basculerFiltreActivite('orange')" title="Connexion sur 7 jours ou activité modérée">🟠 /7j</button>
                 <button type="button" id="filterBtnRed" class="legend-badge legend-red" onclick="basculerFiltreActivite('red')" title="0 connexion sur 7 jours ou jamais connecté">🔴 0/7j</button>
                 <button type="button" id="sortBtnRecent" class="legend-badge legend-recent dimmed" onclick="basculerTriRecent()" title="Trier du plus récent au plus ancien">🕒 Récents</button>
             </div>
@@ -444,6 +444,7 @@
                 <input type="text" id="searchInput" class="search-input" placeholder="Rechercher un nom..." oninput="filtrerEtAfficher()">
                 <select id="sortSelect" class="sort-select" onchange="mettreAJourBoutonTriRecent(); filtrerEtAfficher();">
                     <option value="hierarchy">Rôle : Joueurs → Entraîneurs</option>
+                    <option value="mostConnected">Plus de connexions (Total → 30j → 7j)</option>
                     <option value="activity">Activité : Vert → Rouge</option>
                     <option value="lastSeen">Dernière visite (récent → ancien)</option>
                     <option value="count7d">Fréquence (7j)</option>
@@ -906,6 +907,13 @@
         });
 
         resultats.sort((a, b) => {
+            if (sortBy === 'mostConnected') {
+                if ((b.total || 0) !== (a.total || 0)) return (b.total || 0) - (a.total || 0);
+                if ((b.count30d || 0) !== (a.count30d || 0)) return (b.count30d || 0) - (a.count30d || 0);
+                if ((b.count7d || 0) !== (a.count7d || 0)) return (b.count7d || 0) - (a.count7d || 0);
+                if ((b.lastSeen || 0) !== (a.lastSeen || 0)) return (b.lastSeen || 0) - (a.lastSeen || 0);
+                return a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base' });
+            }
             if (sortBy === 'hierarchy') {
                 if (a.categoryRank !== b.categoryRank) {
                     return a.categoryRank - b.categoryRank;
