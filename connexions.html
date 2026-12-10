@@ -784,52 +784,64 @@
                     role: roleBrut,
                     categoryRank: obtenirRangCategorie(roleNorm, nomAffiche),
                     sessionCountDoc: Number(u.sessionCount || 0),
-                    lastSeenDoc: extraireTimestamp(u.lastSeen)
+                    lastSeenDoc: Math.max(
+                        extraireTimestamp(u.lastSeen),
+                        extraireTimestamp(u.lastNotificationUpdate),
+                        extraireTimestamp(u.lastLogin)
+                    )
                 });
             });
 
-            const logsParUid = {};
+            const logsParCle = {};
             let totalSessions7j = 0;
             let totalSessions30j = 0;
             const actifs7jSet = new Set();
 
             logsSnap.forEach((doc) => {
                 const d = doc.data();
-                const uid = d.uid || d.email || doc.id;
+                const uid = d.uid || "";
                 const logEmail = (d.email || "").trim().toLowerCase();
                 const logRoleNorm = normaliserRole(d.role);
 
                 if (
                     estRoleAdmin(logRoleNorm) ||
-                    adminUids.has(uid) ||
+                    (uid && adminUids.has(uid)) ||
                     (logEmail && adminEmails.has(logEmail))
                 ) {
                     return;
                 }
 
                 const ts = extraireTimestamp(d.createdAt);
-                if (!logsParUid[uid]) {
-                    logsParUid[uid] = { count7d: 0, count30d: 0, lastLogTs: 0 };
-                }
+                const cles = [uid, logEmail].filter(Boolean);
+                if (cles.length === 0) cles.push(doc.id);
 
-                if (ts >= ilYa30Jours) {
-                    logsParUid[uid].count30d++;
-                    totalSessions30j++;
-                }
+                cles.forEach((cle) => {
+                    if (!logsParCle[cle]) {
+                        logsParCle[cle] = { count7d: 0, count30d: 0, lastLogTs: 0 };
+                    }
+                    if (ts >= ilYa30Jours) logsParCle[cle].count30d++;
+                    if (ts >= ilYa7Jours) logsParCle[cle].count7d++;
+                    if (ts > logsParCle[cle].lastLogTs) logsParCle[cle].lastLogTs = ts;
+                });
+
+                const idUniqueSession = uid || logEmail || doc.id;
+                if (ts >= ilYa30Jours) totalSessions30j++;
                 if (ts >= ilYa7Jours) {
-                    logsParUid[uid].count7d++;
                     totalSessions7j++;
-                    actifs7jSet.add(uid);
-                }
-                if (ts > logsParUid[uid].lastLogTs) {
-                    logsParUid[uid].lastLogTs = ts;
+                    actifs7jSet.add(idUniqueSession);
                 }
             });
 
             const liste = nonAdmins.map((membre) => {
-                const statsLogs = logsParUid[membre.uid] || { count7d: 0, count30d: 0, lastLogTs: 0 };
-                const lastSeenTs = Math.max(membre.lastSeenDoc, statsLogs.lastLogTs);
-                const totalCumule = Math.max(membre.sessionCountDoc, statsLogs.count30d);
+                const statsUid = logsParCle[membre.uid] || { count7d: 0, count30d: 0, lastLogTs: 0 };
+                const statsEmail = (membre.email && logsParCle[membre.email]) || { count7d: 0, count30d: 0, lastLogTs: 0 };
+
+                const count7d = Math.max(statsUid.count7d, statsEmail.count7d);
+                const count30d = Math.max(statsUid.count30d, statsEmail.count30d);
+                const lastLogTs = Math.max(statsUid.lastLogTs, statsEmail.lastLogTs);
+
+                const lastSeenTs = Math.max(membre.lastSeenDoc, lastLogTs);
+                const totalCumule = Math.max(membre.sessionCountDoc, count30d, lastSeenTs > 0 ? 1 : 0);
 
                 if (lastSeenTs >= ilYa7Jours) {
                     actifs7jSet.add(membre.uid);
@@ -841,8 +853,8 @@
                     email: membre.email,
                     role: membre.role,
                     categoryRank: membre.categoryRank,
-                    count7d: statsLogs.count7d,
-                    count30d: statsLogs.count30d,
+                    count7d,
+                    count30d,
                     total: totalCumule,
                     lastSeen: lastSeenTs
                 };
