@@ -527,6 +527,7 @@
     const auth = firebase.auth();
     const db = firebase.firestore();
 
+    const DELAI_SESSION_MS = 15 * 60 * 1000; // Même délai que accueil.html pour éviter tout doublon
     const errorAlert = document.getElementById('errorAlert');
 
     function afficherErreur(msg) {
@@ -583,32 +584,6 @@
         }
     }
 
-    async function enregistrerConnexion(user, userData, poleFinal) {
-        if (!user || !user.uid) return;
-        try {
-            const maintenant = firebase.firestore.FieldValue.serverTimestamp();
-            const nomComplet = [userData.prenom, userData.nom].filter(Boolean).join(' ').trim() || userData.nom || user.email || "";
-
-            await Promise.all([
-                db.collection("users").doc(user.uid).set({
-                    lastSeen: maintenant,
-                    sessionCount: firebase.firestore.FieldValue.increment(1),
-                    email: user.email || ""
-                }, { merge: true }),
-                db.collection("connexions").add({
-                    uid: user.uid,
-                    email: user.email || "",
-                    nom: nomComplet,
-                    role: userData.role || "joueur",
-                    pole: poleFinal || "seniors",
-                    createdAt: maintenant
-                })
-            ]);
-        } catch (err) {
-            console.error("Erreur lors de l'enregistrement de la connexion :", err);
-        }
-    }
-
     // --- RÔLES AUTORISÉS SUR L'ESPACE JEUNES : ADMIN, ENTRAINEUR, ENTRAINEURPLUS ---
     const ROLES_JEUNES_AUTORISES = [
         'admin',
@@ -627,7 +602,54 @@
             .replace(/[\u0300-\u036f]/g, '')
             .trim();
 
+    const estRoleAdmin = (role) => {
+        const r = normaliserRole(role);
+        return r === 'admin' || r === 'administrateur';
+    };
+
     const estRoleStaffJeunes = (role) => ROLES_JEUNES_AUTORISES.includes(normaliserRole(role));
+
+    async function enregistrerConnexionSession(user, userData, poleFinal) {
+        if (!user || !user.uid) return;
+
+        const email = user.email || "";
+        const role = (userData && userData.role) || "joueur";
+
+        if (estRoleAdmin(role)) return;
+
+        // Même clé et même délai que accueil.html : empêche toute double écriture lors de la redirection
+        const cle = `cesta_last_session_log_${user.uid}`;
+        const maintenant = Date.now();
+        if (maintenant - Number(localStorage.getItem(cle) || 0) < DELAI_SESSION_MS) return;
+
+        localStorage.setItem(cle, String(maintenant));
+
+        try {
+            const nomComplet = [userData && userData.prenom, userData && userData.nom]
+                .filter(Boolean)
+                .join(' ')
+                .trim() || (userData && userData.nom) || email;
+
+            await Promise.all([
+                db.collection("users").doc(user.uid).set({
+                    email,
+                    role,
+                    lastSeen: firebase.firestore.FieldValue.serverTimestamp(),
+                    sessionCount: firebase.firestore.FieldValue.increment(1)
+                }, { merge: true }),
+                db.collection("connexions").add({
+                    uid: user.uid,
+                    email,
+                    nom: nomComplet,
+                    role,
+                    pole: poleFinal || "seniors",
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                })
+            ]);
+        } catch (err) {
+            console.error("Erreur lors de l'enregistrement de la connexion :", err);
+        }
+    }
 
     function normaliserCategoriePole(valeur) {
         const v = String(valeur || '')
@@ -765,7 +787,7 @@
             localStorage.setItem('cesta_user_name', userData.nom || saisie);
 
             await synchroniserJetonFCM(user.uid, user.email);
-            await enregistrerConnexion(user, userData, poleFinal);
+            await enregistrerConnexionSession(user, userData, poleFinal);
 
             window.location.href = (poleFinal === 'jeunes') ? "jeunes-accueil.html" : "accueil.html";
 
