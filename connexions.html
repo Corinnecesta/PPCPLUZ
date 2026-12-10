@@ -251,7 +251,7 @@
         /* Onglets de tri */
         .sort-row {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(3, 1fr);
             gap: 4px;
         }
         .sort-tab {
@@ -265,7 +265,7 @@
             background: rgba(0, 242, 254, 0.12);
             color: var(--accent-color);
             font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 0.64rem;
+            font-size: 0.68rem;
             font-weight: 600;
             cursor: pointer;
             white-space: nowrap;
@@ -504,10 +504,12 @@
             </div>
 
             <div class="sort-row" role="tablist" aria-label="Trier la liste">
-                <button type="button" role="tab" id="sortTab-total" class="sort-tab active-sort" onclick="choisirTri('total')" title="Du plus grand nombre de connexions au moins">🏆 Total</button>
-                <button type="button" role="tab" id="sortTab-lastSeen" class="sort-tab" onclick="choisirTri('lastSeen')" title="De la connexion la plus récente à la plus ancienne">🕒 Récents</button>
+                <button type="button" role="tab" id="sortTab-total" class="sort-tab active-sort" onclick="choisirTri('total')" title="Du plus connecté au moins connecté (total des connexions)">🏆 Total</button>
+                <button type="button" role="tab" id="sortTab-lastSeen" class="sort-tab" onclick="choisirTri('lastSeen')" title="Tous les membres, de la connexion la plus récente à la plus ancienne">🕒 Récents</button>
+                <button type="button" role="tab" id="sortTab-activity" class="sort-tab" onclick="choisirTri('activity')" title="Tous les membres, du mieux au moins bien (3 visites et plus en tête)">🚦 Activité</button>
                 <button type="button" role="tab" id="sortTab-count7d" class="sort-tab" onclick="choisirTri('count7d')" title="Nombre de connexions sur 7 jours">📅 7 jours</button>
                 <button type="button" role="tab" id="sortTab-count30d" class="sort-tab" onclick="choisirTri('count30d')" title="Nombre de connexions sur 30 jours">🗓️ 30 jours</button>
+                <button type="button" role="tab" id="sortTab-hierarchy" class="sort-tab" onclick="choisirTri('hierarchy')" title="Joueurs puis entraîneurs">👥 Rôle</button>
             </div>
 
             <div class="user-list" id="usersStatsList">
@@ -799,7 +801,7 @@
     }
 
     function mettreAJourOngletsTri() {
-        ['total', 'lastSeen', 'count7d', 'count30d'].forEach((cle) => {
+        ['total', 'lastSeen', 'activity', 'count7d', 'count30d', 'hierarchy'].forEach((cle) => {
             const tab = document.getElementById('sortTab-' + cle);
             if (!tab) return;
             const actif = (triActif === cle);
@@ -1051,6 +1053,19 @@
                 return bSeen - aSeen;
             }
 
+            if (sortBy === 'hierarchy') {
+                if (a.categoryRank !== b.categoryRank) return a.categoryRank - b.categoryRank;
+                return parNom(a, b);
+            }
+
+            if (sortBy === 'activity') {
+                // Du mieux au moins bien : vert (3 visites et + sur 7 j) -> orange -> rouge
+                if (a.activity.rank !== b.activity.rank) return a.activity.rank - b.activity.rank;
+                const diff = (b.count7d - a.count7d) || (b.count30d - a.count30d) ||
+                             (b.total - a.total) || ((b.lastSeen || 0) - (a.lastSeen || 0));
+                return diff || parNom(a, b);
+            }
+
             // Ordre des critères selon l'onglet choisi (du plus grand au plus petit)
             const criteres = {
                 total:    ['total', 'count30d', 'count7d', 'lastSeen'],
@@ -1095,6 +1110,7 @@
 
 </body>
 </html>
+
 
 
 
