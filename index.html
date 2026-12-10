@@ -583,6 +583,32 @@
         }
     }
 
+    async function enregistrerConnexion(user, userData, poleFinal) {
+        if (!user || !user.uid) return;
+        try {
+            const maintenant = firebase.firestore.FieldValue.serverTimestamp();
+            const nomComplet = [userData.prenom, userData.nom].filter(Boolean).join(' ').trim() || userData.nom || user.email || "";
+
+            await Promise.all([
+                db.collection("users").doc(user.uid).set({
+                    lastSeen: maintenant,
+                    sessionCount: firebase.firestore.FieldValue.increment(1),
+                    email: user.email || ""
+                }, { merge: true }),
+                db.collection("connexions").add({
+                    uid: user.uid,
+                    email: user.email || "",
+                    nom: nomComplet,
+                    role: userData.role || "joueur",
+                    pole: poleFinal || "seniors",
+                    createdAt: maintenant
+                })
+            ]);
+        } catch (err) {
+            console.error("Erreur lors de l'enregistrement de la connexion :", err);
+        }
+    }
+
     // --- RÔLES AUTORISÉS SUR L'ESPACE JEUNES : ADMIN, ENTRAINEUR, ENTRAINEURPLUS ---
     const ROLES_JEUNES_AUTORISES = [
         'admin',
@@ -739,6 +765,7 @@
             localStorage.setItem('cesta_user_name', userData.nom || saisie);
 
             await synchroniserJetonFCM(user.uid, user.email);
+            await enregistrerConnexion(user, userData, poleFinal);
 
             window.location.href = (poleFinal === 'jeunes') ? "jeunes-accueil.html" : "accueil.html";
 
