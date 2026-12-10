@@ -223,6 +223,61 @@
             gap: 6px;
         }
 
+        /* Onglets de pôle */
+        .pole-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+        .pole-tab {
+            padding: 7px 4px;
+            border-radius: 10px;
+            border: 1px solid var(--card-border);
+            background: var(--btn-gradient);
+            color: var(--text-muted);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .pole-tab.active-pole {
+            background: var(--btn-hover-gradient);
+            border-color: var(--accent-color);
+            color: var(--container-text);
+            box-shadow: 0 0 0 2px var(--accent-color);
+        }
+
+        /* Onglets de tri */
+        .sort-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 4px;
+        }
+        .sort-tab {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            padding: 5px 2px;
+            border-radius: 999px;
+            border: 1px solid var(--accent-color);
+            background: rgba(0, 242, 254, 0.12);
+            color: var(--accent-color);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.64rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            opacity: 0.55;
+            transition: transform 0.12s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+        }
+        .sort-tab:hover { transform: translateY(-1px); }
+        .sort-tab.active-sort {
+            opacity: 1;
+            box-shadow: 0 0 0 2px var(--container-text);
+        }
+
         .search-input, .sort-select {
             padding: 7px 10px;
             border-radius: 9px;
@@ -415,6 +470,11 @@
                 <button type="button" class="refresh-btn" onclick="chargerStatistiquesConnexions()">🔄 Actualiser</button>
             </div>
 
+            <div class="pole-row" role="tablist" aria-label="Choisir le pôle">
+                <button type="button" role="tab" id="poleTab-seniors" class="pole-tab active-pole" onclick="choisirPole('seniors')">🏐 Pôle Seniors</button>
+                <button type="button" role="tab" id="poleTab-jeunes" class="pole-tab" onclick="choisirPole('jeunes')">🌱 Pôle Jeunes</button>
+            </div>
+
             <div class="kpi-grid">
                 <div class="kpi-box">
                     <div class="kpi-value" id="kpiActifs7j">-</div>
@@ -430,27 +490,24 @@
                 </div>
             </div>
 
-            <div class="legend-row" role="group" aria-label="Filtrer par niveau d'activité et trier">
+            <div class="legend-row" role="group" aria-label="Filtrer par niveau d'activité">
                 <button type="button" id="filterBtnAll" class="legend-badge legend-all active-filter" onclick="basculerFiltreActivite('all')">Tous</button>
                 <button type="button" id="filterBtnGreen" class="legend-badge legend-green" onclick="basculerFiltreActivite('green')" title="Au moins 3 connexions sur 7 jours">🟢 ≥ 3/7j</button>
                 <button type="button" id="filterBtnOrange" class="legend-badge legend-orange" onclick="basculerFiltreActivite('orange')" title="Connexion sur 7 jours ou activité modérée">🟠 /7j</button>
                 <button type="button" id="filterBtnRed" class="legend-badge legend-red" onclick="basculerFiltreActivite('red')" title="0 connexion sur 7 jours ou jamais connecté">🔴 0/7j</button>
-                <button type="button" id="sortBtnRecent" class="legend-badge legend-recent dimmed" onclick="basculerTriRecent()" title="Trier du plus récent au plus ancien">🕒 Récents</button>
             </div>
         </div>
 
         <div class="card-block">
             <div class="filter-row">
                 <input type="text" id="searchInput" class="search-input" placeholder="Rechercher un nom..." oninput="filtrerEtAfficher()">
-                <select id="sortSelect" class="sort-select" onchange="mettreAJourBoutonTriRecent(); filtrerEtAfficher();">
-                    <option value="hierarchy">Rôle : Joueurs → Entraîneurs</option>
-                    <option value="mostConnected">Plus de connexions (Total → 30j → 7j)</option>
-                    <option value="activity">Activité : Vert → Rouge</option>
-                    <option value="lastSeen">Dernière visite (récent → ancien)</option>
-                    <option value="count7d">Fréquence (7j)</option>
-                    <option value="count30d">Fréquence (30j)</option>
-                    <option value="total">Total cumulé</option>
-                </select>
+            </div>
+
+            <div class="sort-row" role="tablist" aria-label="Trier la liste">
+                <button type="button" role="tab" id="sortTab-total" class="sort-tab active-sort" onclick="choisirTri('total')" title="Du plus grand nombre de connexions au moins">🏆 Total</button>
+                <button type="button" role="tab" id="sortTab-lastSeen" class="sort-tab" onclick="choisirTri('lastSeen')" title="De la connexion la plus récente à la plus ancienne">🕒 Récents</button>
+                <button type="button" role="tab" id="sortTab-count7d" class="sort-tab" onclick="choisirTri('count7d')" title="Nombre de connexions sur 7 jours">📅 7 jours</button>
+                <button type="button" role="tab" id="sortTab-count30d" class="sort-tab" onclick="choisirTri('count30d')" title="Nombre de connexions sur 30 jours">🗓️ 30 jours</button>
             </div>
 
             <div class="user-list" id="usersStatsList">
@@ -558,7 +615,8 @@
             if (s) {
                 return {
                     nom: `${s.prenom || ''} ${s.nom || ''}`.trim(),
-                    role: s.role || 'entraineur'
+                    role: s.role || 'entraineur',
+                    raw: s
                 };
             }
         }
@@ -592,7 +650,8 @@
             if (j) {
                 return {
                     nom: `${j.prenom || ''} ${j.nom || ''}`.trim(),
-                    role: j.role || 'joueur'
+                    role: j.role || 'joueur',
+                    raw: j
                 };
             }
         }
@@ -674,14 +733,85 @@
         });
     }
 
-    function mettreAJourBoutonTriRecent() {
-        const btnRecent = document.getElementById('sortBtnRecent');
-        const sortSelect = document.getElementById('sortSelect');
-        if (!btnRecent || !sortSelect) return;
+    let triActif = 'total';
 
-        const estRecent = (sortSelect.value === 'lastSeen');
-        btnRecent.classList.toggle('active-filter', estRecent);
-        btnRecent.classList.toggle('dimmed', !estRecent);
+    // ---- Pôles Seniors / Jeunes ----
+    // Noms de champ possibles dans Firestore (comparés sans accents ni majuscules).
+    // Si votre champ s'appelle autrement, ajoutez son nom dans cette liste.
+    const CHAMPS_POLE = ['pole', 'categorie', 'category', 'equipe', 'groupe', 'section', 'espace', 'jeune', 'jeunes', 'estjeune', 'isyoung', 'young', 'age'];
+    const CLE_POLE_ACTIF = 'cesta_connexions_pole';
+    let poleActif = 'seniors';
+    try {
+        const poleSauve = localStorage.getItem(CLE_POLE_ACTIF);
+        if (poleSauve === 'seniors' || poleSauve === 'jeunes') poleActif = poleSauve;
+    } catch (e) {}
+
+    // Renvoie 'jeunes', 'seniors' ou null si on ne sait pas
+    function lirePole(obj) {
+        if (!obj || typeof obj !== 'object') return null;
+        for (const [cle, val] of Object.entries(obj)) {
+            if (!CHAMPS_POLE.includes(normaliserTexte(cle))) continue;
+            if (typeof val === 'boolean') return val ? 'jeunes' : 'seniors';
+            const v = normaliserTexte(val);
+            if (!v) continue;
+            if (v.includes('senior')) return 'seniors';
+            if (v.includes('jeune') || v.includes('cadet') || v.includes('minime') ||
+                v.includes('benjamin') || v.includes('poussin') || /^u\d{1,2}/.test(v)) return 'jeunes';
+        }
+        return null;
+    }
+
+    function choisirPole(pole) {
+        poleActif = pole;
+        try { localStorage.setItem(CLE_POLE_ACTIF, pole); } catch (e) {}
+        mettreAJourOngletsPole();
+        filtrerEtAfficher();
+    }
+
+    function mettreAJourOngletsPole() {
+        ['seniors', 'jeunes'].forEach((cle) => {
+            const tab = document.getElementById('poleTab-' + cle);
+            if (!tab) return;
+            const actif = (poleActif === cle);
+            tab.classList.toggle('active-pole', actif);
+            tab.setAttribute('aria-selected', actif ? 'true' : 'false');
+        });
+    }
+
+    function appartientAuPole(m) {
+        return m.pole === 'both' || m.pole === poleActif;
+    }
+
+    function mettreAJourKpis() {
+        const poleSeul = (pole) => statistiquesUtilisateurs.filter(m => m.pole === 'both' || m.pole === pole);
+        const membres = poleSeul(poleActif);
+        const ilYa7Jours = Date.now() - (7 * 24 * 60 * 60 * 1000);
+
+        document.getElementById('kpiActifs7j').textContent =
+            membres.filter(m => m.count7d > 0 || m.lastSeen >= ilYa7Jours).length;
+        document.getElementById('kpiSessions7j').textContent =
+            membres.reduce((t, m) => t + m.count7d, 0);
+        document.getElementById('kpiSessions30j').textContent =
+            membres.reduce((t, m) => t + m.count30d, 0);
+
+        document.getElementById('poleTab-seniors').textContent = `🏐 Pôle Seniors (${poleSeul('seniors').length})`;
+        document.getElementById('poleTab-jeunes').textContent = `🌱 Pôle Jeunes (${poleSeul('jeunes').length})`;
+    }
+
+    function mettreAJourOngletsTri() {
+        ['total', 'lastSeen', 'count7d', 'count30d'].forEach((cle) => {
+            const tab = document.getElementById('sortTab-' + cle);
+            if (!tab) return;
+            const actif = (triActif === cle);
+            tab.classList.toggle('active-sort', actif);
+            tab.setAttribute('aria-selected', actif ? 'true' : 'false');
+        });
+    }
+
+    function choisirTri(cle) {
+        triActif = cle;
+        mettreAJourOngletsTri();
+        filtrerEtAfficher();
     }
 
     function basculerFiltreActivite(couleur) {
@@ -691,15 +821,6 @@
             filtreActiviteActif = (filtreActiviteActif === couleur) ? 'all' : couleur;
         }
         mettreAJourBoutonsFiltre();
-        filtrerEtAfficher();
-    }
-
-    function basculerTriRecent() {
-        const sortSelect = document.getElementById('sortSelect');
-        if (!sortSelect) return;
-
-        sortSelect.value = (sortSelect.value === 'lastSeen') ? 'hierarchy' : 'lastSeen';
-        mettreAJourBoutonTriRecent();
         filtrerEtAfficher();
     }
 
@@ -730,7 +851,8 @@
 
             adminDashboard.style.display = 'flex';
             mettreAJourBoutonsFiltre();
-            mettreAJourBoutonTriRecent();
+            mettreAJourOngletsTri();
+            mettreAJourOngletsPole();
             await chargerStatistiquesConnexions();
         } catch (err) {
             console.error("Erreur vérification admin :", err);
@@ -778,12 +900,23 @@
                     email ||
                     "Utilisateur";
 
+                const categoryRank = obtenirRangCategorie(roleNorm, nomAffiche);
+                let pole = 'both'; // entraîneurs, staff : présents dans les deux pôles
+                if (categoryRank === 1) {
+                    pole = lirePole(u) || lirePole(infosLocales && infosLocales.raw);
+                    if (!pole) {
+                        console.warn("Pôle inconnu (classé en Seniors par défaut) :", nomAffiche, u);
+                        pole = 'seniors';
+                    }
+                }
+
                 nonAdmins.push({
                     uid: doc.id,
+                    pole,
                     nom: nomAffiche,
                     email,
                     role: roleBrut,
-                    categoryRank: obtenirRangCategorie(roleNorm, nomAffiche),
+                    categoryRank,
                     sessionCountDoc: Number(u.sessionCount || 0),
                     lastSeenDoc: Math.max(
                         extraireTimestamp(u.lastSeen),
@@ -863,6 +996,7 @@
 
                 const obj = {
                     uid: membre.uid,
+                    pole: membre.pole,
                     nom: membre.nom,
                     email: membre.email,
                     role: membre.role,
@@ -876,10 +1010,6 @@
                 return obj;
             });
 
-            document.getElementById('kpiActifs7j').textContent = actifs7jSet.size;
-            document.getElementById('kpiSessions7j').textContent = totalSessions7j;
-            document.getElementById('kpiSessions30j').textContent = totalSessions30j;
-
             statistiquesUtilisateurs = liste;
             filtrerEtAfficher();
         } catch (err) {
@@ -890,10 +1020,13 @@
 
     function filtrerEtAfficher() {
         const query = (document.getElementById('searchInput').value || '').toLowerCase().trim();
-        const sortBy = document.getElementById('sortSelect').value;
+        const sortBy = triActif;
         const listEl = document.getElementById('usersStatsList');
 
+        mettreAJourKpis();
+
         let resultats = statistiquesUtilisateurs.filter((item) => {
+            if (!appartientAuPole(item)) return false;
             const correspondRecherche =
                 item.nom.toLowerCase().includes(query) ||
                 item.email.toLowerCase().includes(query) ||
@@ -906,36 +1039,30 @@
             return correspondRecherche && correspondCouleur;
         });
 
+        const parNom = (a, b) => a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base' });
+
         resultats.sort((a, b) => {
-            if (sortBy === 'mostConnected') {
-                if ((b.total || 0) !== (a.total || 0)) return (b.total || 0) - (a.total || 0);
-                if ((b.count30d || 0) !== (a.count30d || 0)) return (b.count30d || 0) - (a.count30d || 0);
-                if ((b.count7d || 0) !== (a.count7d || 0)) return (b.count7d || 0) - (a.count7d || 0);
-                if ((b.lastSeen || 0) !== (a.lastSeen || 0)) return (b.lastSeen || 0) - (a.lastSeen || 0);
-                return a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base' });
-            }
-            if (sortBy === 'hierarchy') {
-                if (a.categoryRank !== b.categoryRank) {
-                    return a.categoryRank - b.categoryRank;
-                }
-                return a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base' });
-            }
-            if (sortBy === 'activity') {
-                if (a.activity.rank !== b.activity.rank) {
-                    return a.activity.rank - b.activity.rank;
-                }
-                if (b.count7d !== a.count7d) return b.count7d - a.count7d;
-                return (b.lastSeen || 0) - (a.lastSeen || 0);
-            }
             if (sortBy === 'lastSeen') {
                 const aSeen = a.lastSeen || 0;
                 const bSeen = b.lastSeen || 0;
-                if (aSeen === 0 && bSeen === 0) return a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base' });
+                if (aSeen === 0 && bSeen === 0) return parNom(a, b);
                 if (aSeen === 0) return 1;
                 if (bSeen === 0) return -1;
                 return bSeen - aSeen;
             }
-            return (b[sortBy] || 0) - (a[sortBy] || 0);
+
+            // Ordre des critères selon l'onglet choisi (du plus grand au plus petit)
+            const criteres = {
+                total:    ['total', 'count30d', 'count7d', 'lastSeen'],
+                count7d:  ['count7d', 'count30d', 'total', 'lastSeen'],
+                count30d: ['count30d', 'count7d', 'total', 'lastSeen']
+            }[sortBy] || ['total', 'count30d', 'count7d', 'lastSeen'];
+
+            for (const c of criteres) {
+                const diff = (b[c] || 0) - (a[c] || 0);
+                if (diff !== 0) return diff;
+            }
+            return parNom(a, b);
         });
 
         if (resultats.length === 0) {
@@ -968,4 +1095,6 @@
 
 </body>
 </html>
+
+
 
