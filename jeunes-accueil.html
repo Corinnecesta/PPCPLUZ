@@ -451,6 +451,8 @@
     const db = firebase.firestore();
     const auth = firebase.auth();
 
+    const DELAI_SESSION_MS = 15 * 60 * 1000;
+
     const ROLES_STAFF = [
         'admin',
         'administrateur',
@@ -469,8 +471,54 @@
             .trim();
     }
 
+    function estRoleAdmin(role) {
+        const r = normaliserTexte(role);
+        return r === 'admin' || r === 'administrateur';
+    }
+
     function estRoleStaff(role) {
         return ROLES_STAFF.includes(normaliserTexte(role));
+    }
+
+    async function enregistrerConnexionSession(user, userData = {}) {
+        if (!user || !user.uid) return;
+
+        const email = user.email || localStorage.getItem('cesta_user_email') || '';
+        const role = userData.role || localStorage.getItem('cesta_user_role') || 'joueur';
+
+        if (estRoleAdmin(role)) return;
+
+        const cle = `cesta_last_session_log_${user.uid}`;
+        const maintenant = Date.now();
+        if (maintenant - Number(localStorage.getItem(cle) || 0) < DELAI_SESSION_MS) return;
+
+        localStorage.setItem(cle, String(maintenant));
+
+        try {
+            const nomComplet = [userData.prenom, userData.nom]
+                .filter(Boolean)
+                .join(' ')
+                .trim() || userData.nom || email;
+
+            await Promise.all([
+                db.collection('users').doc(user.uid).set({
+                    email,
+                    role,
+                    lastSeen: firebase.firestore.FieldValue.serverTimestamp(),
+                    sessionCount: firebase.firestore.FieldValue.increment(1)
+                }, { merge: true }),
+                db.collection('connexions').add({
+                    uid: user.uid,
+                    email,
+                    nom: nomComplet,
+                    role,
+                    pole: 'jeunes',
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                })
+            ]);
+        } catch (err) {
+            console.error('Erreur enregistrement session jeunes :', err);
+        }
     }
 
     function appliquerVisibiliteSeniors(role) {
@@ -518,6 +566,7 @@
             }
             if (!verifierAccesJeunes(data)) return;
             localStorage.setItem('cesta_pole', 'jeunes');
+            await enregistrerConnexionSession(user, data);
         } catch (err) {
             console.error('Erreur vérification accès jeunes :', err);
             verifierAccesJeunes({});
@@ -559,5 +608,3 @@
 
 </body>
 </html>
-
-
