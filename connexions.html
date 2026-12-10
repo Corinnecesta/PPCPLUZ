@@ -836,14 +836,24 @@
                 const statsUid = logsParCle[membre.uid] || { count7d: 0, count30d: 0, lastLogTs: 0 };
                 const statsEmail = (membre.email && logsParCle[membre.email]) || { count7d: 0, count30d: 0, lastLogTs: 0 };
 
-                const count7d = Math.max(statsUid.count7d, statsEmail.count7d);
-                const count30d = Math.max(statsUid.count30d, statsEmail.count30d);
+                let count7d = Math.max(statsUid.count7d, statsEmail.count7d);
+                let count30d = Math.max(statsUid.count30d, statsEmail.count30d);
                 const lastLogTs = Math.max(statsUid.lastLogTs, statsEmail.lastLogTs);
 
                 const lastSeenTs = Math.max(membre.lastSeenDoc, lastLogTs);
+
+                if (count30d === 0 && lastSeenTs >= ilYa30Jours) {
+                    count30d = 1;
+                    totalSessions30j++;
+                }
+                if (count7d === 0 && lastSeenTs >= ilYa7Jours) {
+                    count7d = 1;
+                    totalSessions7j++;
+                }
+
                 const totalCumule = Math.max(membre.sessionCountDoc, count30d, lastSeenTs > 0 ? 1 : 0);
 
-                if (lastSeenTs >= ilYa7Jours) {
+                if (count7d > 0 || lastSeenTs >= ilYa7Jours) {
                     actifs7jSet.add(membre.uid);
                 }
 
