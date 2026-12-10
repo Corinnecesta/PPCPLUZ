@@ -749,7 +749,7 @@
         try {
             const [usersSnap, logsSnap] = await Promise.all([
                 db.collection("users").get(),
-                db.collection("connexions").where("createdAt", ">=", new Date(ilYa30Jours)).get()
+                db.collection("connexions").get()
             ]);
 
             const adminUids = new Set();
@@ -812,6 +812,9 @@
                 }
 
                 const ts = extraireTimestamp(d.createdAt);
+                const dans30j = ts >= ilYa30Jours;
+                const dans7j = ts >= ilYa7Jours;
+
                 const cles = [uid, logEmail].filter(Boolean);
                 if (cles.length === 0) cles.push(doc.id);
 
@@ -819,14 +822,14 @@
                     if (!logsParCle[cle]) {
                         logsParCle[cle] = { count7d: 0, count30d: 0, lastLogTs: 0 };
                     }
-                    if (ts >= ilYa30Jours) logsParCle[cle].count30d++;
-                    if (ts >= ilYa7Jours) logsParCle[cle].count7d++;
+                    if (dans30j) logsParCle[cle].count30d++;
+                    if (dans7j) logsParCle[cle].count7d++;
                     if (ts > logsParCle[cle].lastLogTs) logsParCle[cle].lastLogTs = ts;
                 });
 
                 const idUniqueSession = uid || logEmail || doc.id;
-                if (ts >= ilYa30Jours) totalSessions30j++;
-                if (ts >= ilYa7Jours) {
+                if (dans30j) totalSessions30j++;
+                if (dans7j) {
                     totalSessions7j++;
                     actifs7jSet.add(idUniqueSession);
                 }
@@ -957,3 +960,4 @@
 
 </body>
 </html>
+
