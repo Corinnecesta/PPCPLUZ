@@ -454,9 +454,9 @@
     const DELAI_SESSION_MS = 15 * 60 * 1000;
 
     const ROLES_STAFF = [
-        'admi',
         'admin',
         'administrateur',
+        'admi',
         'entraineur',
         'entraineurs',
         'entraineurplus',
@@ -470,26 +470,30 @@
     ];
 
     const ROLES_JEUNES_AUTORISES = [
-        'jeune',
         'jeunes',
+        'jeune',
         'jeunesjoueur',
         'jeunesjoueurs',
         'jeunes-joueurs',
         'jeunes_joueurs',
         'joueurjeune',
         'joueursjeunes',
-        'entraineurjeune',
         'entraineurjeunes',
-        'entraineursjeune',
+        'entraineurjeune',
         'entraineursjeunes',
-        'antraineurjeune',
+        'entraineursjeune',
+        'entraineur-jeunes',
+        'entraineur_jeunes',
+        'entraineurs-jeunes',
+        'entraineurs_jeunes',
         'antraineurjeunes',
-        'antraineursjeune',
+        'antraineurjeune',
         'antraineursjeunes',
-        'coachjeune',
+        'antraineursjeune',
         'coachjeunes',
-        'coachsjeune',
-        'coachsjeunes'
+        'coachjeune',
+        'coachsjeunes',
+        'coachsjeune'
     ];
 
     function normaliserTexte(val) {
@@ -507,7 +511,7 @@
 
     function estRoleAdmin(role) {
         const r = normaliserTexte(role);
-        return r === 'admi' || r === 'admin' || r === 'administrateur';
+        return r === 'admin' || r === 'administrateur' || r === 'admi';
     }
 
     function estRoleStaff(role) {
