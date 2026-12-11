@@ -56,6 +56,7 @@
         }
 
         body { 
+            visibility: hidden;
             font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; 
             background: var(--bg-gradient); 
             background-attachment: fixed;
@@ -540,6 +541,56 @@
         .lb-next { right: 10px; top: 50%; transform: translateY(-50%); }
         .lb-count { position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); color: #cbd5e1; font-size: 0.8rem; }
     </style>
+
+    <script>
+        (function () {
+            function normaliserRoleGuard(role) {
+                return String(role || '')
+                    .toLowerCase()
+                    .normalize("NFD")
+                    .replace(/[\u0300-\u036f]/g, "")
+                    .replace(/\+/g, 'plus')
+                    .replace(/[\s_-]+/g, '')
+                    .trim();
+            }
+
+            function estBloqueJeunes(role, extraObj) {
+                const rolesBloques = [
+                    'jeune',
+                    'jeunes',
+                    'joueurjeune',
+                    'joueursjeunes',
+                    'entraineurjeune',
+                    'entraineursjeunes',
+                    'coachjeune',
+                    'coachsjeunes'
+                ];
+                const candidats = [
+                    role,
+                    extraObj && extraObj.role,
+                    extraObj && extraObj.categorie,
+                    extraObj && extraObj.pole
+                ];
+                return candidats.some((val) => rolesBloques.includes(normaliserRoleGuard(val)));
+            }
+
+            window.redirigerSiJeunes = function(role, extraObj) {
+                if (estBloqueJeunes(role, extraObj)) {
+                    window.location.replace('jeunes-accueil.html');
+                    return true;
+                }
+                return false;
+            };
+
+            const params = new URLSearchParams(window.location.search);
+            const roleInitial = params.get('role') || localStorage.getItem('cesta_user_role') || '';
+            if (!window.redirigerSiJeunes(roleInitial)) {
+                document.addEventListener('DOMContentLoaded', function () {
+                    document.body.style.visibility = 'visible';
+                });
+            }
+        })();
+    </script>
 </head>
 <body>
 
@@ -710,7 +761,7 @@
         <div>Copyright (c) 2026 Corinne Elissalde — Pôle Performance (PPCPLUZ).</div>
         <div>Tous droits réservés.</div>
         <div>Reproduction, copie ou diffusion interdites sans autorisation écrite.</div>
-        <div><a href="Mentions-legales.html" class="legal-link-footer">Conditions d'utilisation & Mentions légales</a></div>
+        <div><a href="Mentions-legales.html" class="legal-link-footer">Conditions d'utilisation &amp; Mentions légales</a></div>
     </footer>
 </div>
 
@@ -939,6 +990,11 @@
     }
 
     function appliquerDroitsAcces(userDocData = null) {
+        if (window.redirigerSiJeunes && window.redirigerSiJeunes(localStorage.getItem('cesta_user_role'), userDocData)) {
+            return;
+        }
+        document.body.style.visibility = 'visible';
+
         const roleNormalise = normaliserRole(localStorage.getItem('cesta_user_role') || '');
         const userEmail = (localStorage.getItem('cesta_user_email') || '').toLowerCase();
 
@@ -1028,6 +1084,9 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
+        if (window.redirigerSiJeunes && window.redirigerSiJeunes(localStorage.getItem('cesta_user_role'))) {
+            return;
+        }
         effacerBadgeApplication();
         appliquerDroitsAcces();
         verifierAnniversaires();
@@ -1068,9 +1127,15 @@
                     roleFirestore = docData.role;
                     localStorage.setItem('cesta_user_role', docData.role);
                 }
+                if (window.redirigerSiJeunes && window.redirigerSiJeunes(roleFirestore || localStorage.getItem('cesta_user_role'), docData)) {
+                    return;
+                }
                 estAdmin = estRoleAdmin(roleFirestore || localStorage.getItem('cesta_user_role'));
                 appliquerDroitsAcces(docData);
             } catch (e) {
+                if (window.redirigerSiJeunes && window.redirigerSiJeunes(localStorage.getItem('cesta_user_role'))) {
+                    return;
+                }
                 estAdmin = estRoleAdmin(localStorage.getItem('cesta_user_role'));
                 appliquerDroitsAcces();
             }
@@ -1494,12 +1559,3 @@
 
 </body>
 </html>
-
-
-
-
-
-
-
-
-

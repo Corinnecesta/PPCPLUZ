@@ -1453,12 +1453,13 @@
 
                     joueursSnap.forEach((snapItem) => {
                         const data = snapItem.data();
-                        const docId = snapItem.id.toLowerCase();
-                        const paramId = playerId.toLowerCase();
-                        const nomJoueur = (data.nom || "").toLowerCase();
-                        const prenomJoueur = (data.prenom || "").toLowerCase();
+                        const docId = normaliserTexte(snapItem.id);
+                        const paramId = normaliserTexte(playerId);
+                        const nomJoueur = normaliserTexte(data.nom);
+                        const prenomJoueur = normaliserTexte(data.prenom);
+                        const nomComplet = `${prenomJoueur} ${nomJoueur}`.trim();
 
-                        if (docId === paramId || nomJoueur.includes(paramId) || prenomJoueur.includes(paramId)) {
+                        if (docId === paramId || nomComplet === paramId || nomJoueur === paramId || prenomJoueur === paramId) {
                             joueurTrouve = { id: snapItem.id, ...data };
                         }
                     });
@@ -1466,7 +1467,7 @@
                     if (joueurTrouve) {
                         joueur = joueurTrouve;
                     } else if (typeof joueursData !== 'undefined') {
-                        joueur = joueursData.find(j => String(j.id).toLowerCase() === String(playerId).toLowerCase());
+                        joueur = joueursData.find(j => normaliserTexte(j.id) === normaliserTexte(playerId));
                     }
                 }
             }
@@ -1495,21 +1496,51 @@
 
             let totalMatches = 0, victoires = 0, defaites = 0;
 
+            const idCible = normaliserTexte(joueur.id);
+            const prenomCible = normaliserTexte(joueur.prenom);
+            const nomCible = normaliserTexte(joueur.nom);
+            const nomCompletCible = `${prenomCible} ${nomCible}`.trim();
+
+            function joueurPresentDansEquipe(equipe) {
+                if (!equipe) return false;
+
+                if (Array.isArray(equipe)) {
+                    return equipe.some(item => {
+                        if (typeof item === 'string') {
+                            const txt = normaliserTexte(item);
+                            if (idCible && txt === idCible) return true;
+                            if (nomCompletCible && txt.includes(nomCompletCible)) return true;
+                            if (prenomCible && nomCible && txt.includes(prenomCible) && txt.includes(nomCible)) return true;
+                            return false;
+                        }
+                        if (item && typeof item === 'object') {
+                            const itemId = normaliserTexte(item.id || item.uid || item.joueurId);
+                            const itemPrenom = normaliserTexte(item.prenom || item.firstName);
+                            const itemNom = normaliserTexte(item.nom || item.lastName);
+                            const itemNomComplet = normaliserTexte(item.nomComplet || item.name || `${itemPrenom} ${itemNom}`);
+
+                            if (idCible && itemId && itemId === idCible) return true;
+                            if (prenomCible && nomCible && itemPrenom && itemNom) {
+                                return itemPrenom === prenomCible && itemNom === nomCible;
+                            }
+                            if (nomCompletCible && itemNomComplet) {
+                                return itemNomComplet === nomCompletCible || itemNomComplet.includes(nomCompletCible);
+                            }
+                        }
+                        return false;
+                    });
+                }
+
+                const txt = normaliserTexte(typeof equipe === 'string' ? equipe : JSON.stringify(equipe));
+                if (idCible && txt.includes(`"id":"${idCible}"`)) return true;
+                if (nomCompletCible && txt.includes(nomCompletCible)) return true;
+                if (prenomCible && nomCible && txt.includes(prenomCible) && txt.includes(nomCible)) return true;
+                return false;
+            }
+
             matchsCloud.forEach(match => {
-                const nomCherche = (joueur.nom || "").toLowerCase().trim();
-                const prenomCherche = (joueur.prenom || "").toLowerCase().trim();
-                const idCherche = String(joueur.id || "").toLowerCase().trim();
-
-                const equipe1Texte = JSON.stringify(match.equipe1 || "").toLowerCase();
-                const equipe2Texte = JSON.stringify(match.equipe2 || "").toLowerCase();
-
-                const isInTeam1 = (nomCherche && equipe1Texte.includes(nomCherche)) ||
-                                  (prenomCherche && equipe1Texte.includes(prenomCherche)) ||
-                                  (idCherche && equipe1Texte.includes(idCherche));
-
-                const isInTeam2 = (nomCherche && equipe2Texte.includes(nomCherche)) ||
-                                  (prenomCherche && equipe2Texte.includes(prenomCherche)) ||
-                                  (idCherche && equipe2Texte.includes(idCherche));
+                const isInTeam1 = joueurPresentDansEquipe(match.equipe1);
+                const isInTeam2 = joueurPresentDansEquipe(match.equipe2);
 
                 if (isInTeam1 || isInTeam2) {
                     totalMatches++;
