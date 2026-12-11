@@ -716,6 +716,7 @@
 </div>
 
 <script src="joueurs-data.js"></script>
+<script src="galerie-data.js"></script>
 <script src="staffe-data.js"></script>
 
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
@@ -1404,9 +1405,9 @@
 
 <script>
 (function () {
-    const files = ["A930135.jpg", "A930305.jpg", "A931269.jpg", "A931331.jpg", "A932280.jpg", "A932594.jpg", "A933940.jpg", "A934606.jpg", "A934664.jpg", "A935168.jpg", "A936128.jpg", "A936296.jpg", "A939921.jpg", "A939925.jpg"];
-    const N = files.length;
-    const photos = files.map(f => ({ mini: 'photos/mini/' + f, full: 'photos/' + f }));
+    const photos = (window.GALERIE_PHOTOS || []).map(u => ({ mini: u, full: u }));
+    const N = photos.length;
+    if (!N) { document.querySelector('.fan-gallery').style.display = 'none'; return; }
     const stage = document.getElementById('fanStage'), dotsBox = document.getElementById('fanDots');
     let active = 0, timer = null;
     const cards = photos.map((p, i) => {
@@ -1485,6 +1486,7 @@
 
 </body>
 </html>
+
 
 
 
