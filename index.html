@@ -609,9 +609,34 @@
         'entraineurs_jeunes',
         'jeune',
         'jeunes',
+        'joueurjeune',
+        'joueurjeunes',
+        'joueursjeune',
+        'joueursjeunes',
         'jeunes-joueurs',
         'jeunes_joueurs',
         'jeunesjoueurs'
+    ];
+
+    const ROLES_EXCLUS_SENIORS = [
+        'jeune',
+        'jeunes',
+        'joueurjeune',
+        'joueurjeunes',
+        'joueursjeune',
+        'joueursjeunes',
+        'jeunesjoueur',
+        'jeunesjoueurs',
+        'jeunes-joueurs',
+        'jeunes_joueurs',
+        'entraineurjeune',
+        'entraineurjeunes',
+        'entraineursjeune',
+        'entraineursjeunes',
+        'entraineur-jeunes',
+        'entraineur_jeunes',
+        'entraineurs-jeunes',
+        'entraineurs_jeunes'
     ];
 
     const normaliserRole = (role) =>
@@ -624,10 +649,19 @@
             .trim();
 
     const ROLES_JEUNES_NORMALISES = ROLES_JEUNES_AUTORISES.map(normaliserRole);
+    const ROLES_EXCLUS_SENIORS_NORMALISES = ROLES_EXCLUS_SENIORS.map(normaliserRole);
 
     const estRoleAdmin = (role) => {
         const r = normaliserRole(role);
         return r === 'admin' || r === 'administrateur' || r === 'admi';
+    };
+
+    const estRoleExcluSeniors = (role) => {
+        if (Array.isArray(role)) {
+            return role.some(estRoleExcluSeniors);
+        }
+        const r = normaliserRole(role);
+        return ROLES_EXCLUS_SENIORS_NORMALISES.includes(r);
     };
 
     const estRoleStaffJeunes = (role) => {
@@ -786,6 +820,7 @@
             const roleBrut = userData.role || 'joueur';
             const role = normaliserRole(Array.isArray(roleBrut) ? roleBrut[0] : roleBrut);
             const isStaff = estRoleStaffJeunes(roleBrut);
+            const estJeuneExclu = estRoleExcluSeniors(roleBrut);
             const categorieJoueur = normaliserCategoriePole(
                 userData.pole || userData.categorie || userData.categoriePole || userData.groupe || 'seniors'
             );
@@ -797,9 +832,9 @@
                 throw refus;
             }
 
-            if (poleChoisi === 'seniors' && !isStaff && categorieJoueur === 'jeunes') {
+            if (poleChoisi === 'seniors' && (estJeuneExclu || (!isStaff && categorieJoueur === 'jeunes'))) {
                 await auth.signOut();
-                const refus = new Error("Votre compte joueur est rattaché à l'espace Jeunes.");
+                const refus = new Error("Accès réservé au pôle Seniors.");
                 refus.accesRefuse = true;
                 throw refus;
             }
