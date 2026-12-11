@@ -454,13 +454,42 @@
     const DELAI_SESSION_MS = 15 * 60 * 1000;
 
     const ROLES_STAFF = [
+        'admi',
         'admin',
         'administrateur',
         'entraineur',
+        'entraineurs',
         'entraineurplus',
+        'entraineursplus',
         'entraineur_plus',
+        'entraineurs_plus',
         'entraineur+',
-        'entraineur plus'
+        'entraineurs+',
+        'entraineur plus',
+        'entraineurs plus'
+    ];
+
+    const ROLES_JEUNES_AUTORISES = [
+        'jeune',
+        'jeunes',
+        'jeunesjoueur',
+        'jeunesjoueurs',
+        'jeunes-joueurs',
+        'jeunes_joueurs',
+        'joueurjeune',
+        'joueursjeunes',
+        'entraineurjeune',
+        'entraineurjeunes',
+        'entraineursjeune',
+        'entraineursjeunes',
+        'antraineurjeune',
+        'antraineurjeunes',
+        'antraineursjeune',
+        'antraineursjeunes',
+        'coachjeune',
+        'coachjeunes',
+        'coachsjeune',
+        'coachsjeunes'
     ];
 
     function normaliserTexte(val) {
@@ -468,16 +497,25 @@
             .toLowerCase()
             .normalize('NFD')
             .replace(/[\u0300-\u036f]/g, '')
+            .replace(/\+/g, 'plus')
+            .replace(/[^a-z0-9]/g, '')
             .trim();
     }
 
+    const ROLES_STAFF_NORMALISES = ROLES_STAFF.map(normaliserTexte);
+    const ROLES_JEUNES_NORMALISES = ROLES_JEUNES_AUTORISES.map(normaliserTexte);
+
     function estRoleAdmin(role) {
         const r = normaliserTexte(role);
-        return r === 'admin' || r === 'administrateur';
+        return r === 'admi' || r === 'admin' || r === 'administrateur';
     }
 
     function estRoleStaff(role) {
-        return ROLES_STAFF.includes(normaliserTexte(role));
+        return ROLES_STAFF_NORMALISES.includes(normaliserTexte(role));
+    }
+
+    function estRoleJeuneAutorise(role) {
+        return ROLES_JEUNES_NORMALISES.includes(normaliserTexte(role));
     }
 
     async function enregistrerConnexionSession(user, userData = {}) {
@@ -529,27 +567,38 @@
 
     function estCategorieJeune(userData = {}) {
         const valeurs = [
+            userData.role,
+            userData.roles,
             userData.pole,
             userData.categorie,
             userData.categoriePole,
             userData.groupe,
+            userData.profil,
+            userData.type,
+            userData.typeUtilisateur,
+            localStorage.getItem('cesta_user_role'),
             localStorage.getItem('cesta_joueur_categorie'),
             localStorage.getItem('cesta_pole')
         ];
-        return valeurs.some(v => normaliserTexte(v).includes('jeun'));
+        return valeurs.some(v => {
+            if (Array.isArray(v)) {
+                return v.some(item => estRoleJeuneAutorise(item) || normaliserTexte(item).includes('jeun'));
+            }
+            return estRoleJeuneAutorise(v) || normaliserTexte(v).includes('jeun');
+        });
     }
 
     function verifierAccesJeunes(userData = {}) {
-        const role = userData.role || localStorage.getItem('cesta_user_role') || 'joueur';
+        const role = userData.role || localStorage.getItem('cesta_user_role') || '';
         appliquerVisibiliteSeniors(role);
         if (estRoleStaff(role)) return true;
-        if (estCategorieJeune(userData)) return true;
+        if (estRoleJeuneAutorise(role) || estCategorieJeune(userData)) return true;
         window.location.href = 'accueil.html';
         return false;
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-        appliquerVisibiliteSeniors(localStorage.getItem('cesta_user_role') || 'joueur');
+        appliquerVisibiliteSeniors(localStorage.getItem('cesta_user_role') || '');
     });
 
     auth.onAuthStateChanged(async (user) => {
@@ -562,7 +611,7 @@
             const snap = await db.collection('users').doc(user.uid).get();
             const data = snap.exists ? (snap.data() || {}) : {};
             if (data.role) {
-                localStorage.setItem('cesta_user_role', data.role);
+                localStorage.setItem('cesta_user_role', Array.isArray(data.role) ? data.role[0] : data.role);
             }
             if (!verifierAccesJeunes(data)) return;
             localStorage.setItem('cesta_pole', 'jeunes');
