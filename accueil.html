@@ -550,7 +550,7 @@
                     .normalize("NFD")
                     .replace(/[\u0300-\u036f]/g, "")
                     .replace(/\+/g, 'plus')
-                    .replace(/[\s_-]+/g, '')
+                    .replace(/[^a-z0-9]/g, '')
                     .trim();
             }
 
@@ -558,13 +558,17 @@
                 const rolesBloques = [
                     'jeune',
                     'jeunes',
+                    'jeunesjoueurs',
+                    'jeunesjoueur',
                     'joueurjeune',
                     'joueursjeunes',
                     'entraineurjeune',
                     'entraineursjeunes',
+                    'entraineur jeunes',
                     'coachjeune',
                     'coachsjeunes'
-                ];
+                ].map(normaliserRoleGuard);
+
                 const candidats = [
                     role,
                     extraObj && extraObj.role,
@@ -759,8 +763,7 @@
     <!-- Mention légale / Droits d'auteur -->
     <footer class="copyright-footer">
         <div>Copyright (c) 2026 Corinne Elissalde — Pôle Performance (PPCPLUZ).</div>
-        <div>Tous droits réservés.</div>
-        <div>Reproduction, copie ou diffusion interdites sans autorisation écrite.</div>
+        <div>Tous droits réservés. Reproduction, copie ou diffusion interdites sans autorisation écrite.</div>
         <div><a href="Mentions-legales.html" class="legal-link-footer">Conditions d'utilisation &amp; Mentions légales</a></div>
     </footer>
 </div>
@@ -944,7 +947,7 @@
             .normalize("NFD")
             .replace(/[\u0300-\u036f]/g, "")
             .replace(/\+/g, 'plus')
-            .replace(/[\s_-]+/g, '')
+            .replace(/[^a-z0-9]/g, '')
             .trim();
     }
 
