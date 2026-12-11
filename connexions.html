@@ -541,7 +541,6 @@
         'joueursjeunes',
         'jeunesjoueur',
         'jeunesjoueurs',
-        'jeunesjoueurs',
         'entraineurjeune',
         'entraineurjeunes',
         'entraineursjeune',
@@ -687,13 +686,13 @@
         return `${jourMaj} ${dateChiffres} à ${heureMinute}`;
     }
 
-    // Détermine le niveau d'activité (1 = Vert, 2 = Orange, 3 = Rouge)
-    function determinerStatutActivite(u) {
+    // Détermine le niveau d'activité (1 = Vert, 2 = Orange, 3 = Rouge) selon les métriques fournies
+    function determinerStatutActivite(metrics) {
         const maintenant = Date.now();
         const ilYa7Jours = maintenant - (7 * 24 * 60 * 60 * 1000);
         const ilYa14Jours = maintenant - (14 * 24 * 60 * 60 * 1000);
 
-        if (u.count7d >= 3 || (u.count7d >= 2 && u.count30d >= 8)) {
+        if (metrics.count7d >= 3 || (metrics.count7d >= 2 && metrics.count30d >= 8)) {
             return {
                 key: 'green',
                 rank: 1,
@@ -701,7 +700,7 @@
                 label: 'Actif'
             };
         }
-        if (u.count7d >= 1 || u.lastSeen >= ilYa7Jours || (u.count30d >= 3 && u.lastSeen >= ilYa14Jours)) {
+        if (metrics.count7d >= 1 || metrics.lastSeen >= ilYa7Jours || (metrics.count30d >= 3 && metrics.lastSeen >= ilYa14Jours)) {
             return {
                 key: 'orange',
                 rank: 2,
@@ -713,7 +712,7 @@
             key: 'red',
             rank: 3,
             cssClass: 'activity-red',
-            label: u.lastSeen === 0 ? 'Jamais' : 'Inactif'
+            label: metrics.lastSeen === 0 ? 'Jamais' : 'Inactif'
         };
     }
 
@@ -761,6 +760,21 @@
         });
     }
 
+    function obtenirStatsPourPole(membre, pole) {
+        const statsParPole = membre.statsParPole || {};
+        const fallback = { count7d: 0, count30d: 0, total: 0, lastSeen: 0, hasLogs: false };
+        const base = statsParPole[pole] || fallback;
+        const activity = determinerStatutActivite(base);
+        return {
+            count7d: base.count7d || 0,
+            count30d: base.count30d || 0,
+            total: base.total || 0,
+            lastSeen: base.lastSeen || 0,
+            hasLogs: Boolean(base.hasLogs),
+            activity
+        };
+    }
+
     function appartientAuPole(m) {
         if (estProfilJeunesForce(m) && poleActif === 'seniors') {
             return false;
@@ -776,12 +790,20 @@
         const membres = poleSeul(poleActif);
         const ilYa7Jours = Date.now() - (7 * 24 * 60 * 60 * 1000);
 
-        document.getElementById('kpiActifs7j').textContent =
-            membres.filter(m => m.count7d > 0 || m.lastSeen >= ilYa7Jours).length;
-        document.getElementById('kpiSessions7j').textContent =
-            membres.reduce((t, m) => t + m.count7d, 0);
-        document.getElementById('kpiSessions30j').textContent =
-            membres.reduce((t, m) => t + m.count30d, 0);
+        let actifs7j = 0;
+        let sessions7j = 0;
+        let sessions30j = 0;
+
+        membres.forEach((m) => {
+            const s = obtenirStatsPourPole(m, poleActif);
+            if (s.count7d > 0 || s.lastSeen >= ilYa7Jours) actifs7j++;
+            sessions7j += s.count7d;
+            sessions30j += s.count30d;
+        });
+
+        document.getElementById('kpiActifs7j').textContent = actifs7j;
+        document.getElementById('kpiSessions7j').textContent = sessions7j;
+        document.getElementById('kpiSessions30j').textContent = sessions30j;
 
         document.getElementById('poleTab-seniors').textContent = `🏐 Pôle Seniors (${poleSeul('seniors').length})`;
         document.getElementById('poleTab-jeunes').textContent = `🌱 Pôle Jeunes (${poleSeul('jeunes').length})`;
@@ -912,11 +934,8 @@
                 });
             });
 
-            const logsParCle = {};
-            const polesLogsParCle = {};
-            let totalSessions7j = 0;
-            let totalSessions30j = 0;
-            const actifs7jSet = new Set();
+            // Compteurs détaillés par clé (uid ou email) et par pôle ('seniors' / 'jeunes')
+            const logsParCleEtPole = {};
 
             logsSnap.forEach((doc) => {
                 const d = doc.data();
@@ -942,67 +961,86 @@
                 if (cles.length === 0) cles.push(doc.id);
 
                 cles.forEach((cle) => {
-                    if (!logsParCle[cle]) {
-                        logsParCle[cle] = { count7d: 0, count30d: 0, lastLogTs: 0 };
+                    if (!logsParCleEtPole[cle]) {
+                        logsParCleEtPole[cle] = {
+                            seniors: { count7d: 0, count30d: 0, totalLogs: 0, lastLogTs: 0, hasLogs: false },
+                            jeunes: { count7d: 0, count30d: 0, totalLogs: 0, lastLogTs: 0, hasLogs: false }
+                        };
                     }
-                    if (dans30j) logsParCle[cle].count30d++;
-                    if (dans7j) logsParCle[cle].count7d++;
-                    if (ts > logsParCle[cle].lastLogTs) logsParCle[cle].lastLogTs = ts;
-
-                    if (!polesLogsParCle[cle]) polesLogsParCle[cle] = new Set();
-                    polesLogsParCle[cle].add(poleLog);
+                    const slot = logsParCleEtPole[cle][poleLog] || logsParCleEtPole[cle].seniors;
+                    slot.hasLogs = true;
+                    slot.totalLogs++;
+                    if (dans30j) slot.count30d++;
+                    if (dans7j) slot.count7d++;
+                    if (ts > slot.lastLogTs) slot.lastLogTs = ts;
                 });
-
-                const idUniqueSession = uid || logEmail || doc.id;
-                if (dans30j) totalSessions30j++;
-                if (dans7j) {
-                    totalSessions7j++;
-                    actifs7jSet.add(idUniqueSession);
-                }
             });
 
             const liste = nonAdmins.map((membre) => {
-                const statsUid = logsParCle[membre.uid] || { count7d: 0, count30d: 0, lastLogTs: 0 };
-                const statsEmail = (membre.email && logsParCle[membre.email]) || { count7d: 0, count30d: 0, lastLogTs: 0 };
+                const slotUid = logsParCleEtPole[membre.uid];
+                const slotEmail = membre.email && logsParCleEtPole[membre.email];
 
-                let count7d = Math.max(statsUid.count7d, statsEmail.count7d);
-                let count30d = Math.max(statsUid.count30d, statsEmail.count30d);
-                const lastLogTs = Math.max(statsUid.lastLogTs, statsEmail.lastLogTs);
+                const combinerPole = (poleName) => {
+                    const a = (slotUid && slotUid[poleName]) || { count7d: 0, count30d: 0, totalLogs: 0, lastLogTs: 0, hasLogs: false };
+                    const b = (slotEmail && slotEmail[poleName]) || { count7d: 0, count30d: 0, totalLogs: 0, lastLogTs: 0, hasLogs: false };
+                    return {
+                        count7d: Math.max(a.count7d, b.count7d),
+                        count30d: Math.max(a.count30d, b.count30d),
+                        totalLogs: Math.max(a.totalLogs, b.totalLogs),
+                        lastLogTs: Math.max(a.lastLogTs, b.lastLogTs),
+                        hasLogs: a.hasLogs || b.hasLogs
+                    };
+                };
 
-                const lastSeenTs = Math.max(membre.lastSeenDoc, lastLogTs);
+                const sRaw = combinerPole('seniors');
+                const jRaw = combinerPole('jeunes');
 
-                if (count30d === 0 && lastSeenTs >= ilYa30Jours) {
-                    count30d = 1;
-                    totalSessions30j++;
-                }
-                if (count7d === 0 && lastSeenTs >= ilYa7Jours) {
-                    count7d = 1;
-                    totalSessions7j++;
-                }
+                const construireFinalPole = (poleName, rawPole) => {
+                    let count7d = rawPole.count7d;
+                    let count30d = rawPole.count30d;
+                    let lastSeen = rawPole.lastLogTs;
+                    let total = rawPole.totalLogs;
 
-                const totalCumule = Math.max(membre.sessionCountDoc, count30d, lastSeenTs > 0 ? 1 : 0);
+                    // Repli uniquement si aucun log détaillé n'existe pour ce pôle et que le profil appartient uniquement à ce pôle
+                    const poleUnique = membre.pole === poleName;
+                    if (!rawPole.hasLogs && poleUnique && membre.lastSeenDoc > 0) {
+                        lastSeen = membre.lastSeenDoc;
+                        if (lastSeen >= ilYa30Jours && count30d === 0) count30d = 1;
+                        if (lastSeen >= ilYa7Jours && count7d === 0) count7d = 1;
+                        total = Math.max(membre.sessionCountDoc, count30d, 1);
+                    } else {
+                        if (count30d === 0 && lastSeen >= ilYa30Jours) count30d = 1;
+                        if (count7d === 0 && lastSeen >= ilYa7Jours) count7d = 1;
+                        total = Math.max(total, count30d, lastSeen > 0 ? 1 : 0);
+                    }
 
-                if (count7d > 0 || lastSeenTs >= ilYa7Jours) {
-                    actifs7jSet.add(membre.uid);
-                }
+                    return {
+                        count7d,
+                        count30d,
+                        total,
+                        lastSeen,
+                        hasLogs: rawPole.hasLogs || (poleUnique && membre.lastSeenDoc > 0)
+                    };
+                };
 
-                const logsPoles = new Set([
-                    ...(polesLogsParCle[membre.uid] || []),
-                    ...((membre.email && polesLogsParCle[membre.email]) || [])
-                ]);
+                const statsParPole = {
+                    seniors: construireFinalPole('seniors', sRaw),
+                    jeunes: construireFinalPole('jeunes', jRaw)
+                };
 
+                const hasAnyLogs = sRaw.hasLogs || jRaw.hasLogs;
                 let poleFinal = membre.pole;
                 if (membre.estJeuneProfil) {
                     poleFinal = 'jeunes';
-                } else if (membre.pole === 'both') {
-                    if (logsPoles.has('seniors') && !logsPoles.has('jeunes')) {
+                } else if (membre.pole === 'both' && hasAnyLogs) {
+                    if (sRaw.hasLogs && !jRaw.hasLogs) {
                         poleFinal = 'seniors';
-                    } else if (logsPoles.has('jeunes') && !logsPoles.has('seniors')) {
+                    } else if (jRaw.hasLogs && !sRaw.hasLogs) {
                         poleFinal = 'jeunes';
                     }
                 }
 
-                const obj = {
+                return {
                     uid: membre.uid,
                     pole: poleFinal,
                     estJeuneProfil: membre.estJeuneProfil,
@@ -1010,13 +1048,8 @@
                     email: membre.email,
                     role: membre.role,
                     categoryRank: membre.categoryRank,
-                    count7d,
-                    count30d,
-                    total: totalCumule,
-                    lastSeen: lastSeenTs
+                    statsParPole
                 };
-                obj.activity = determinerStatutActivite(obj);
-                return obj;
             });
 
             statistiquesUtilisateurs = liste;
@@ -1034,19 +1067,31 @@
 
         mettreAJourKpis();
 
-        let resultats = statistiquesUtilisateurs.filter((item) => {
-            if (!appartientAuPole(item)) return false;
-            const correspondRecherche =
-                item.nom.toLowerCase().includes(query) ||
-                item.email.toLowerCase().includes(query) ||
-                item.role.toLowerCase().includes(query);
+        let resultats = statistiquesUtilisateurs
+            .filter((item) => appartientAuPole(item))
+            .map((item) => {
+                const s = obtenirStatsPourPole(item, poleActif);
+                return {
+                    ...item,
+                    count7d: s.count7d,
+                    count30d: s.count30d,
+                    total: s.total,
+                    lastSeen: s.lastSeen,
+                    activity: s.activity
+                };
+            })
+            .filter((item) => {
+                const correspondRecherche =
+                    item.nom.toLowerCase().includes(query) ||
+                    item.email.toLowerCase().includes(query) ||
+                    item.role.toLowerCase().includes(query);
 
-            const correspondCouleur =
-                filtreActiviteActif === 'all' ||
-                (item.activity && item.activity.key === filtreActiviteActif);
+                const correspondCouleur =
+                    filtreActiviteActif === 'all' ||
+                    (item.activity && item.activity.key === filtreActiviteActif);
 
-            return correspondRecherche && correspondCouleur;
-        });
+                return correspondRecherche && correspondCouleur;
+            });
 
         const parNom = (a, b) => a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base' });
 
