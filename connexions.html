@@ -173,51 +173,6 @@
             margin-top: 2px;
         }
 
-        .legend-row {
-            display: flex;
-            justify-content: space-between;
-            gap: 4px;
-            flex-wrap: wrap;
-            font-size: 0.66rem;
-            padding-top: 2px;
-        }
-
-        .legend-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            padding: 3px 7px;
-            border-radius: 999px;
-            font-weight: 600;
-            cursor: pointer;
-            background: transparent;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            transition: transform 0.12s ease, box-shadow 0.15s ease, opacity 0.15s ease;
-        }
-        .legend-badge:hover {
-            transform: translateY(-1px);
-        }
-        .legend-badge.active-filter {
-            box-shadow: 0 0 0 2px var(--container-text);
-        }
-        .legend-badge.dimmed {
-            opacity: 0.55;
-        }
-
-        .legend-all {
-            background: rgba(148, 163, 184, 0.14);
-            color: var(--container-text);
-            border: 1px solid var(--card-border);
-        }
-        .legend-green { background: var(--status-green-bg); color: var(--status-green-text); border: 1px solid var(--status-green-border); }
-        .legend-orange { background: var(--status-orange-bg); color: var(--status-orange-text); border: 1px solid var(--status-orange-border); }
-        .legend-red { background: var(--status-red-bg); color: var(--status-red-text); border: 1px solid var(--status-red-border); }
-        .legend-recent {
-            background: rgba(0, 242, 254, 0.12);
-            color: var(--accent-color);
-            border: 1px solid var(--accent-color);
-        }
-
         .filter-row {
             display: flex;
             gap: 6px;
@@ -577,10 +532,34 @@
         return roleNorm === 'admin' || roleNorm === 'administrateur' || roleNorm === 'admi';
     }
 
+    const ROLES_JEUNES_EXCLUSIFS = new Set([
+        'jeune',
+        'jeunes',
+        'joueurjeune',
+        'joueurjeunes',
+        'joueursjeune',
+        'joueursjeunes',
+        'jeunesjoueur',
+        'jeunesjoueurs',
+        'jeunesjoueurs',
+        'entraineurjeune',
+        'entraineurjeunes',
+        'entraineursjeune',
+        'entraineursjeunes'
+    ]);
+
+    function estRoleJeunesCible(role) {
+        if (!role) return false;
+        if (Array.isArray(role)) return role.some(estRoleJeunesCible);
+        const r = normaliserRole(role);
+        return ROLES_JEUNES_EXCLUSIFS.has(r);
+    }
+
     function estRoleOuValeurJeunes(valeur) {
         if (!valeur) return false;
         if (Array.isArray(valeur)) return valeur.some(estRoleOuValeurJeunes);
         if (typeof valeur === 'boolean') return valeur;
+        if (estRoleJeunesCible(valeur)) return true;
         const v = normaliserTexte(valeur);
         if (!v) return false;
         return (
@@ -592,6 +571,17 @@
             v.includes('benjamin') ||
             v.includes('poussin') ||
             /^u\d{1,2}/.test(v)
+        );
+    }
+
+    function estProfilJeunesForce(membre) {
+        if (!membre) return false;
+        const texteIdentite = normaliserTexte(`${membre.nom || ''} ${membre.email || ''}`);
+        return Boolean(
+            membre.estJeuneProfil ||
+            estRoleJeunesCible(membre.role) ||
+            estRoleOuValeurJeunes(membre.role) ||
+            texteIdentite.includes('zugaitz')
         );
     }
 
@@ -729,23 +719,6 @@
 
     let statistiquesUtilisateurs = [];
     let filtreActiviteActif = 'all';
-
-    function mettreAJourBoutonsFiltre() {
-        const buttons = {
-            all: document.getElementById('filterBtnAll'),
-            green: document.getElementById('filterBtnGreen'),
-            orange: document.getElementById('filterBtnOrange'),
-            red: document.getElementById('filterBtnRed')
-        };
-
-        Object.entries(buttons).forEach(([key, btn]) => {
-            if (!btn) return;
-            const isSelected = filtreActiviteActif === key;
-            btn.classList.toggle('active-filter', isSelected);
-            btn.classList.toggle('dimmed', filtreActiviteActif !== 'all' && !isSelected);
-        });
-    }
-
     let triActif = 'total';
 
     // ---- Pôles Seniors / Jeunes ----
@@ -789,11 +762,17 @@
     }
 
     function appartientAuPole(m) {
+        if (estProfilJeunesForce(m) && poleActif === 'seniors') {
+            return false;
+        }
         return m.pole === 'both' || m.pole === poleActif;
     }
 
     function mettreAJourKpis() {
-        const poleSeul = (pole) => statistiquesUtilisateurs.filter(m => m.pole === 'both' || m.pole === pole);
+        const poleSeul = (pole) => statistiquesUtilisateurs.filter(m => {
+            if (estProfilJeunesForce(m) && pole === 'seniors') return false;
+            return m.pole === 'both' || m.pole === pole;
+        });
         const membres = poleSeul(poleActif);
         const ilYa7Jours = Date.now() - (7 * 24 * 60 * 60 * 1000);
 
@@ -824,16 +803,6 @@
         filtrerEtAfficher();
     }
 
-    function basculerFiltreActivite(couleur) {
-        if (couleur === 'all') {
-            filtreActiviteActif = 'all';
-        } else {
-            filtreActiviteActif = (filtreActiviteActif === couleur) ? 'all' : couleur;
-        }
-        mettreAJourBoutonsFiltre();
-        filtrerEtAfficher();
-    }
-
     auth.onAuthStateChanged(async (user) => {
         const loadingCard = document.getElementById('loadingCard');
         const deniedCard = document.getElementById('deniedCard');
@@ -860,7 +829,6 @@
             localStorage.setItem(CLE_DERNIERE_LECTURE_CONNEXIONS, String(Date.now()));
 
             adminDashboard.style.display = 'flex';
-            mettreAJourBoutonsFiltre();
             mettreAJourOngletsTri();
             mettreAJourOngletsPole();
             await chargerStatistiquesConnexions();
@@ -912,10 +880,13 @@
 
                 const categoryRank = obtenirRangCategorie(roleNorm, nomAffiche);
                 const estJeuneProfil =
+                    estRoleJeunesCible(roleBrut) ||
+                    estRoleJeunesCible(infosLocales && infosLocales.role) ||
                     estRoleOuValeurJeunes(roleBrut) ||
                     estRoleOuValeurJeunes(infosLocales && infosLocales.role) ||
                     lirePole(u) === 'jeunes' ||
-                    lirePole(infosLocales && infosLocales.raw) === 'jeunes';
+                    lirePole(infosLocales && infosLocales.raw) === 'jeunes' ||
+                    normaliserTexte(`${nomAffiche} ${email}`).includes('zugaitz');
 
                 let pole = 'both';
                 if (estJeuneProfil) {
@@ -1022,7 +993,7 @@
 
                 let poleFinal = membre.pole;
                 if (membre.estJeuneProfil) {
-                    poleFinal = logsPoles.has('seniors') ? 'both' : 'jeunes';
+                    poleFinal = 'jeunes';
                 } else if (membre.pole === 'both') {
                     if (logsPoles.has('seniors') && !logsPoles.has('jeunes')) {
                         poleFinal = 'seniors';
@@ -1034,6 +1005,7 @@
                 const obj = {
                     uid: membre.uid,
                     pole: poleFinal,
+                    estJeuneProfil: membre.estJeuneProfil,
                     nom: membre.nom,
                     email: membre.email,
                     role: membre.role,
