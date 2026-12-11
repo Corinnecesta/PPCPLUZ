@@ -511,6 +511,34 @@
             font-weight: 600;
             font-size: 0.74rem;
         }
+
+        /* --- GALERIE EN ÉVENTAIL --- */
+        .fan-gallery { padding: 14px 0 10px; overflow: hidden; }
+        .fan-stage { position: relative; height: 215px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+        .fan-card {
+            position: absolute; left: 50%; top: 8px; width: 72%; aspect-ratio: 3 / 2;
+            margin-left: -36%; border-radius: 14px; overflow: hidden; border: 2px solid var(--card-border);
+            box-shadow: 0 8px 22px rgba(0,0,0,0.45); background: #0d1b2a; padding: 0; cursor: pointer;
+            transform-origin: 50% 130%;
+            transition: transform 0.5s cubic-bezier(.2,.8,.2,1), opacity 0.4s ease, filter 0.4s ease;
+            will-change: transform;
+        }
+        .fan-card img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; -webkit-user-drag: none; }
+        .fan-card.is-active { border-color: var(--accent-color); box-shadow: 0 10px 28px rgba(0,242,254,0.28); }
+        .fan-card.is-hidden { opacity: 0; pointer-events: none; }
+        .fan-dots { display: flex; justify-content: center; gap: 5px; margin-top: 6px; }
+        .fan-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-muted); opacity: 0.4; transition: all 0.3s; }
+        .fan-dot.on { background: var(--accent-color); opacity: 1; width: 16px; border-radius: 4px; }
+        .fan-hint { text-align: center; font-size: 0.64rem; color: var(--text-muted); margin-top: 4px; }
+
+        .lb { position: fixed; inset: 0; z-index: 10000; background: rgba(5,12,22,0.96); display: none; flex-direction: column; align-items: center; justify-content: center; touch-action: none; }
+        .lb.open { display: flex; }
+        .lb-img { max-width: 100%; max-height: 82vh; object-fit: contain; transition: transform 0.25s ease, opacity 0.25s; touch-action: none; }
+        .lb-btn { position: absolute; background: rgba(15,76,92,0.8); border: 1px solid var(--card-border); color: #fff; width: 42px; height: 42px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .lb-close { top: calc(env(safe-area-inset-top, 0px) + 14px); right: 14px; }
+        .lb-prev { left: 10px; top: 50%; transform: translateY(-50%); }
+        .lb-next { right: 10px; top: 50%; transform: translateY(-50%); }
+        .lb-count { position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); color: #cbd5e1; font-size: 0.8rem; }
     </style>
 </head>
 <body>
@@ -543,8 +571,17 @@
         </div>
     </section>
 
-    <div class="hero-banner full-width-block">
-        <img src="titre.png" alt="Illustration Pôle Performance Cesta Punta" class="hero-img">
+    <section class="fan-gallery full-width-block" aria-label="Galerie photos des joueurs">
+        <div class="fan-stage" id="fanStage"></div>
+        <div class="fan-dots" id="fanDots"></div>
+        <div class="fan-hint">Glisse pour faire défiler · touche la photo pour l'agrandir</div>
+    </section>
+    <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo agrandie">
+        <button class="lb-btn lb-close" id="lbClose" aria-label="Fermer">✕</button>
+        <button class="lb-btn lb-prev" id="lbPrev" aria-label="Photo précédente">‹</button>
+        <img class="lb-img" id="lbImg" alt="">
+        <button class="lb-btn lb-next" id="lbNext" aria-label="Photo suivante">›</button>
+        <div class="lb-count" id="lbCount"></div>
     </div>
 
     <!-- BLOC SUR UNE SEULE LIGNE : Connexions (visible uniquement par admin, au-dessus d'Échanges / AIA / Prochain entraînement) -->
@@ -1366,6 +1403,62 @@
 </script>
 
 <script>
+(function () {
+    const N = 14, pad = n => String(n).padStart(2, '0');
+    const photos = Array.from({length: N}, (_, i) => ({ mini: 'photos/galerie-' + pad(i+1) + '-mini.jpg', full: 'photos/galerie-' + pad(i+1) + '.jpg' }));
+    const stage = document.getElementById('fanStage'), dotsBox = document.getElementById('fanDots');
+    let active = 0, timer = null;
+    const cards = photos.map((p, i) => {
+        const b = document.createElement('button');
+        b.className = 'fan-card'; b.type = 'button'; b.setAttribute('aria-label', 'Photo ' + (i+1));
+        const img = new Image(); img.src = p.mini; img.alt = 'Photo joueurs ' + (i+1); img.decoding = 'async'; if (i > 3) img.loading = 'lazy';
+        b.appendChild(img); stage.appendChild(b);
+        b.addEventListener('click', () => { if (moved) return; if (i === active) openLb(i); else { go(i); restart(); } });
+        return b;
+    });
+    const dots = photos.map(() => { const d = document.createElement('span'); d.className = 'fan-dot'; dotsBox.appendChild(d); return d; });
+
+    function render() {
+        cards.forEach((c, i) => {
+            let off = i - active;
+            if (off > N/2) off -= N; if (off < -N/2) off += N;
+            const a = Math.abs(off), hidden = a > 2;
+            c.classList.toggle('is-hidden', hidden);
+            c.classList.toggle('is-active', off === 0);
+            c.style.zIndex = 10 - a;
+            c.style.filter = off === 0 ? 'none' : 'brightness(0.6)';
+            c.style.transform = 'translateX(' + (off * 34) + '%) rotate(' + (off * 9) + 'deg) scale(' + (1 - a * 0.07) + ')';
+        });
+        dots.forEach((d, i) => d.classList.toggle('on', i === active));
+    }
+    function go(i) { active = (i + N) % N; render(); }
+    function restart() { clearInterval(timer); timer = setInterval(() => go(active + 1), 4500); }
+    render(); restart();
+
+    // Glissement tactile / souris
+    let sx = 0, down = false, moved = false;
+    stage.addEventListener('pointerdown', e => { down = true; moved = false; sx = e.clientX; });
+    stage.addEventListener('pointermove', e => { if (down && Math.abs(e.clientX - sx) > 10) moved = true; });
+    const end = e => { if (!down) return; down = false; const dx = e.clientX - sx; if (Math.abs(dx) > 40) { go(active + (dx < 0 ? 1 : -1)); restart(); } setTimeout(() => moved = false, 50); };
+    stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', () => { down = false; });
+
+    // Visionneuse plein écran
+    const lb = document.getElementById('lb'), lbImg = document.getElementById('lbImg'), lbCount = document.getElementById('lbCount');
+    let cur = 0;
+    function show(i) { cur = (i + N) % N; lbImg.style.opacity = 0; lbImg.src = photos[cur].full; lbImg.onload = () => lbImg.style.opacity = 1; lbCount.textContent = (cur+1) + ' / ' + N; }
+    function openLb(i) { clearInterval(timer); lb.classList.add('open'); show(i); }
+    function closeLb() { lb.classList.remove('open'); go(cur); restart(); }
+    document.getElementById('lbClose').onclick = closeLb;
+    document.getElementById('lbPrev').onclick = () => show(cur - 1);
+    document.getElementById('lbNext').onclick = () => show(cur + 1);
+    lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+    document.addEventListener('keydown', e => { if (!lb.classList.contains('open')) return; if (e.key === 'Escape') closeLb(); if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1); });
+    let lx = 0; lb.addEventListener('touchstart', e => { lx = e.touches[0].clientX; }, {passive: true});
+    lb.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - lx; if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1)); }, {passive: true});
+})();
+</script>
+
+<script>
     (function () {
         // Désactive le menu clic droit
         document.addEventListener("contextmenu", function (e) {
@@ -1391,3 +1484,4 @@
 
 </body>
 </html>
+
