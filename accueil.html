@@ -55,17 +55,17 @@
             box-sizing: border-box;
         }
 
-        body { 
+        body {
             visibility: hidden;
-            font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; 
-            background: var(--bg-gradient); 
+            font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+            background: var(--bg-gradient);
             background-attachment: fixed;
-            color: var(--container-text); 
-            padding: 10px; 
-            display: flex; 
-            justify-content: center; 
+            color: var(--container-text);
+            padding: 10px;
+            display: flex;
+            justify-content: center;
             min-height: 100vh;
-            transition: background 0.3s, color 0.3s; 
+            transition: background 0.3s, color 0.3s;
             overflow-x: hidden;
         }
 
@@ -74,28 +74,28 @@
             width: 100%;
         }
 
-        .mobile-container { 
-            max-width: 420px; 
-            width: 100%; 
-            box-sizing: border-box; 
-            padding-bottom: 20px; 
-            display: flex; 
-            flex-direction: column; 
-            gap: 10px; 
+        .mobile-container {
+            max-width: 420px;
+            width: 100%;
+            box-sizing: border-box;
+            padding-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
             position: relative;
             z-index: 1;
-        } 
-        
+        }
+
         /* En-tête configuré en grille 3 colonnes */
-        .top-header { 
-            display: grid; 
-            grid-template-columns: auto 1fr auto; 
-            align-items: center; 
+        .top-header {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
             gap: 10px;
-            margin-bottom: 0; 
+            margin-bottom: 0;
         }
         .logo-img { height: 50px; object-fit: contain; justify-self: start; }
-        
+
         .header-center-action {
             display: flex;
             justify-content: center;
@@ -104,26 +104,26 @@
 
         .header-actions { display: flex; gap: 8px; align-items: center; justify-self: end; }
 
-        .home-btn, .theme-toggle-btn, .profile-btn, .notif-trigger-btn { 
-            background: var(--btn-gradient); 
-            border: 1px solid var(--card-border); 
-            width: 36px; 
-            height: 36px; 
-            border-radius: 50%; 
-            display: flex; 
-            align-items: center; 
-            justify-content: center; 
-            cursor: pointer; 
-            text-decoration: none; 
-            color: var(--container-text); 
-            font-size: 0.95rem; 
+        .home-btn, .theme-toggle-btn, .profile-btn, .notif-trigger-btn {
+            background: var(--btn-gradient);
+            border: 1px solid var(--card-border);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            text-decoration: none;
+            color: var(--container-text);
+            font-size: 0.95rem;
             transition: all 0.25s ease;
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
             position: relative;
             overflow: hidden;
         }
-        .home-btn:hover, .theme-toggle-btn:hover, .profile-btn:hover, .notif-trigger-btn:hover { 
-            border-color: var(--accent-color); 
+        .home-btn:hover, .theme-toggle-btn:hover, .profile-btn:hover, .notif-trigger-btn:hover {
+            border-color: var(--accent-color);
             background: var(--btn-hover-gradient);
             transform: translateY(-2px);
         }
@@ -165,8 +165,8 @@
             margin: 0;
         }
 
-        .hero-banner { 
-            height: auto; 
+        .hero-banner {
+            height: auto;
             overflow: visible;
             display: block;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
@@ -427,43 +427,43 @@
         }
 
         .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-        
-        .menu-card { 
-            background: var(--card-bg); 
+
+        .menu-card {
+            background: var(--card-bg);
             border: 2px solid #17b890;
-            border-radius: 16px; 
-            padding: 16px 10px; 
-            text-decoration: none; 
-            color: var(--container-text); 
-            display: flex; 
-            flex-direction: column; 
-            align-items: center; 
-            text-align: center; 
-            gap: 10px; 
-            transition: all 0.25s ease; 
+            border-radius: 16px;
+            padding: 16px 10px;
+            text-decoration: none;
+            color: var(--container-text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 10px;
+            transition: all 0.25s ease;
             box-shadow: 0 4px 12px rgba(23, 184, 144, 0.2);
             position: relative;
             box-sizing: border-box;
         }
 
-        .menu-card:hover { 
-            background: var(--card-hover-bg); 
+        .menu-card:hover {
+            background: var(--card-hover-bg);
             border-color: var(--accent-color);
-            transform: translateY(-3px); 
+            transform: translateY(-3px);
             box-shadow: 0 6px 18px rgba(0, 242, 254, 0.25);
         }
-        
-        .menu-card.active-primary { 
-            background: linear-gradient(135deg, #0f4c5c 0%, #17b890 100%); 
+
+        .menu-card.active-primary {
+            background: linear-gradient(135deg, #0f4c5c 0%, #17b890 100%);
             border: 2px solid #00f2fe;
             color: #ffffff;
             box-shadow: 0 6px 20px rgba(23, 184, 144, 0.4);
         }
-        .menu-card.active-primary .menu-label, 
+        .menu-card.active-primary .menu-label,
         .menu-card.active-primary .menu-icon-wrapper { color: #ffffff; }
 
-        .menu-icon-wrapper { font-size: 1.8rem; position: relative; } 
-        .menu-label { font-weight: bold; font-size: 0.85rem; } 
+        .menu-icon-wrapper { font-size: 1.8rem; position: relative; }
+        .menu-label { font-weight: bold; font-size: 0.85rem; }
 
         .notification-badge {
             position: absolute;
@@ -513,23 +513,28 @@
             font-size: 0.74rem;
         }
 
-        /* --- GALERIE EN ÉVENTAIL --- */
-        .fan-gallery { padding: 14px 0 12px; overflow: hidden; }
+        /* --- GALERIE : photo centrale + aperçu des voisines + fond flouté --- */
+        .fan-gallery { position: relative; isolation: isolate; padding: 16px 0 12px; overflow: hidden; }
+        .fan-bg { position: absolute; inset: -40px; z-index: -1; background-size: cover; background-position: center; opacity: 0; transform: scale(1.15);
+            filter: blur(26px) brightness(0.45) saturate(1.3); transition: opacity 0.8s ease; pointer-events: none; }
+        .fan-bg.on { opacity: 1; }
+        .fan-gallery::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+            background: linear-gradient(to bottom, rgba(5,12,22,0.35), rgba(5,12,22,0) 25%, rgba(5,12,22,0) 75%, rgba(5,12,22,0.35)); }
         .fan-stage { position: relative; width: 100%; aspect-ratio: 100 / 58; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
         .fan-card {
-            position: absolute; left: 50%; top: 8px; width: 72%; aspect-ratio: 3 / 2;
-            margin-left: -36%; border-radius: 14px; overflow: hidden; border: 2px solid var(--card-border);
-            box-shadow: 0 8px 22px rgba(0,0,0,0.45); background: #0d1b2a; padding: 0; cursor: pointer;
-            transform-origin: 50% 130%;
-            transition: transform 0.5s cubic-bezier(.2,.8,.2,1), opacity 0.4s ease, filter 0.4s ease;
-            will-change: transform;
+            position: absolute; left: 50%; top: 0; width: 84%; aspect-ratio: 3 / 2;
+            margin-left: -42%; border-radius: 14px; overflow: hidden; border: 2px solid rgba(255,255,255,0.12);
+            box-shadow: 0 10px 28px rgba(0,0,0,0.5); background: #0d1b2a; padding: 0; cursor: pointer;
+            transition: transform 0.5s cubic-bezier(.2,.8,.2,1), opacity 0.5s ease;
+            will-change: transform, opacity;
         }
         .fan-card img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; -webkit-user-drag: none; }
-        .fan-card.is-active { border-color: var(--accent-color); box-shadow: 0 10px 28px rgba(0,242,254,0.28); }
-        .fan-card.is-hidden { opacity: 0; pointer-events: none; }
-        .fan-dots { display: flex; justify-content: center; gap: 5px; margin-top: -26px; position: relative; z-index: 20; }
-        .fan-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-muted); opacity: 0.4; transition: all 0.3s; }
-        .fan-dot.on { background: var(--accent-color); opacity: 1; width: 16px; border-radius: 4px; }
+        .fan-card.is-active { border-color: var(--accent-color); box-shadow: 0 12px 32px rgba(0,0,0,0.55), 0 0 18px rgba(0,242,254,0.25); }
+        .fan-card.is-hidden { opacity: 0 !important; pointer-events: none; }
+        .fan-dots { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 6px; position: relative; z-index: 20; }
+        .fan-count { font-size: 0.75rem; font-weight: 600; color: #e2e8f0; letter-spacing: 0.04em; text-shadow: 0 1px 3px rgba(0,0,0,0.6); }
+        .fan-bar { width: 38%; max-width: 160px; height: 3px; border-radius: 2px; background: rgba(255,255,255,0.22); overflow: hidden; }
+        .fan-bar > i { display: block; height: 100%; background: var(--accent-color); border-radius: 2px; transition: width 0.4s ease; }
         .fan-hint { text-align: center; font-size: 0.64rem; color: var(--text-muted); margin-top: 4px; }
 
         .lb { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; height: 100dvh; z-index: 99999; background: rgba(5,12,22,0.96); display: none; flex-direction: column; align-items: center; justify-content: center; touch-action: none; }
@@ -544,6 +549,9 @@
 
     <script>
         (function () {
+            window.__jeunesBloqueEnCours = false;
+            window.__authVerifie = false;
+
             function normaliserRoleGuard(role) {
                 return String(role || '')
                     .toLowerCase()
@@ -554,45 +562,79 @@
                     .trim();
             }
 
-            function estBloqueJeunes(role, extraObj) {
-                const rolesBloques = [
-                    'jeune',
-                    'jeunes',
-                    'jeunesjoueurs',
-                    'jeunesjoueur',
-                    'joueurjeune',
-                    'joueursjeunes',
-                    'entraineurjeune',
-                    'entraineursjeunes',
-                    'entraineur jeunes',
-                    'coachjeune',
-                    'coachsjeunes'
-                ].map(normaliserRoleGuard);
+            const ROLES_BLOQUES_JEUNES = [
+                'jeune',
+                'jeunes',
+                'jeunesjoueur',
+                'jeunesjoueurs',
+                'joueurjeune',
+                'joueursjeunes',
+                'entraineurjeune',
+                'entraineurjeunes',
+                'entraineursjeune',
+                'entraineursjeunes',
+                'coachjeune',
+                'coachjeunes',
+                'coachsjeune',
+                'coachsjeunes'
+            ].map(normaliserRoleGuard);
 
-                const candidats = [
-                    role,
-                    extraObj && extraObj.role,
-                    extraObj && extraObj.categorie,
-                    extraObj && extraObj.pole
-                ];
-                return candidats.some((val) => rolesBloques.includes(normaliserRoleGuard(val)));
+            function extraireCandidatsRole(role, extraObj) {
+                const liste = [];
+                function ajouter(val) {
+                    if (val == null) return;
+                    if (Array.isArray(val)) {
+                        val.forEach(ajouter);
+                    } else if (typeof val === 'object') {
+                        Object.values(val).forEach(ajouter);
+                    } else {
+                        liste.push(String(val));
+                    }
+                }
+
+                ajouter(role);
+                if (extraObj && typeof extraObj === 'object') {
+                    ajouter(extraObj.role);
+                    ajouter(extraObj.roles);
+                    ajouter(extraObj.categorie);
+                    ajouter(extraObj.pole);
+                    ajouter(extraObj.profil);
+                    ajouter(extraObj.type);
+                    ajouter(extraObj.typeUtilisateur);
+                }
+                return liste;
+            }
+
+            function estBloqueJeunes(role, extraObj) {
+                const candidats = extraireCandidatsRole(role, extraObj);
+                return candidats.some((val) => ROLES_BLOQUES_JEUNES.includes(normaliserRoleGuard(val)));
             }
 
             window.redirigerSiJeunes = function(role, extraObj) {
                 if (estBloqueJeunes(role, extraObj)) {
-                    window.location.replace('jeunes-accueil.html');
+                    window.__jeunesBloqueEnCours = true;
+                    document.documentElement.style.display = 'none';
+                    try {
+                        window.location.replace('jeunes-accueil.html');
+                    } catch (e) {
+                        window.location.href = 'jeunes-accueil.html';
+                    }
                     return true;
                 }
                 return false;
             };
 
+            window.revelerPageAccueilSiAutorise = function() {
+                if (window.__jeunesBloqueEnCours || !window.__authVerifie) return;
+                document.documentElement.style.display = '';
+                if (document.body) {
+                    document.body.style.visibility = 'visible';
+                }
+            };
+
             const params = new URLSearchParams(window.location.search);
             const roleInitial = params.get('role') || localStorage.getItem('cesta_user_role') || '';
-            if (!window.redirigerSiJeunes(roleInitial)) {
-                document.addEventListener('DOMContentLoaded', function () {
-                    document.body.style.visibility = 'visible';
-                });
-            }
+            window.redirigerSiJeunes(roleInitial);
         })();
     </script>
 </head>
@@ -601,7 +643,7 @@
 <div class="mobile-container">
     <header class="top-header">
         <img src="logoce.png" alt="Logo Pôle Performance Cesta Punta" class="logo-img">
-        
+
         <div class="header-center-action" id="notifButtonContainer">
             <button class="notif-trigger-btn" onclick="demanderPermissionNotification()" aria-label="Activer les notifications" title="Activer les notifications Push">🔔</button>
         </div>
@@ -627,6 +669,8 @@
     </section>
 
     <section class="fan-gallery full-width-block" aria-label="Galerie photos des joueurs">
+        <div class="fan-bg" id="fanBgA"></div>
+        <div class="fan-bg" id="fanBgB"></div>
         <div class="fan-stage" id="fanStage"></div>
         <div class="fan-dots" id="fanDots"></div>
     </section>
@@ -747,7 +791,7 @@
                     </div>
                     <div class="menu-label">Staff / Joueurs</div>
                 </a>
-                
+
                 <a href="analyses.html" class="menu-card" style="display: none;">
                     <div class="menu-icon-wrapper" aria-hidden="true">📊</div>
                     <div class="menu-label">Analyses</div>
@@ -996,7 +1040,7 @@
         if (window.redirigerSiJeunes && window.redirigerSiJeunes(localStorage.getItem('cesta_user_role'), userDocData)) {
             return;
         }
-        document.body.style.visibility = 'visible';
+        window.revelerPageAccueilSiAutorise();
 
         const roleNormalise = normaliserRole(localStorage.getItem('cesta_user_role') || '');
         const userEmail = (localStorage.getItem('cesta_user_email') || '').toLowerCase();
@@ -1091,7 +1135,6 @@
             return;
         }
         effacerBadgeApplication();
-        appliquerDroitsAcces();
         verifierAnniversaires();
         chargerProchainEntrainement();
         chargerPhotoProfilLocale();
@@ -1123,29 +1166,31 @@
             }
             let roleFirestore = "";
             let estAdmin = false;
+            let docData = null;
+
             try {
                 const userDoc = await db.collection("users").doc(user.uid).get();
-                const docData = userDoc.exists ? userDoc.data() : null;
+                docData = userDoc.exists ? userDoc.data() : null;
                 if (docData && docData.role) {
-                    roleFirestore = docData.role;
-                    localStorage.setItem('cesta_user_role', docData.role);
+                    roleFirestore = Array.isArray(docData.role) ? docData.role[0] : docData.role;
+                    localStorage.setItem('cesta_user_role', roleFirestore);
                 }
-                if (window.redirigerSiJeunes && window.redirigerSiJeunes(roleFirestore || localStorage.getItem('cesta_user_role'), docData)) {
-                    return;
-                }
-                estAdmin = estRoleAdmin(roleFirestore || localStorage.getItem('cesta_user_role'));
-                appliquerDroitsAcces(docData);
             } catch (e) {
-                if (window.redirigerSiJeunes && window.redirigerSiJeunes(localStorage.getItem('cesta_user_role'))) {
-                    return;
-                }
-                estAdmin = estRoleAdmin(localStorage.getItem('cesta_user_role'));
-                appliquerDroitsAcces();
+                console.error("Erreur lecture profil utilisateur :", e);
             }
+
+            if (window.redirigerSiJeunes && window.redirigerSiJeunes(roleFirestore || localStorage.getItem('cesta_user_role'), docData)) {
+                return;
+            }
+
+            window.__authVerifie = true;
+            estAdmin = estRoleAdmin(roleFirestore || localStorage.getItem('cesta_user_role'));
+            appliquerDroitsAcces(docData);
 
             await enregistrerConnexionSession(user, roleFirestore);
             initialiserBadgesTempsReel(estAdmin);
         } else {
+            window.__authVerifie = true;
             appliquerDroitsAcces();
             ['badgeEchanges', 'badgeEntrainements', 'badgeParties', 'badgeConnexions'].forEach((id) => {
                 const el = document.getElementById(id);
@@ -1485,20 +1530,31 @@
         b.addEventListener('click', () => { if (moved) return; if (i === active) openLb(i); else { go(i); restart(); } });
         return b;
     });
-    const dots = photos.map(() => { const d = document.createElement('span'); d.className = 'fan-dot'; dotsBox.appendChild(d); return d; });
+    dotsBox.innerHTML = '<span class="fan-count" id="fanCount"></span><div class="fan-bar"><i id="fanBarFill"></i></div>';
+    const countEl = document.getElementById('fanCount'), barFill = document.getElementById('fanBarFill');
+    const bgs = [document.getElementById('fanBgA'), document.getElementById('fanBgB')];
+    let bgIdx = 0, bgCurrent = -1;
+    function setBg(i) {
+        if (i === bgCurrent) return; bgCurrent = i;
+        const next = bgs[bgIdx ^ 1], prev = bgs[bgIdx];
+        next.style.backgroundImage = 'url("' + String(photos[i].mini).replace(/"/g, '%22') + '")';
+        next.classList.add('on'); prev.classList.remove('on'); bgIdx ^= 1;
+    }
 
     function render() {
         cards.forEach((c, i) => {
             let off = i - active;
             if (off > N/2) off -= N; if (off < -N/2) off += N;
-            const a = Math.abs(off), hidden = a > 2;
+            const a = Math.abs(off), hidden = a > 1;
             c.classList.toggle('is-hidden', hidden);
             c.classList.toggle('is-active', off === 0);
             c.style.zIndex = 10 - a;
-            c.style.filter = off === 0 ? 'none' : 'brightness(0.6)';
-            c.style.transform = 'translateX(' + (off * 34) + '%) rotate(' + (off * 9) + 'deg) scale(' + (1 - a * 0.07) + ')';
+            c.style.opacity = off === 0 ? 1 : 0.4;
+            c.style.transform = 'translateX(' + (off * 92) + '%) scale(' + (off === 0 ? 1 : 0.92) + ')';
         });
-        dots.forEach((d, i) => d.classList.toggle('on', i === active));
+        countEl.textContent = (active + 1) + ' / ' + N;
+        barFill.style.width = ((active + 1) / N * 100) + '%';
+        setBg(active);
     }
     function go(i) { active = (i + N) % N; render(); }
     function restart() { clearInterval(timer); timer = setInterval(() => go(active + 1), 4500); }
