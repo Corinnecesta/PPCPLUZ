@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fr" data-theme="dark"> <!-- Mode sombre par défaut -->
 <head>
     <meta charset="UTF-8">
@@ -1412,7 +1413,7 @@
     const cards = photos.map((p, i) => {
         const b = document.createElement('button');
         b.className = 'fan-card'; b.type = 'button'; b.setAttribute('aria-label', 'Photo ' + (i+1));
-        const img = new Image(); img.onerror = () => { img.onerror = null; img.src = p.full; }; img.src = p.mini; img.alt = ''; img.decoding = 'async'; if (i > 3) img.loading = 'lazy';
+        const img = new Image(); img.onerror = () => { img.onerror = () => { b.insertAdjacentHTML('beforeend', '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:8px;font-size:0.6rem;color:#94a3b8;text-align:center;word-break:break-all">Image introuvable :<br>' + p.full + '</div>'); }; img.src = p.full; }; img.src = p.mini; img.alt = ''; img.decoding = 'async'; if (i > 3) img.loading = 'lazy';
         b.appendChild(img); stage.appendChild(b);
         b.addEventListener('click', () => { if (moved) return; if (i === active) openLb(i); else { go(i); restart(); } });
         return b;
@@ -1485,6 +1486,7 @@
 
 </body>
 </html>
+
 
 
 
