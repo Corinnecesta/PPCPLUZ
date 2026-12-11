@@ -1144,30 +1144,37 @@
         const previewContent = document.getElementById('matchPreviewContent');
 
         const activePlayerId = joueur ? joueur.id : playerId;
+        const idActifNorm = normaliserTexte(activePlayerId);
+        const nomActifNorm = normaliserTexte(joueur ? joueur.nom : "");
+        const prenomActifNorm = normaliserTexte(joueur ? joueur.prenom : "");
 
         if (matchingEvents.length > 0) {
-            let htmlText = `<strong>Sessions du ${parts[2]}/${parts[1]}/${parts[0]} :</strong><br>`;
+            let htmlText = `📅 <strong>Sessions du ${parts[2]}/${parts[1]}/${parts[0]} :</strong><br>`;
 
             matchingEvents.forEach(ev => {
-                const heureDebut = ev.heureDebut ? `${ev.heureDebut}${ev.heureFin ? ' - ' + ev.heureFin : ''}` : '';
-                const lieu = ev.lieu ? `${ev.lieu}` : '';
+                const heureDebut = ev.heureDebut ? `🕒 ${ev.heureDebut}${ev.heureFin ? ' - ' + ev.heureFin : ''}` : '';
+                const lieu = ev.lieu ? `📍 ${ev.lieu}` : '';
                 const description = ev.description ? `<div style="font-size: 0.73rem; color: var(--text-main); margin-top: 3px;">${ev.description}</div>` : '';
 
                 if (ev.type === "info" || ev.type === "perso") {
                     htmlText += `
                         <div class="convocation-card">
                             <div style="font-weight:800; font-size:0.82rem; color:var(--text-main);">${ev.titre || ev.title}</div>
-                            <div style="font-size:0.7rem; color:var(--text-muted); margin-top:2px;">${heureDebut} ${heureDebut && lieu ? '• ' : ''}${lieu}</div>
+                            <div style="font-size:0.7rem; color:var(--text-muted); margin-top:2px;">${heureDebut} ${heureDebut && lieu ? '| ' + lieu : ''}</div>
                             ${description}
-                            <div style="font-size: 0.7rem; color: #ef4444; font-weight: 700; margin-top: 6px;">Événement personnel ${ev.createur ? '(' + ev.createur + ')' : ''}</div>
+                            <div style="font-size: 0.7rem; color: #ef4444; font-weight: 700; margin-top: 6px;">📌 Événement personnel ${ev.createur ? '(Ajouté par ' + ev.createur + ')' : ''}</div>
                         </div>
                     `;
                 } else {
                     const convoques = ev.convoques || [];
-                    const conv = convoques.find(c =>
-                        String(c.id).toLowerCase() === String(activePlayerId).toLowerCase() ||
-                        (joueur && c.nom && c.nom.toLowerCase().includes((joueur.nom || '').toLowerCase()))
-                    );
+                    const conv = convoques.find(c => {
+                        const cId = normaliserTexte(c.id);
+                        const cNom = normaliserTexte(c.nom);
+                        if (idActifNorm && cId === idActifNorm) return true;
+                        if (nomActifNorm && prenomActifNorm && cNom.includes(nomActifNorm) && cNom.includes(prenomActifNorm)) return true;
+                        if (nomActifNorm && cNom === nomActifNorm) return true;
+                        return false;
+                    });
 
                     const estConvoque = conv !== undefined;
                     let actionsHtml = "";
@@ -1175,7 +1182,7 @@
                     if (!estConvoque) {
                         actionsHtml = `
                             <div style="margin-top: 8px; border-top: 1px dashed var(--surface-border); padding-top: 6px;">
-                                <span style="font-size:0.73rem; color: var(--text-muted);">Non convoqué sur cette session.</span>
+                                <span style="font-size:0.73rem; color: var(--text-muted);">🚫 Vous n'êtes pas convoqué pour cet événement.</span>
                             </div>
                         `;
                     } else {
@@ -1183,16 +1190,17 @@
                         const dejaRepondu = (statutActuel === 'present' || statutActuel === 'absent');
 
                         let statutTexte = "En attente de réponse";
-                        if (statutActuel === 'present') statutTexte = "Présent";
-                        else if (statutActuel === 'absent') statutTexte = `Absent (${conv.motif || 'Aucun motif'})`;
+                        if (statutActuel === 'present') statutTexte = "✅ Présent";
+                        else if (statutActuel === 'absent') statutTexte = `❌ Absent (${conv.motif || 'Aucun motif'})`;
 
                         if (dejaRepondu) {
                             actionsHtml = `
                                 <div style="margin-top: 8px; border-top: 1px dashed var(--surface-border); padding-top: 6px; display:flex; justify-content:space-between; align-items:center; gap: 6px;">
-                                    <span style="font-size:0.74rem; color:var(--text-main);">Statut : <strong>${statutTexte}</strong></span>
+                                    <span style="font-size:0.74rem; color:var(--text-main);">Mon statut : <strong>${statutTexte}</strong></span>
                                     <button type="button" class="btn-modifier" onclick="basculerModeModification('${ev.id}')">Modifier</button>
                                 </div>
                                 <div id="edit-box-${ev.id}" style="display:none; margin-top:8px;">
+                                    <div style="font-size:0.68rem; color:var(--text-muted); margin-bottom:4px;">Changer ma réponse :</div>
                                     <div class="convocation-actions">
                                         <button type="button" class="btn-present" onclick="repondreConvocation('${ev.id}', 'present')">Présent</button>
                                         <button type="button" class="btn-absent" onclick="afficherChampMotif('${ev.id}')">Absent</button>
@@ -1206,7 +1214,7 @@
                         } else {
                             actionsHtml = `
                                 <div style="margin-top: 8px; border-top: 1px dashed var(--surface-border); padding-top: 6px;">
-                                    <span style="font-size:0.72rem; color:var(--text-muted); display:block; margin-bottom:4px;">Statut : <strong>En attente de réponse</strong></span>
+                                    <span style="font-size:0.72rem; color:var(--text-muted); display:block; margin-bottom:4px;">Mon statut : <strong>En attente de réponse</strong></span>
                                     <div class="convocation-actions">
                                         <button type="button" class="btn-present" onclick="repondreConvocation('${ev.id}', 'present')">Présent</button>
                                         <button type="button" class="btn-absent" onclick="afficherChampMotif('${ev.id}')">Absent</button>
@@ -1223,7 +1231,7 @@
                     htmlText += `
                         <div class="convocation-card">
                             <div style="font-weight:800; font-size:0.82rem; color:var(--text-main);">${ev.titre || ev.title}</div>
-                            <div style="font-size:0.7rem; color:var(--text-muted); margin-top:2px;">${heureDebut} ${heureDebut && lieu ? '• ' : ''}${lieu}</div>
+                            <div style="font-size:0.7rem; color:var(--text-muted); margin-top:2px;">${heureDebut} ${heureDebut && lieu ? '| ' + lieu : ''}</div>
                             ${description}
                             ${actionsHtml}
                         </div>
@@ -1233,7 +1241,7 @@
             previewContent.innerHTML = htmlText;
             previewBox.classList.add('active');
         } else {
-            previewContent.innerHTML = `Aucun événement prévu le ${parts[2]}/${parts[1]}/${parts[0]}.`;
+            previewContent.innerHTML = `📅 Aucun événement prévu le ${parts[2]}/${parts[1]}/${parts[0]}.`;
             previewBox.classList.add('active');
         }
     };
@@ -1259,11 +1267,19 @@
             if (!evObj) return;
 
             const activePlayerId = joueur ? joueur.id : playerId;
-            let convoques = evObj.convoques || [];
-            const index = convoques.findIndex(c =>
-                String(c.id).toLowerCase() === String(activePlayerId).toLowerCase() ||
-                (joueur && c.nom && c.nom.toLowerCase().includes((joueur.nom || '').toLowerCase()))
-            );
+            const idActifNorm = normaliserTexte(activePlayerId);
+            const nomActifNorm = normaliserTexte(joueur ? joueur.nom : "");
+            const prenomActifNorm = normaliserTexte(joueur ? joueur.prenom : "");
+
+            let convoques = [...(evObj.convoques || [])];
+            const index = convoques.findIndex(c => {
+                const cId = normaliserTexte(c.id);
+                const cNom = normaliserTexte(c.nom);
+                if (idActifNorm && cId === idActifNorm) return true;
+                if (nomActifNorm && prenomActifNorm && cNom.includes(nomActifNorm) && cNom.includes(prenomActifNorm)) return true;
+                if (nomActifNorm && cNom === nomActifNorm) return true;
+                return false;
+            });
 
             const joueurInfo = {
                 id: activePlayerId,
@@ -1273,7 +1289,7 @@
             };
 
             if (index >= 0) {
-                convoques[index] = joueurInfo;
+                convoques[index] = { ...convoques[index], ...joueurInfo };
             } else {
                 convoques.push(joueurInfo);
             }
