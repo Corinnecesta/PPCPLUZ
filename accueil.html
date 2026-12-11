@@ -1404,14 +1404,15 @@
 
 <script>
 (function () {
-    const N = 14, pad = n => String(n).padStart(2, '0');
-    const photos = Array.from({length: N}, (_, i) => ({ mini: 'galerie/galerie-' + pad(i+1) + '-mini.jpg', full: 'galerie/galerie-' + pad(i+1) + '.jpg' }));
+    const files = ["_A930135.jpg", "_A930305.jpg", "_A931269.jpg", "_A931331.jpg", "_A932280.jpg", "_A932594.jpg", "_A933940.jpg", "_A934606.jpg", "_A934664.jpg", "_A935168.jpg", "_A936128.jpg", "_A936296.jpg", "_A939921.jpg", "_A939925.jpg"];
+    const N = files.length;
+    const photos = files.map(f => ({ mini: 'photos/mini/' + f, full: 'photos/' + f }));
     const stage = document.getElementById('fanStage'), dotsBox = document.getElementById('fanDots');
     let active = 0, timer = null;
     const cards = photos.map((p, i) => {
         const b = document.createElement('button');
         b.className = 'fan-card'; b.type = 'button'; b.setAttribute('aria-label', 'Photo ' + (i+1));
-        const img = new Image(); img.src = p.mini; img.alt = ''; img.decoding = 'async'; if (i > 3) img.loading = 'lazy';
+        const img = new Image(); img.onerror = () => { img.onerror = null; img.src = p.full; }; img.src = p.mini; img.alt = ''; img.decoding = 'async'; if (i > 3) img.loading = 'lazy';
         b.appendChild(img); stage.appendChild(b);
         b.addEventListener('click', () => { if (moved) return; if (i === active) openLb(i); else { go(i); restart(); } });
         return b;
@@ -1484,6 +1485,7 @@
 
 </body>
 </html>
+
 
 
 
