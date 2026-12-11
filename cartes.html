@@ -1768,5 +1768,30 @@
     };
 </script>
 
+<script>
+    (function () {
+        // Désactive le menu clic droit
+        document.addEventListener("contextmenu", function (e) {
+            e.preventDefault();
+        });
+
+        // Désactive les raccourcis courants (F12, Ctrl+Shift+I/J/C, Ctrl+U)
+        document.addEventListener("keydown", function (e) {
+            const touche = (e.key || "").toLowerCase();
+            const raccourciInspecteur =
+                e.key === "F12" ||
+                (e.ctrlKey && e.shiftKey && ["i", "j", "c"].includes(touche)) ||
+                (e.metaKey && e.altKey && ["i", "j", "c"].includes(touche)) ||
+                (e.ctrlKey && touche === "u") ||
+                (e.metaKey && touche === "u");
+
+            if (raccourciInspecteur) {
+                e.preventDefault();
+            }
+        });
+    })();
+</script>
+
+
 </body>
 </html>
