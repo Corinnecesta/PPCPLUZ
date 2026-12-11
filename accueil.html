@@ -513,7 +513,7 @@
         }
 
         /* --- GALERIE EN ÉVENTAIL --- */
-        .fan-gallery { padding: 14px 0 10px; overflow: hidden; }
+        .fan-gallery { padding: 14px 0 12px; overflow: hidden; }
         .fan-stage { position: relative; width: 100%; aspect-ratio: 100 / 58; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
         .fan-card {
             position: absolute; left: 50%; top: 8px; width: 72%; aspect-ratio: 3 / 2;
@@ -526,7 +526,7 @@
         .fan-card img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; -webkit-user-drag: none; }
         .fan-card.is-active { border-color: var(--accent-color); box-shadow: 0 10px 28px rgba(0,242,254,0.28); }
         .fan-card.is-hidden { opacity: 0; pointer-events: none; }
-        .fan-dots { display: flex; justify-content: center; gap: 5px; margin-top: 6px; }
+        .fan-dots { display: flex; justify-content: center; gap: 5px; margin-top: -26px; position: relative; z-index: 20; }
         .fan-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-muted); opacity: 0.4; transition: all 0.3s; }
         .fan-dot.on { background: var(--accent-color); opacity: 1; width: 16px; border-radius: 4px; }
         .fan-hint { text-align: center; font-size: 0.64rem; color: var(--text-muted); margin-top: 4px; }
@@ -574,7 +574,6 @@
     <section class="fan-gallery full-width-block" aria-label="Galerie photos des joueurs">
         <div class="fan-stage" id="fanStage"></div>
         <div class="fan-dots" id="fanDots"></div>
-        <div class="fan-hint">Glisse pour faire défiler · touche la photo pour l'agrandir</div>
     </section>
     <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo agrandie">
         <button class="lb-btn lb-close" id="lbClose" aria-label="Fermer">✕</button>
@@ -1495,6 +1494,7 @@
 
 </body>
 </html>
+
 
 
 
