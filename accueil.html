@@ -514,7 +514,7 @@
 
         /* --- GALERIE EN ÉVENTAIL --- */
         .fan-gallery { padding: 14px 0 10px; overflow: hidden; }
-        .fan-stage { position: relative; height: 215px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+        .fan-stage { position: relative; width: 100%; aspect-ratio: 100 / 58; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
         .fan-card {
             position: absolute; left: 50%; top: 8px; width: 72%; aspect-ratio: 3 / 2;
             margin-left: -36%; border-radius: 14px; overflow: hidden; border: 2px solid var(--card-border);
@@ -1405,13 +1405,13 @@
 <script>
 (function () {
     const N = 14, pad = n => String(n).padStart(2, '0');
-    const photos = Array.from({length: N}, (_, i) => ({ mini: 'photos/galerie-' + pad(i+1) + '-mini.jpg', full: 'photos/galerie-' + pad(i+1) + '.jpg' }));
+    const photos = Array.from({length: N}, (_, i) => ({ mini: 'galerie/galerie-' + pad(i+1) + '-mini.jpg', full: 'galerie/galerie-' + pad(i+1) + '.jpg' }));
     const stage = document.getElementById('fanStage'), dotsBox = document.getElementById('fanDots');
     let active = 0, timer = null;
     const cards = photos.map((p, i) => {
         const b = document.createElement('button');
         b.className = 'fan-card'; b.type = 'button'; b.setAttribute('aria-label', 'Photo ' + (i+1));
-        const img = new Image(); img.src = p.mini; img.alt = 'Photo joueurs ' + (i+1); img.decoding = 'async'; if (i > 3) img.loading = 'lazy';
+        const img = new Image(); img.src = p.mini; img.alt = ''; img.decoding = 'async'; if (i > 3) img.loading = 'lazy';
         b.appendChild(img); stage.appendChild(b);
         b.addEventListener('click', () => { if (moved) return; if (i === active) openLb(i); else { go(i); restart(); } });
         return b;
@@ -1484,4 +1484,6 @@
 
 </body>
 </html>
+
+
 
