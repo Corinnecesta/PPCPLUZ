@@ -574,7 +574,25 @@
     }
 
     function estRoleAdmin(roleNorm) {
-        return roleNorm === 'admin' || roleNorm === 'administrateur';
+        return roleNorm === 'admin' || roleNorm === 'administrateur' || roleNorm === 'admi';
+    }
+
+    function estRoleOuValeurJeunes(valeur) {
+        if (!valeur) return false;
+        if (Array.isArray(valeur)) return valeur.some(estRoleOuValeurJeunes);
+        if (typeof valeur === 'boolean') return valeur;
+        const v = normaliserTexte(valeur);
+        if (!v) return false;
+        return (
+            v === 'jeune' ||
+            v === 'jeunes' ||
+            v.includes('jeun') ||
+            v.includes('cadet') ||
+            v.includes('minime') ||
+            v.includes('benjamin') ||
+            v.includes('poussin') ||
+            /^u\d{1,2}/.test(v)
+        );
     }
 
     // 1: Joueurs | 2: Entraîneurs+ | 3: Préparatrice mentale | 4: Entraîneurs | 5: Autres
@@ -731,9 +749,7 @@
     let triActif = 'total';
 
     // ---- Pôles Seniors / Jeunes ----
-    // Noms de champ possibles dans Firestore (comparés sans accents ni majuscules).
-    // Si votre champ s'appelle autrement, ajoutez son nom dans cette liste.
-    const CHAMPS_POLE = ['pole', 'categorie', 'category', 'equipe', 'groupe', 'section', 'espace', 'jeune', 'jeunes', 'estjeune', 'isyoung', 'young', 'age'];
+    const CHAMPS_POLE = ['pole', 'categorie', 'category', 'equipe', 'groupe', 'section', 'espace', 'jeune', 'jeunes', 'estjeune', 'isyoung', 'young', 'age', 'role', 'roles', 'profil', 'type', 'typeutilisateur'];
     const CLE_POLE_ACTIF = 'cesta_connexions_pole';
     let poleActif = 'seniors';
     try {
@@ -747,11 +763,10 @@
         for (const [cle, val] of Object.entries(obj)) {
             if (!CHAMPS_POLE.includes(normaliserTexte(cle))) continue;
             if (typeof val === 'boolean') return val ? 'jeunes' : 'seniors';
+            if (estRoleOuValeurJeunes(val)) return 'jeunes';
             const v = normaliserTexte(val);
             if (!v) continue;
             if (v.includes('senior')) return 'seniors';
-            if (v.includes('jeune') || v.includes('cadet') || v.includes('minime') ||
-                v.includes('benjamin') || v.includes('poussin') || /^u\d{1,2}/.test(v)) return 'jeunes';
         }
         return null;
     }
@@ -896,18 +911,23 @@
                     "Utilisateur";
 
                 const categoryRank = obtenirRangCategorie(roleNorm, nomAffiche);
-                let pole = 'both'; // entraîneurs, staff : présents dans les deux pôles
-                if (categoryRank === 1) {
-                    pole = lirePole(u) || lirePole(infosLocales && infosLocales.raw);
-                    if (!pole) {
-                        console.warn("Pôle inconnu (classé en Seniors par défaut) :", nomAffiche, u);
-                        pole = 'seniors';
-                    }
+                const estJeuneProfil =
+                    estRoleOuValeurJeunes(roleBrut) ||
+                    estRoleOuValeurJeunes(infosLocales && infosLocales.role) ||
+                    lirePole(u) === 'jeunes' ||
+                    lirePole(infosLocales && infosLocales.raw) === 'jeunes';
+
+                let pole = 'both';
+                if (estJeuneProfil) {
+                    pole = 'jeunes';
+                } else if (categoryRank === 1) {
+                    pole = lirePole(u) || lirePole(infosLocales && infosLocales.raw) || 'seniors';
                 }
 
                 nonAdmins.push({
                     uid: doc.id,
                     pole,
+                    estJeuneProfil,
                     nom: nomAffiche,
                     email,
                     role: roleBrut,
@@ -922,6 +942,7 @@
             });
 
             const logsParCle = {};
+            const polesLogsParCle = {};
             let totalSessions7j = 0;
             let totalSessions30j = 0;
             const actifs7jSet = new Set();
@@ -944,6 +965,8 @@
                 const dans30j = ts >= ilYa30Jours;
                 const dans7j = ts >= ilYa7Jours;
 
+                const poleLog = lirePole(d) || (estRoleOuValeurJeunes(d.role) ? 'jeunes' : 'seniors');
+
                 const cles = [uid, logEmail].filter(Boolean);
                 if (cles.length === 0) cles.push(doc.id);
 
@@ -954,6 +977,9 @@
                     if (dans30j) logsParCle[cle].count30d++;
                     if (dans7j) logsParCle[cle].count7d++;
                     if (ts > logsParCle[cle].lastLogTs) logsParCle[cle].lastLogTs = ts;
+
+                    if (!polesLogsParCle[cle]) polesLogsParCle[cle] = new Set();
+                    polesLogsParCle[cle].add(poleLog);
                 });
 
                 const idUniqueSession = uid || logEmail || doc.id;
@@ -989,9 +1015,25 @@
                     actifs7jSet.add(membre.uid);
                 }
 
+                const logsPoles = new Set([
+                    ...(polesLogsParCle[membre.uid] || []),
+                    ...((membre.email && polesLogsParCle[membre.email]) || [])
+                ]);
+
+                let poleFinal = membre.pole;
+                if (membre.estJeuneProfil) {
+                    poleFinal = logsPoles.has('seniors') ? 'both' : 'jeunes';
+                } else if (membre.pole === 'both') {
+                    if (logsPoles.has('seniors') && !logsPoles.has('jeunes')) {
+                        poleFinal = 'seniors';
+                    } else if (logsPoles.has('jeunes') && !logsPoles.has('seniors')) {
+                        poleFinal = 'jeunes';
+                    }
+                }
+
                 const obj = {
                     uid: membre.uid,
-                    pole: membre.pole,
+                    pole: poleFinal,
                     nom: membre.nom,
                     email: membre.email,
                     role: membre.role,
@@ -1103,4 +1145,3 @@
 
 </body>
 </html>
-
