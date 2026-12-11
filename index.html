@@ -584,15 +584,34 @@
         }
     }
 
-    // --- RÔLES AUTORISÉS SUR L'ESPACE JEUNES : ADMIN, ENTRAINEUR, ENTRAINEURPLUS ---
+    // --- RÔLES AUTORISÉS SUR L'ESPACE JEUNES : JEUNES, ENTRAINEURJEUNES, ENTRAINEURS, ENTRAINEURSPLUS, ADMIN ---
     const ROLES_JEUNES_AUTORISES = [
         'admin',
+        'administrateur',
+        'admi',
         'entraineur',
-        'entraîneur',
+        'entraineurs',
         'entraineurplus',
+        'entraineursplus',
         'entraineur_plus',
+        'entraineurs_plus',
         'entraineur+',
-        'entraineur plus'
+        'entraineurs+',
+        'entraineur plus',
+        'entraineurs plus',
+        'entraineurjeune',
+        'entraineurjeunes',
+        'entraineursjeune',
+        'entraineursjeunes',
+        'entraineur-jeunes',
+        'entraineur_jeunes',
+        'entraineurs-jeunes',
+        'entraineurs_jeunes',
+        'jeune',
+        'jeunes',
+        'jeunes-joueurs',
+        'jeunes_joueurs',
+        'jeunesjoueurs'
     ];
 
     const normaliserRole = (role) =>
@@ -600,14 +619,24 @@
             .toLowerCase()
             .normalize('NFD')
             .replace(/[\u0300-\u036f]/g, '')
+            .replace(/\+/g, 'plus')
+            .replace(/[^a-z0-9]/g, '')
             .trim();
+
+    const ROLES_JEUNES_NORMALISES = ROLES_JEUNES_AUTORISES.map(normaliserRole);
 
     const estRoleAdmin = (role) => {
         const r = normaliserRole(role);
-        return r === 'admin' || r === 'administrateur';
+        return r === 'admin' || r === 'administrateur' || r === 'admi';
     };
 
-    const estRoleStaffJeunes = (role) => ROLES_JEUNES_AUTORISES.includes(normaliserRole(role));
+    const estRoleStaffJeunes = (role) => {
+        if (Array.isArray(role)) {
+            return role.some(estRoleStaffJeunes);
+        }
+        const r = normaliserRole(role);
+        return ROLES_JEUNES_NORMALISES.includes(r) || r.includes('jeun');
+    };
 
     async function enregistrerConnexionSession(user, userData, poleFinal) {
         if (!user || !user.uid) return;
@@ -754,8 +783,9 @@
             }
 
             const userData = userDoc.data() || {};
-            const role = normaliserRole(userData.role || 'joueur');
-            const isStaff = estRoleStaffJeunes(role);
+            const roleBrut = userData.role || 'joueur';
+            const role = normaliserRole(Array.isArray(roleBrut) ? roleBrut[0] : roleBrut);
+            const isStaff = estRoleStaffJeunes(roleBrut);
             const categorieJoueur = normaliserCategoriePole(
                 userData.pole || userData.categorie || userData.categoriePole || userData.groupe || 'seniors'
             );
