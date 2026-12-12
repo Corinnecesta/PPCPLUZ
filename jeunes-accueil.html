@@ -119,6 +119,7 @@
         .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
         .icon-btn {
+            position: relative;
             width: 40px;
             height: 40px;
             border-radius: 50%;
@@ -132,9 +133,54 @@
             text-decoration: none;
             cursor: pointer;
             padding: 0;
+            transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
         }
         .icon-btn:active { background: rgba(255, 255, 255, 0.22); }
 
+        .icon-btn.notif-active {
+            background: rgba(47, 158, 91, 0.24);
+            border-color: #6ee7b7;
+            color: #a7f3d0;
+        }
+
+        .notif-status-dot {
+            position: absolute;
+            top: 6px;
+            right: 7px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #2f9e5b;
+            border: 1.5px solid var(--navy);
+            display: none;
+        }
+        .icon-btn.notif-active .notif-status-dot {
+            display: block;
+        }
+
+        .notif-toast {
+            position: fixed;
+            top: calc(70px + env(safe-area-inset-top, 0px));
+            left: 50%;
+            transform: translateX(-50%) translateY(-8px);
+            background: #071d2e;
+            color: #ffffff;
+            border: 1px solid rgba(147, 197, 253, 0.35);
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            z-index: 60;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s ease, transform 0.18s ease;
+            white-space: nowrap;
+        }
+        .notif-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
 
         /* ===== Bannière ===== */
         .hero-section {
@@ -198,6 +244,7 @@
         }
 
         .action-tile {
+            position: relative;
             border-radius: 14px;
             padding: 20px 12px;
             text-decoration: none;
@@ -212,6 +259,21 @@
             transition: transform 0.15s ease;
         }
         .action-tile:active { transform: scale(0.97); }
+
+        .tile-dot {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ef4444;
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 2px 6px rgba(0, 0, 0, 0.35);
+            display: none;
+        }
+        .tile-dot.visible {
+            display: block;
+        }
 
         .tile-icon { font-size: 2rem; line-height: 1; display: flex; }
         .tile-icon .ico { stroke-width: 1.7; }
@@ -301,7 +363,6 @@
             font-weight: 600;
         }
 
-
         /* ===== Thème sombre ===== */
         [data-theme="dark"] {
             --bg-outer: #050f17;
@@ -332,12 +393,15 @@
         <symbol id="i-plus-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></symbol>
         <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
         <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/></symbol>
+        <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
         <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
         <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
         <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></symbol>
         <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3"/></symbol>
     </defs>
 </svg>
+
+<div class="notif-toast" id="notifToast" role="status" aria-live="polite"></div>
 
 <div class="mobile-container">
 
@@ -352,6 +416,10 @@
         </div>
 
         <div class="header-actions">
+            <button class="icon-btn" id="notifBtn" type="button" onclick="toggleNotifJeunes()" aria-label="Activer les notifications jeunes" aria-pressed="false" title="Notifications jeunes">
+                <svg class="ico"><use href="#i-bell"/></svg>
+                <span class="notif-status-dot" aria-hidden="true"></span>
+            </button>
             <button class="icon-btn" id="themeToggleBtn" type="button" onclick="toggleTheme()" aria-label="Passer au thème clair" title="Changer de thème">
                 <svg class="ico"><use id="themeIconUse" href="#i-moon"/></svg>
             </button>
@@ -373,6 +441,7 @@
     <main class="content-body">
         <nav class="tiles-grid" aria-label="Navigation principale Jeunes">
             <a href="jeunes-entrainements.html" class="action-tile tile-green">
+                <span class="tile-dot visible" id="dotEntrainements" aria-label="Nouveauté entraînements"></span>
                 <div class="tile-icon" aria-hidden="true"><svg class="ico"><use href="#i-dumbbell"/></svg></div>
                 <div class="tile-label">Entraînements</div>
             </a>
@@ -381,6 +450,7 @@
                 <div class="tile-label">Joueurs</div>
             </a>
             <a href="jeunes-match.html" class="action-tile tile-navy">
+                <span class="tile-dot visible" id="dotParties" aria-label="Nouveauté parties"></span>
                 <div class="tile-icon" aria-hidden="true"><svg class="ico"><use href="#i-target"/></svg></div>
                 <div class="tile-label">Parties</div>
             </a>
@@ -452,6 +522,7 @@
     const auth = firebase.auth();
 
     const DELAI_SESSION_MS = 15 * 60 * 1000;
+    const NOTIF_JEUNES_KEY = 'cesta_notif_jeunes_actives';
 
     const ROLES_STAFF = [
         'admin',
@@ -521,6 +592,71 @@
     function estRoleJeuneAutorise(role) {
         return ROLES_JEUNES_NORMALISES.includes(normaliserTexte(role));
     }
+
+    /* ----- Notifications Jeunes (cloche) & Pastilles rouges ----- */
+    let toastTimer = null;
+
+    function afficherToastNotif(texte) {
+        const toast = document.getElementById('notifToast');
+        if (!toast) return;
+        toast.textContent = texte;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+            toast.classList.remove('show');
+        }, 2400);
+    }
+
+    function mettreAJourBoutonNotif(actives) {
+        const btn = document.getElementById('notifBtn');
+        if (!btn) return;
+        btn.classList.toggle('notif-active', Boolean(actives));
+        btn.setAttribute('aria-pressed', actives ? 'true' : 'false');
+        btn.setAttribute('aria-label', actives ? 'Notifications jeunes activées' : 'Activer les notifications jeunes');
+        btn.setAttribute('title', actives ? 'Notifications jeunes activées' : 'Activer les notifications jeunes');
+    }
+
+    async function toggleNotifJeunes() {
+        const etatActuel = localStorage.getItem(NOTIF_JEUNES_KEY) === 'true';
+        const nouvelEtat = !etatActuel;
+
+        if (nouvelEtat && 'Notification' in window && Notification.permission === 'default') {
+            try {
+                await Notification.requestPermission();
+            } catch (e) {
+                console.warn('Demande permission notification ignorée :', e);
+            }
+        }
+
+        localStorage.setItem(NOTIF_JEUNES_KEY, String(nouvelEtat));
+        mettreAJourBoutonNotif(nouvelEtat);
+
+        const user = auth.currentUser;
+        if (user && user.uid) {
+            try {
+                await db.collection('users').doc(user.uid).set({
+                    notifJeunes: nouvelEtat
+                }, { merge: true });
+            } catch (e) {
+                console.warn('Sauvegarde préférence notification jeunes impossible :', e);
+            }
+        }
+
+        afficherToastNotif(nouvelEtat ? 'Notifications jeunes activées' : 'Notifications jeunes désactivées');
+    }
+
+    window.setAlertesJeunes = function ({ entrainements, parties } = {}) {
+        const dotEnt = document.getElementById('dotEntrainements');
+        const dotPar = document.getElementById('dotParties');
+        if (dotEnt && typeof entrainements === 'boolean') {
+            dotEnt.classList.toggle('visible', entrainements);
+        }
+        if (dotPar && typeof parties === 'boolean') {
+            dotPar.classList.toggle('visible', parties);
+        }
+    };
+
+    mettreAJourBoutonNotif(localStorage.getItem(NOTIF_JEUNES_KEY) === 'true');
 
     async function enregistrerConnexionSession(user, userData = {}) {
         if (!user || !user.uid) return;
@@ -614,6 +750,10 @@
         try {
             const snap = await db.collection('users').doc(user.uid).get();
             const data = snap.exists ? (snap.data() || {}) : {};
+            if (typeof data.notifJeunes === 'boolean') {
+                localStorage.setItem(NOTIF_JEUNES_KEY, String(data.notifJeunes));
+                mettreAJourBoutonNotif(data.notifJeunes);
+            }
             if (data.role) {
                 localStorage.setItem('cesta_user_role', Array.isArray(data.role) ? data.role[0] : data.role);
             }
