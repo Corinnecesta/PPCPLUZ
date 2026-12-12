@@ -137,8 +137,9 @@
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { getMessaging, onMessage, getToken } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyBTujsGZneEGx1_V27zgRNf9-qM9zFFHQA",
@@ -161,6 +162,52 @@
             resolve(user || null);
         });
     });
+
+    async function initialiserNotifsPremierPlan() {
+        if (!("Notification" in window) || !("serviceWorker" in navigator)) return;
+        if (Notification.permission !== "granted") return;
+
+        try {
+            const swReg = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+            await navigator.serviceWorker.ready;
+            const messaging = getMessaging(app);
+
+            onMessage(messaging, (payload) => {
+                const d = payload.notification || payload.data || {};
+                const title = d.title || d.titre || "Pôle Performance";
+                const body = d.body || d.corps || "Nouvelle notification";
+                const url = (payload.data && payload.data.url) || "./entrainements.html";
+
+                swReg.showNotification(title, {
+                    body,
+                    icon: "./pole.png",
+                    badge: "./pole.png",
+                    tag: (payload.data && payload.data.tag) || ("fg-ent-" + Date.now()),
+                    renotify: true,
+                    vibrate: [200, 100, 200],
+                    data: { url }
+                });
+            });
+
+            const token = await getToken(messaging, {
+                vapidKey: "BNKyUB9icw5qaIypqEMcrJ4ME_zk5tkFaLZnPZO97Y-H7rx7qBzpKNyeSJYuvLJRBk-FetO3bvsV3qVeWl9SuqY",
+                serviceWorkerRegistration: swReg
+            });
+
+            const user = auth.currentUser || await window.authPret;
+            const uid = user ? user.uid : (localStorage.getItem("cesta_user_uid") || localStorage.getItem("cesta_user_id"));
+            if (token && uid) {
+                await setDoc(doc(db, "users", uid), {
+                    fcmToken: token,
+                    lastNotificationUpdate: new Date().toISOString()
+                }, { merge: true });
+            }
+        } catch (err) {
+            console.error("Erreur notifications premier plan nouveau-entrainement :", err);
+        }
+    }
+
+    window.authPret.then(() => initialiserNotifsPremierPlan());
 
     const htmlElement = document.documentElement;
     const themeToggleBtn = document.getElementById('themeToggleBtn');
@@ -235,7 +282,7 @@
                 await window.authPret;
             }
 
-            // 1. Enregistrement Firestore de l'entraînement
+            // 1. Enregistrement Firestore de l'entraînement (déclenche notifierNouvelEntrainement côté serveur)
             await addDoc(collection(db, "entrainements"), {
                 titre: titre,
                 startDate: startDate,
@@ -250,13 +297,16 @@
                 createdAt: new Date().toISOString()
             });
 
-            // 2. Écriture obligatoire dans notifications_log pour déclencher la Cloud Function FCM
-            await addDoc(collection(db, "notifications_log"), {
-                titre: `📅 Nouvel entraînement : ${titre}`,
-                corps: `Prévu le ${startDate} à ${heureDebut} (${lieu})`,
-                url: "./entrainements.html",
-                timestamp: serverTimestamp()
-            });
+            // 2. Désactivé pour éviter le doublon avec notifierNouvelEntrainement
+            const ENVOYER_NOTIF_MANUELLE_ENTRAINEMENT = false;
+            if (ENVOYER_NOTIF_MANUELLE_ENTRAINEMENT) {
+                await addDoc(collection(db, "notifications_log"), {
+                    titre: `📅 Nouvel entraînement : ${titre}`,
+                    corps: `Prévu le ${startDate} à ${heureDebut} (${lieu})`,
+                    url: "./entrainements.html",
+                    timestamp: new Date().toISOString()
+                });
+            }
 
             alert("Entraînement créé avec succès et notifications push envoyées !");
             window.location.href = "entrainements.html";
