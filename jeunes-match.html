@@ -445,14 +445,20 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
 
 <script>
+    const SEEN_PARTIES_KEY = 'cesta_jeunes_last_seen_parties';
+
     // Enregistre le moment du clic sur une compétition spécifique (Jeunes)
     window.marquerClicCompetition = function(nomCompetition) {
-        localStorage.setItem('dernier_clic_jeunes_comp_' + nomCompetition, Date.now());
+        const now = String(Date.now());
+        localStorage.setItem('dernier_clic_jeunes_comp_' + nomCompetition, now);
+        localStorage.setItem(SEEN_PARTIES_KEY, now);
     };
 
     // --- EFFACEMENT DE LA PASTILLE SUR L'ICÔNE DU TÉLÉPHONE ET MAJ DU CLIC GLOBAL ---
     async function effacerBadgeMatchs() {
-        localStorage.setItem('dernier_clic_jeunes_matchs', Date.now());
+        const now = String(Date.now());
+        localStorage.setItem('dernier_clic_jeunes_matchs', now);
+        localStorage.setItem(SEEN_PARTIES_KEY, now);
 
         if ('clearAppBadge' in navigator) {
             try {
@@ -534,6 +540,10 @@
         effacerBadgeMatchs();
         appliquerAccesAdmin();
         chargerCompteursMatchs();
+    });
+
+    window.addEventListener("pageshow", () => {
+        localStorage.setItem(SEEN_PARTIES_KEY, String(Date.now()));
     });
 
     // Afficher / Masquer le formulaire rapide (réservé à l'admin)
