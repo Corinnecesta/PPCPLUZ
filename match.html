@@ -307,6 +307,7 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-messaging-compat.js"></script>
 
 <script>
     // Enregistre le moment du clic sur une compétition spécifique
@@ -377,6 +378,53 @@
         }
     }
 
+    // --- NOTIFICATIONS PUSH QUAND L'APPLICATION EST OUVERTE SUR MATCH.HTML ---
+    async function initialiserNotificationsPremierPlan() {
+        if (!('Notification' in window) || !('serviceWorker' in navigator)) return;
+        if (Notification.permission !== 'granted') return;
+
+        try {
+            const swRegistration = await navigator.serviceWorker.register('./firebase-messaging-sw.js');
+            await navigator.serviceWorker.ready;
+
+            const messaging = firebase.messaging();
+
+            messaging.onMessage((payload) => {
+                const data = payload.notification || payload.data || {};
+                const title = data.title || data.titre || "Pôle Performance";
+                const body = data.body || data.corps || "Nouvelle information disponible";
+                const url = (payload.data && payload.data.url) || './match.html';
+
+                swRegistration.showNotification(title, {
+                    body: body,
+                    icon: './pole.png',
+                    badge: './pole.png',
+                    tag: (payload.data && payload.data.tag) || ('fg-match-' + Date.now()),
+                    renotify: true,
+                    vibrate: [200, 100, 200],
+                    data: { url: url }
+                });
+            });
+
+            const currentToken = await messaging.getToken({
+                vapidKey: 'BNKyUB9icw5qaIypqEMcrJ4ME_zk5tkFaLZnPZO97Y-H7rx7qBzpKNyeSJYuvLJRBk-FetO3bvsV3qVeWl9SuqY',
+                serviceWorkerRegistration: swRegistration
+            });
+
+            const userObj = firebase.auth().currentUser;
+            const userUid = userObj ? userObj.uid : (localStorage.getItem('cesta_user_uid') || localStorage.getItem('cesta_user_id'));
+
+            if (currentToken && userUid) {
+                await db.collection("users").doc(userUid).set({
+                    fcmToken: currentToken,
+                    lastNotificationUpdate: new Date().toISOString()
+                }, { merge: true });
+            }
+        } catch (err) {
+            console.error("Erreur initialisation notifications match.html :", err);
+        }
+    }
+
     // Gestion des rôles et effacement du badge au chargement
     document.addEventListener("DOMContentLoaded", () => {
         effacerBadgeMatchs();
@@ -384,6 +432,9 @@
 
         // Charger le comptage des parties et les pastilles par compétition en temps réel
         chargerCompteursMatchs();
+
+        // Activer l'écoute des notifications push au premier plan
+        authPret.then(() => initialiserNotificationsPremierPlan());
     });
 
     // Afficher / Masquer le formulaire rapide (réservé à l'admin)
@@ -555,7 +606,7 @@
 
         try {
             await authPret;
-            // 1. Enregistrement de la partie rapide
+            // Enregistrement dans parties_rapides (déclenche automatiquement notifierNouvellePartieRapide dans index.js)
             await db.collection("parties_rapides").add({
                 competition: competition,
                 titre: titre || "",
@@ -566,14 +617,6 @@
                 score: score || "",
                 videoUrl: videoUrl || "",
                 timestamp: firebase.firestore.FieldValue.serverTimestamp()
-            });
-
-            // 2. Écriture du signal de log pour la Cloud Function Firebase FCM
-            await db.collection("notifications_log").add({
-                titre: `🎯 Nouvelle partie : ${competition}`,
-                corps: `${titre ? titre + ' - ' : ''}${joueurs ? joueurs : competition} (${dateFormatee || 'Aujourd\'hui'})`,
-                timestamp: firebase.firestore.FieldValue.serverTimestamp(),
-                url: "./match.html"
             });
 
             alert("Partie ajoutée avec succès à la compétition " + competition + " et notification envoyée !");

@@ -539,6 +539,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, collection, doc, setDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { getMessaging, onMessage, getToken } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyBTujsGZneEGx1_V27zgRNf9-qM9zFFHQA",
@@ -567,6 +568,52 @@
             resolve(user || null);
         });
     });
+
+    async function initialiserNotifsPremierPlanV10() {
+        if (!("Notification" in window) || !("serviceWorker" in navigator)) return;
+        if (Notification.permission !== "granted") return;
+
+        try {
+            const swReg = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+            await navigator.serviceWorker.ready;
+            const messaging = getMessaging(app);
+
+            onMessage(messaging, (payload) => {
+                const d = payload.notification || payload.data || {};
+                const title = d.title || d.titre || "Pôle Performance";
+                const body = d.body || d.corps || "Nouvelle notification";
+                const url = (payload.data && payload.data.url) || "./match.html";
+
+                swReg.showNotification(title, {
+                    body,
+                    icon: "./pole.png",
+                    badge: "./pole.png",
+                    tag: (payload.data && payload.data.tag) || ("fg-add-" + Date.now()),
+                    renotify: true,
+                    vibrate: [200, 100, 200],
+                    data: { url }
+                });
+            });
+
+            const token = await getToken(messaging, {
+                vapidKey: "BNKyUB9icw5qaIypqEMcrJ4ME_zk5tkFaLZnPZO97Y-H7rx7qBzpKNyeSJYuvLJRBk-FetO3bvsV3qVeWl9SuqY",
+                serviceWorkerRegistration: swReg
+            });
+
+            const user = auth.currentUser || await window.authPret;
+            const uid = user ? user.uid : (localStorage.getItem("cesta_user_uid") || localStorage.getItem("cesta_user_id"));
+            if (token && uid) {
+                await setDoc(doc(db, "users", uid), {
+                    fcmToken: token,
+                    lastNotificationUpdate: new Date().toISOString()
+                }, { merge: true });
+            }
+        } catch (err) {
+            console.error("Erreur notifications premier plan ajouter_partie :", err);
+        }
+    }
+
+    window.authPret.then(() => initialiserNotifsPremierPlanV10());
 </script>
 
 <script>
@@ -1064,9 +1111,10 @@
 
         try {
             const idPropre = `${nettoyerPourId(competition)}_${nettoyerPourId(equipe1)}_${date.replace(/\//g, '-')}`;
+            // L'écriture dans "matchs" déclenche automatiquement la Cloud Function notifierNouveauMatch
             await window.setDocCloud(window.docCloud(window.dbCloud, "matchs", idPropre), nouveauMatch);
 
-            // Passe à true pour réactiver les notifications de nouvelles parties
+            // Gardé à false pour éviter un doublon de notification avec notifierNouveauMatch
             const ENVOYER_NOTIF_NOUVELLE_PARTIE = false;
 
             if (ENVOYER_NOTIF_NOUVELLE_PARTIE) {
