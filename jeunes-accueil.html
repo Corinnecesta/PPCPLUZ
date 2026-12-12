@@ -440,8 +440,8 @@
     <!-- Contenu -->
     <main class="content-body">
         <nav class="tiles-grid" aria-label="Navigation principale Jeunes">
-            <a href="jeunes-entrainements.html" class="action-tile tile-green">
-                <span class="tile-dot visible" id="dotEntrainements" aria-label="Nouveauté entraînements"></span>
+            <a href="jeunes-entrainements.html" onclick="marquerVuJeunes('entrainements')" class="action-tile tile-green">
+                <span class="tile-dot" id="dotEntrainements" aria-label="Nouvel entraînement"></span>
                 <div class="tile-icon" aria-hidden="true"><svg class="ico"><use href="#i-dumbbell"/></svg></div>
                 <div class="tile-label">Entraînements</div>
             </a>
@@ -449,8 +449,8 @@
                 <div class="tile-icon" aria-hidden="true"><svg class="ico"><use href="#i-users"/></svg></div>
                 <div class="tile-label">Joueurs</div>
             </a>
-            <a href="jeunes-match.html" class="action-tile tile-navy">
-                <span class="tile-dot visible" id="dotParties" aria-label="Nouveauté parties"></span>
+            <a href="jeunes-match.html" onclick="marquerVuJeunes('parties')" class="action-tile tile-navy">
+                <span class="tile-dot" id="dotParties" aria-label="Nouvelle partie"></span>
                 <div class="tile-icon" aria-hidden="true"><svg class="ico"><use href="#i-target"/></svg></div>
                 <div class="tile-label">Parties</div>
             </a>
@@ -523,6 +523,8 @@
 
     const DELAI_SESSION_MS = 15 * 60 * 1000;
     const NOTIF_JEUNES_KEY = 'cesta_notif_jeunes_actives';
+    const SEEN_ENTRAINEMENTS_KEY = 'cesta_jeunes_last_seen_entrainements';
+    const SEEN_PARTIES_KEY = 'cesta_jeunes_last_seen_parties';
 
     const ROLES_STAFF = [
         'admin',
@@ -593,8 +595,10 @@
         return ROLES_JEUNES_NORMALISES.includes(normaliserTexte(role));
     }
 
-    /* ----- Notifications Jeunes (cloche) & Pastilles rouges ----- */
+    /* ----- Notifications Jeunes (cloche) & Pastilles rouges dynamiques ----- */
     let toastTimer = null;
+    let dernierTsEntrainement = 0;
+    let dernierTsPartie = 0;
 
     function afficherToastNotif(texte) {
         const toast = document.getElementById('notifToast');
@@ -645,16 +649,87 @@
         afficherToastNotif(nouvelEtat ? 'Notifications jeunes activées' : 'Notifications jeunes désactivées');
     }
 
-    window.setAlertesJeunes = function ({ entrainements, parties } = {}) {
-        const dotEnt = document.getElementById('dotEntrainements');
-        const dotPar = document.getElementById('dotParties');
-        if (dotEnt && typeof entrainements === 'boolean') {
-            dotEnt.classList.toggle('visible', entrainements);
+    function extraireTimestampMs(data = {}) {
+        const candidats = [data.createdAt, data.dateCreation, data.updatedAt, data.timestamp, data.date];
+        for (const val of candidats) {
+            if (!val) continue;
+            if (typeof val.toMillis === 'function') return val.toMillis();
+            if (val instanceof Date) return val.getTime();
+            if (typeof val === 'number') return val;
+            if (typeof val === 'string') {
+                const parsed = Date.parse(val);
+                if (!isNaN(parsed)) return parsed;
+            }
         }
-        if (dotPar && typeof parties === 'boolean') {
-            dotPar.classList.toggle('visible', parties);
+        return 0;
+    }
+
+    function actualiserPastille(type, dernierTs) {
+        const cle = type === 'entrainements' ? SEEN_ENTRAINEMENTS_KEY : SEEN_PARTIES_KEY;
+        const dotId = type === 'entrainements' ? 'dotEntrainements' : 'dotParties';
+        const dot = document.getElementById(dotId);
+        if (!dot) return;
+
+        let vuTs = Number(localStorage.getItem(cle) || 0);
+        // Première visite : on initialise au moment présent pour ne signaler que les prochains ajouts
+        if (!vuTs) {
+            vuTs = Date.now();
+            localStorage.setItem(cle, String(vuTs));
         }
-    };
+
+        dot.classList.toggle('visible', dernierTs > vuTs);
+    }
+
+    function marquerVuJeunes(type) {
+        const cle = type === 'entrainements' ? SEEN_ENTRAINEMENTS_KEY : SEEN_PARTIES_KEY;
+        const dotId = type === 'entrainements' ? 'dotEntrainements' : 'dotParties';
+        const dernierTs = type === 'entrainements' ? dernierTsEntrainement : dernierTsPartie;
+        const nouveauVu = Math.max(Date.now(), dernierTs);
+
+        localStorage.setItem(cle, String(nouveauVu));
+        const dot = document.getElementById(dotId);
+        if (dot) dot.classList.remove('visible');
+    }
+
+    function estDocumentJeune(data = {}) {
+        const champs = [data.pole, data.categorie, data.groupe, data.type, data.public];
+        const explicite = champs.filter(Boolean).map(normaliserTexte);
+        if (!explicite.length) return true;
+        return explicite.some(v => v.includes('jeun') || v === 'tous');
+    }
+
+    function surveillerNouveautesJeunes(collections, type) {
+        collections.forEach((nomCollection) => {
+            db.collection(nomCollection).limit(25).onSnapshot((snapshot) => {
+                let maxTs = type === 'entrainements' ? dernierTsEntrainement : dernierTsPartie;
+                snapshot.forEach((doc) => {
+                    const data = doc.data() || {};
+                    if (!estDocumentJeune(data)) return;
+                    const ts = extraireTimestampMs(data);
+                    if (ts > maxTs) maxTs = ts;
+                });
+
+                if (type === 'entrainements') {
+                    dernierTsEntrainement = maxTs;
+                } else {
+                    dernierTsPartie = maxTs;
+                }
+                actualiserPastille(type, maxTs);
+            }, () => {
+                // Collection absente ou non utilisée : ignorée silencieusement
+            });
+        });
+    }
+
+    function demarrerSurveillancePastilles() {
+        surveillerNouveautesJeunes(['jeunes_entrainements', 'entrainements_jeunes', 'entrainements'], 'entrainements');
+        surveillerNouveautesJeunes(['jeunes_matchs', 'jeunes_parties', 'parties_jeunes', 'matchs_jeunes', 'matchs', 'parties'], 'parties');
+    }
+
+    window.addEventListener('pageshow', () => {
+        actualiserPastille('entrainements', dernierTsEntrainement);
+        actualiserPastille('parties', dernierTsPartie);
+    });
 
     mettreAJourBoutonNotif(localStorage.getItem(NOTIF_JEUNES_KEY) === 'true');
 
@@ -759,6 +834,7 @@
             }
             if (!verifierAccesJeunes(data)) return;
             localStorage.setItem('cesta_pole', 'jeunes');
+            demarrerSurveillancePastilles();
             await enregistrerConnexionSession(user, data);
         } catch (err) {
             console.error('Erreur vérification accès jeunes :', err);
