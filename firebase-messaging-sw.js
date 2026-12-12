@@ -66,32 +66,38 @@ async function incrementerBadge() {
     }
 }
 
-// --- RÉCEPTION DES NOTIFICATIONS EN ARRIÈRE-PLAN ---
+// --- RÉCEPTION DES NOTIFICATIONS EN ARRIÈRE-PLAN (APPLI FERMÉE) ---
 messaging.onBackgroundMessage(async (payload) => {
     console.log('[firebase-messaging-sw.js] Message reçu en arrière-plan :', payload);
 
-    // 1. Incrémente le compteur et allume la pastille sur l'icône du téléphone
+    // 1. Incrémente le compteur et allume la pastille sur l'icône
     await incrementerBadge();
 
-    // 2. Affiche la notification push native
-    const notificationTitle = payload.notification?.title || payload.data?.title || "Pôle Performance";
+    // 2. Affiche la notification push native (fonctionne avec un payload "data" uniquement)
+    const data = payload.data || {};
+    const notificationTitle = payload.notification?.title || data.title || "Pôle Performance";
     const notificationOptions = {
-        body: payload.notification?.body || payload.data?.body || "Nouvelle information disponible",
-        icon: '/PPCPLUZ/pole.png',
-        badge: '/PPCPLUZ/pole.png',
-        data: payload.data
+        body: payload.notification?.body || data.body || "Nouvelle information disponible",
+        icon: './pole.png',
+        badge: './pole.png',
+        tag: data.tag || ('notif-' + Date.now()),
+        renotify: true,
+        vibrate: [200, 100, 200],
+        data: {
+            url: data.url || './match.html'
+        }
     };
 
-    self.registration.showNotification(notificationTitle, notificationOptions);
+    return self.registration.showNotification(notificationTitle, notificationOptions);
 });
 
 // --- GESTION DU CLIC SUR LA NOTIFICATION ---
 self.addEventListener('notificationclick', (event) => {
     event.notification.close();
-    
-    // Récupère l'URL cible transmise dans les données de la notification ou ouvre les entraînements par défaut
-    const targetUrl = event.notification.data?.url || './entrainements.html';
-    
+
+    // Récupère l'URL cible transmise dans les données de la notification ou ouvre les parties par défaut
+    const targetUrl = event.notification.data?.url || './match.html';
+
     event.waitUntil(
         clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
             for (let client of windowClients) {
