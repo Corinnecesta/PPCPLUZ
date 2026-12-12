@@ -503,6 +503,7 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-messaging-compat.js"></script>
 
 <script>
     const firebaseConfig = {
@@ -514,6 +515,8 @@
         appId: "1:80945272911:web:154437e054b190e7ebb23a",
         measurementId: "G-SCYGWMW7VF"
     };
+
+    const VAPID_KEY = 'BNKyUB9icw5qaIypqEMcrJ4ME_zk5tkFaLZnPZO97Y-H7rx7qBzpKNyeSJYuvLJRBk-FetO3bvsV3qVeWl9SuqY';
 
     if (!firebase.apps.length) {
         firebase.initializeApp(firebaseConfig);
@@ -595,10 +598,14 @@
         return ROLES_JEUNES_NORMALISES.includes(normaliserTexte(role));
     }
 
-    /* ----- Notifications Jeunes (cloche) & Pastilles rouges dynamiques ----- */
+    /* ----- Notifications Push Jeunes (FCM) & Pastilles rouges dynamiques ----- */
     let toastTimer = null;
     let dernierTsEntrainement = 0;
     let dernierTsPartie = 0;
+    let messagingInitialise = false;
+    let surveillanceInitialisee = false;
+    const accueilPretMs = Date.now();
+    const notifsDejaAffichees = new Set();
 
     function afficherToastNotif(texte) {
         const toast = document.getElementById('notifToast');
@@ -620,33 +627,132 @@
         btn.setAttribute('title', actives ? 'Notifications jeunes activées' : 'Activer les notifications jeunes');
     }
 
+    async function synchroniserTokenFCMJeunes(silencieux = false, actives = true) {
+        if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+            if (!silencieux) {
+                afficherToastNotif('Notifications non supportées sur cet appareil');
+            }
+            return false;
+        }
+
+        try {
+            const swRegistration = await navigator.serviceWorker.register('./firebase-messaging-sw.js');
+            await navigator.serviceWorker.ready;
+
+            const messaging = firebase.messaging();
+            if (!messagingInitialise) {
+                messagingInitialise = true;
+                messaging.onMessage((payload) => {
+                    if (localStorage.getItem(NOTIF_JEUNES_KEY) !== 'true') return;
+                    const data = payload.notification || payload.data || {};
+                    const title = data.title || data.titre || 'Pôle Performance Jeunes';
+                    const body = data.body || data.corps || 'Nouvelle information disponible';
+                    const url = payload.data?.url || './jeunes-accueil_2.html';
+
+                    swRegistration.showNotification(title, {
+                        body,
+                        icon: 'pole.png',
+                        badge: 'pole.png',
+                        data: { url },
+                        vibrate: [200, 100, 200]
+                    });
+                });
+            }
+
+            if (!actives) return true;
+
+            const currentToken = await messaging.getToken({
+                vapidKey: VAPID_KEY,
+                serviceWorkerRegistration: swRegistration
+            });
+
+            const userObj = auth.currentUser;
+            const userUid = userObj ? userObj.uid : (localStorage.getItem('cesta_user_uid') || localStorage.getItem('cesta_user_id'));
+
+            if (currentToken && userUid) {
+                await db.collection('users').doc(userUid).set({
+                    fcmToken: currentToken,
+                    fcmTokens: firebase.firestore.FieldValue.arrayUnion(currentToken),
+                    notifJeunes: true,
+                    pole: 'jeunes',
+                    lastNotificationUpdate: new Date().toISOString()
+                }, { merge: true });
+            }
+
+            return Boolean(currentToken);
+        } catch (err) {
+            console.error('Erreur synchronisation FCM Jeunes :', err);
+            if (!silencieux) {
+                afficherToastNotif("Erreur lors de l'activation push");
+            }
+            return false;
+        }
+    }
+
     async function toggleNotifJeunes() {
         const etatActuel = localStorage.getItem(NOTIF_JEUNES_KEY) === 'true';
         const nouvelEtat = !etatActuel;
+        const user = auth.currentUser;
 
-        if (nouvelEtat && 'Notification' in window && Notification.permission === 'default') {
+        if (nouvelEtat) {
+            if (!('Notification' in window)) {
+                afficherToastNotif('Notifications non supportées par ce navigateur');
+                return;
+            }
+
+            let permission = Notification.permission;
+            if (permission === 'default') {
+                try {
+                    permission = await Notification.requestPermission();
+                } catch (e) {
+                    console.warn('Demande permission notification ignorée :', e);
+                }
+            }
+
+            if (permission !== 'granted') {
+                afficherToastNotif('Autorisation de notification refusée');
+                return;
+            }
+
+            await synchroniserTokenFCMJeunes(false, true);
+        } else if (user && user.uid) {
             try {
-                await Notification.requestPermission();
+                await db.collection('users').doc(user.uid).set({
+                    notifJeunes: false
+                }, { merge: true });
             } catch (e) {
-                console.warn('Demande permission notification ignorée :', e);
+                console.warn('Désactivation notification jeunes impossible :', e);
             }
         }
 
         localStorage.setItem(NOTIF_JEUNES_KEY, String(nouvelEtat));
         mettreAJourBoutonNotif(nouvelEtat);
-
-        const user = auth.currentUser;
-        if (user && user.uid) {
-            try {
-                await db.collection('users').doc(user.uid).set({
-                    notifJeunes: nouvelEtat
-                }, { merge: true });
-            } catch (e) {
-                console.warn('Sauvegarde préférence notification jeunes impossible :', e);
-            }
-        }
-
         afficherToastNotif(nouvelEtat ? 'Notifications jeunes activées' : 'Notifications jeunes désactivées');
+    }
+
+    function notifierEnDirectSiActif(cleUnique, titre, corps, url) {
+        if (notifsDejaAffichees.has(cleUnique)) return;
+        notifsDejaAffichees.add(cleUnique);
+
+        if (localStorage.getItem(NOTIF_JEUNES_KEY) !== 'true') return;
+        if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+        const options = {
+            body: corps,
+            icon: 'pole.png',
+            badge: 'pole.png',
+            data: { url }
+        };
+
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.ready.then((reg) => {
+                reg.showNotification(titre, options);
+            }).catch(() => {
+                new Notification(titre, options);
+            });
+        } else {
+            new Notification(titre, options);
+        }
     }
 
     function extraireTimestampMs(data = {}) {
@@ -671,7 +777,6 @@
         if (!dot) return;
 
         let vuTs = Number(localStorage.getItem(cle) || 0);
-        // Première visite : on initialise au moment présent pour ne signaler que les prochains ajouts
         if (!vuTs) {
             vuTs = Date.now();
             localStorage.setItem(cle, String(vuTs));
@@ -702,6 +807,31 @@
         collections.forEach((nomCollection) => {
             db.collection(nomCollection).limit(25).onSnapshot((snapshot) => {
                 let maxTs = type === 'entrainements' ? dernierTsEntrainement : dernierTsPartie;
+
+                snapshot.docChanges().forEach((change) => {
+                    if (change.type !== 'added') return;
+                    const data = change.doc.data() || {};
+                    if (!estDocumentJeune(data)) return;
+                    const ts = extraireTimestampMs(data);
+                    if (ts > accueilPretMs) {
+                        if (type === 'entrainements') {
+                            notifierEnDirectSiActif(
+                                `${nomCollection}_${change.doc.id}`,
+                                `🏋️ Nouvel entraînement : ${data.titre || 'Séance Jeunes'}`,
+                                `${data.startDate || data.date || ''} ${data.heureDebut || ''} (${data.lieu || 'Fronton'})`.trim(),
+                                './jeunes-entrainements.html'
+                            );
+                        } else {
+                            notifierEnDirectSiActif(
+                                `${nomCollection}_${change.doc.id}`,
+                                `🎯 Nouvelle partie Jeunes : ${data.competition || data.titre || 'Partie'}`,
+                                `${data.titre || data.joueurs || 'Nouvelle partie ajoutée'}`,
+                                './jeunes-match.html'
+                            );
+                        }
+                    }
+                });
+
                 snapshot.forEach((doc) => {
                     const data = doc.data() || {};
                     if (!estDocumentJeune(data)) return;
@@ -715,15 +845,15 @@
                     dernierTsPartie = maxTs;
                 }
                 actualiserPastille(type, maxTs);
-            }, () => {
-                // Collection absente ou non utilisée : ignorée silencieusement
-            });
+            }, () => {});
         });
     }
 
     function demarrerSurveillancePastilles() {
+        if (surveillanceInitialisee) return;
+        surveillanceInitialisee = true;
         surveillerNouveautesJeunes(['jeunes_entrainements', 'entrainements_jeunes', 'entrainements'], 'entrainements');
-        surveillerNouveautesJeunes(['jeunes_matchs', 'jeunes_parties', 'parties_jeunes', 'matchs_jeunes', 'matchs', 'parties'], 'parties');
+        surveillerNouveautesJeunes(['jeunes_matchs', 'jeunes_parties', 'parties_jeunes', 'matchs_jeunes', 'parties_rapides_jeunes', 'matchs', 'parties'], 'parties');
     }
 
     window.addEventListener('pageshow', () => {
@@ -825,10 +955,17 @@
         try {
             const snap = await db.collection('users').doc(user.uid).get();
             const data = snap.exists ? (snap.data() || {}) : {};
-            if (typeof data.notifJeunes === 'boolean') {
-                localStorage.setItem(NOTIF_JEUNES_KEY, String(data.notifJeunes));
-                mettreAJourBoutonNotif(data.notifJeunes);
+            const notifsActives = typeof data.notifJeunes === 'boolean'
+                ? data.notifJeunes
+                : (localStorage.getItem(NOTIF_JEUNES_KEY) === 'true');
+
+            localStorage.setItem(NOTIF_JEUNES_KEY, String(notifsActives));
+            mettreAJourBoutonNotif(notifsActives);
+
+            if (notifsActives && 'Notification' in window && Notification.permission === 'granted') {
+                synchroniserTokenFCMJeunes(true, true);
             }
+
             if (data.role) {
                 localStorage.setItem('cesta_user_role', Array.isArray(data.role) ? data.role[0] : data.role);
             }
