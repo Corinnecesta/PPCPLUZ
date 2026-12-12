@@ -986,6 +986,16 @@
             .trim();
     }
 
+    function estExcluComparaison(joueur) {
+        const nomComplet = normaliserNom(`${joueur?.prenom || ''} ${joueur?.nom || ''}`);
+        const groupe = normaliserChaine(joueur?.groupe || joueur?.pole || joueur?.categorie || '');
+        return (
+            nomComplet === 'baptistebonnin' ||
+            nomComplet === 'bapstistebonnin' ||
+            groupe.includes('jeune')
+        );
+    }
+
     function construireIdsCandidatsJoueur(joueur, match, idParamUrl = "") {
         const candidats = [
             idParamUrl,
@@ -1075,7 +1085,7 @@
 
         if (typeof joueursData !== 'undefined' && Array.isArray(joueursData)) {
             joueursData.forEach((joueur, index) => {
-                if (joueur.statut === "retraite" || joueur.retraite === true) return;
+                if (joueur.statut === "retraite" || joueur.retraite === true || estExcluComparaison(joueur)) return;
 
                 const joueurId = joueur.id || joueur.firebaseId || joueur.docId || `pole_${index}`;
                 const nomComplet = `${joueur.prenom || ''} ${joueur.nom || ''}`.trim();
@@ -1096,7 +1106,7 @@
         }
 
         (window.joueursFirebaseCharges || []).forEach((jFb, index) => {
-            if (jFb.statut === "retraite" || jFb.retraite === true) return;
+            if (jFb.statut === "retraite" || jFb.retraite === true || estExcluComparaison(jFb)) return;
 
             const nomComplet = `${jFb.prenom || ''} ${jFb.nom || ''}`.trim();
             const cleNorm = normaliserNom(nomComplet);
@@ -1131,7 +1141,7 @@
         gridArrieres.innerHTML = '';
 
         listeJoueurs
-            .filter(joueur => Boolean(joueur.estDuPole))
+            .filter(joueur => Boolean(joueur.estDuPole) && !estExcluComparaison(joueur))
             .forEach(joueur => {
             const joueurId = joueur.id || joueur.firebaseId || joueur.docId;
             const posteLower = (joueur.poste || joueur.specialite || "").toLowerCase();
@@ -1633,7 +1643,7 @@
     }
 
     function calculerToutesLesStatsJoueurs() {
-        const listeJoueurs = (window.tousLesJoueursFusionnes || []).filter(j => Boolean(j.estDuPole));
+        const listeJoueurs = (window.tousLesJoueursFusionnes || []).filter(j => Boolean(j.estDuPole) && !estExcluComparaison(j));
         if (!listeJoueurs.length) return;
 
         const listAvants = [];
@@ -1799,7 +1809,7 @@
         const rankingTousArrieres = document.getElementById('ranking-tous-arrieres');
         if (!rankingTousAvants || !rankingTousArrieres) return;
 
-        const joueurs = window.tousLesJoueursFusionnes || [];
+        const joueurs = (window.tousLesJoueursFusionnes || []).filter(j => !estExcluComparaison(j));
         const parsed = joueurs.map(j => {
             const id = j.id || j.firebaseId || j.docId;
             const stats = calculerStatsJoueurComplet(id, j);
@@ -1875,3 +1885,4 @@
 
 </body>
 </html>
+
