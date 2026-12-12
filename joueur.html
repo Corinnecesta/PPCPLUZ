@@ -379,8 +379,9 @@
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, collection, getDocs, doc, getDoc, updateDoc, addDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getFirestore, collection, getDocs, doc, getDoc, updateDoc, addDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { getMessaging, onMessage, getToken } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyBTujsGZneEGx1_V27zgRNf9-qM9zFFHQA",
@@ -394,10 +395,57 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const auth = getAuth(app);
     // Attend que Firebase ait restauré la session de l'utilisateur avant toute lecture/écriture
     const authPret = new Promise(resolve => {
-        const stop = onAuthStateChanged(getAuth(app), user => { stop(); resolve(user); });
+        const stop = onAuthStateChanged(auth, user => { stop(); resolve(user); });
     });
+
+    async function initialiserNotifsPremierPlanJoueur() {
+        if (!("Notification" in window) || !("serviceWorker" in navigator)) return;
+        if (Notification.permission !== "granted") return;
+
+        try {
+            const swReg = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+            await navigator.serviceWorker.ready;
+            const messaging = getMessaging(app);
+
+            onMessage(messaging, (payload) => {
+                const d = payload.notification || payload.data || {};
+                const title = d.title || d.titre || "Pôle Performance";
+                const body = d.body || d.corps || "Nouvelle notification";
+                const url = (payload.data && payload.data.url) || "./entrainements.html";
+
+                swReg.showNotification(title, {
+                    body,
+                    icon: "./pole.png",
+                    badge: "./pole.png",
+                    tag: (payload.data && payload.data.tag) || ("fg-joueur-" + Date.now()),
+                    renotify: true,
+                    vibrate: [200, 100, 200],
+                    data: { url }
+                });
+            });
+
+            const token = await getToken(messaging, {
+                vapidKey: "BNKyUB9icw5qaIypqEMcrJ4ME_zk5tkFaLZnPZO97Y-H7rx7qBzpKNyeSJYuvLJRBk-FetO3bvsV3qVeWl9SuqY",
+                serviceWorkerRegistration: swReg
+            });
+
+            const user = auth.currentUser || await authPret;
+            const uid = user ? user.uid : (localStorage.getItem("cesta_user_uid") || localStorage.getItem("cesta_user_id"));
+            if (token && uid) {
+                await setDoc(doc(db, "users", uid), {
+                    fcmToken: token,
+                    lastNotificationUpdate: new Date().toISOString()
+                }, { merge: true });
+            }
+        } catch (err) {
+            console.error("Erreur notifications premier plan joueur.html :", err);
+        }
+    }
+
+    authPret.then(() => initialiserNotifsPremierPlanJoueur());
 
     const urlParams = new URLSearchParams(window.location.search);
     const playerId = urlParams.get('id') || "basque";
@@ -579,12 +627,15 @@
                 createdAt: new Date().toISOString()
             });
 
-            await authPret;
-            await addDoc(collection(db, "notifications_log"), {
-                titre: "📌 Nouvel événement / Agenda",
-                corps: `${auteurNom} a ajouté : ${titre} (${startDate})`,
-                timestamp: new Date().toISOString()
-            });
+            // Désactivé pour éviter les notifications en double lors de l'ajout d'événement
+            const ENVOYER_NOTIF_EVENEMENT_PERSO = false;
+            if (ENVOYER_NOTIF_EVENEMENT_PERSO) {
+                await addDoc(collection(db, "notifications_log"), {
+                    titre: "📌 Nouvel événement / Agenda",
+                    corps: `${auteurNom} a ajouté : ${titre} (${startDate})`,
+                    timestamp: new Date().toISOString()
+                });
+            }
 
             alert("Événement personnel ajouté avec succès !");
             document.getElementById('formAjoutEvenement').reset();
