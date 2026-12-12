@@ -624,7 +624,9 @@
     const COLLECTION_JEUNES_NOTIFS = "jeunes_notifications_log";
 
     async function effacerBadgeEntrainements() {
-        localStorage.setItem('dernier_clic_jeunes_entrainements', Date.now());
+        const maintenant = String(Date.now());
+        localStorage.setItem('dernier_clic_jeunes_entrainements', maintenant);
+        localStorage.setItem('cesta_jeunes_last_seen_entrainements', maintenant);
 
         if ('clearAppBadge' in navigator) {
             try {
