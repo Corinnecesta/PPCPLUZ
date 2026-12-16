@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="dark"> <!-- Mode sombre par défaut -->
+<html lang="fr" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -20,7 +20,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
-        /* --- VARIABLES DE COULEURS (Mode Sombre - Option 2 : Océan & Lagon) --- */
         :root {
             --bg-gradient: linear-gradient(135deg, #0a192f 0%, #0f4c5c 50%, #17b890 100%);
             --container-text: #f8fafc;
@@ -34,7 +33,6 @@
             --btn-hover-gradient: linear-gradient(135deg, #125c6e 0%, #17b890 100%);
         }
 
-        /* --- VARIABLES DE COULEURS (Mode Clair) --- */
         [data-theme="light"] {
             --bg-gradient: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
             --container-text: #0f172a;
@@ -56,10 +54,8 @@
         }
 
         body {
-            visibility: hidden;
             font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
             background: var(--bg-gradient);
-            background-attachment: fixed;
             color: var(--container-text);
             padding: 10px;
             display: flex;
@@ -69,10 +65,11 @@
             overflow-x: hidden;
         }
 
-        .menu-group-wrapper {
-            position: relative;
-            width: 100%;
+        @media (min-width: 768px) {
+            body { background-attachment: fixed; }
         }
+
+        .menu-group-wrapper { position: relative; width: 100%; }
 
         .mobile-container {
             max-width: 420px;
@@ -86,7 +83,6 @@
             z-index: 1;
         }
 
-        /* En-tête configuré en grille 3 colonnes */
         .top-header {
             display: grid;
             grid-template-columns: auto 1fr auto;
@@ -95,13 +91,7 @@
             margin-bottom: 0;
         }
         .logo-img { height: 50px; object-fit: contain; justify-self: start; }
-
-        .header-center-action {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
+        .header-center-action { display: flex; justify-content: center; align-items: center; }
         .header-actions { display: flex; gap: 8px; align-items: center; justify-self: end; }
 
         .home-btn, .theme-toggle-btn, .profile-btn, .notif-trigger-btn {
@@ -149,38 +139,9 @@
             position: relative;
         }
 
-        .header-text-group {
-            display: flex;
-            flex-direction: column;
-            gap: 3px;
-            flex: 1;
-            text-align: center;
-        }
+        .header-text-group { display: flex; flex-direction: column; gap: 3px; flex: 1; text-align: center; }
+        .section-title { font-size: 0.9rem; color: var(--accent-color); font-weight: 700; line-height: 1.3; margin: 0; }
 
-        .section-title {
-            font-size: 0.9rem;
-            color: var(--accent-color);
-            font-weight: 700;
-            line-height: 1.3;
-            margin: 0;
-        }
-
-        .hero-banner {
-            height: auto;
-            overflow: visible;
-            display: block;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-            position: relative;
-        }
-        .hero-img {
-            width: 100%;
-            height: auto;
-            display: block;
-            object-fit: contain;
-            border-radius: 14px;
-        }
-
-        /* --- DISPOSITION SUR UNE SEULE LIGNE (Échanges, AIA, Prochain Entraînement) --- */
         .top-widgets-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -188,10 +149,7 @@
             width: 100%;
             box-sizing: border-box;
         }
-
-        .top-widgets-grid.has-aia {
-            grid-template-columns: 0.85fr 0.85fr 1.3fr;
-        }
+        .top-widgets-grid.has-aia { grid-template-columns: 0.85fr 0.85fr 1.3fr; }
 
         .mini-aia-card {
             padding: 10px 6px;
@@ -239,18 +197,8 @@
             min-width: 0;
             position: relative;
         }
-        .mini-event-card:hover {
-            background: var(--card-hover-bg);
-            border-color: var(--accent-color);
-            transform: translateY(-2px);
-        }
-        .mini-event-top {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            width: 100%;
-        }
+        .mini-event-card:hover { background: var(--card-hover-bg); border-color: var(--accent-color); transform: translateY(-2px); }
+        .mini-event-top { display: flex; align-items: center; justify-content: center; gap: 5px; width: 100%; }
         .event-icon-box {
             background: linear-gradient(135deg, rgba(15, 76, 92, 0.4) 0%, rgba(23, 184, 144, 0.3) 100%);
             border: 1px solid var(--accent-color);
@@ -299,25 +247,10 @@
             position: relative;
             height: 100%;
         }
-        .mini-chat-card:hover {
-            background: var(--card-hover-bg);
-            border-color: var(--accent-color);
-            transform: translateY(-2px);
-        }
-        .mini-chat-icon {
-            font-size: 1.2rem;
-            position: relative;
-        }
-        .mini-chat-label {
-            font-size: 0.64rem;
-            text-transform: uppercase;
-            letter-spacing: 0.3px;
-            color: var(--accent-color);
-            font-weight: 700;
-            white-space: nowrap;
-        }
+        .mini-chat-card:hover { background: var(--card-hover-bg); border-color: var(--accent-color); transform: translateY(-2px); }
+        .mini-chat-icon { font-size: 1.2rem; position: relative; }
+        .mini-chat-label { font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.3px; color: var(--accent-color); font-weight: 700; white-space: nowrap; }
 
-        /* --- BLOCS SUR UNE SEULE LIGNE : CONNEXIONS, STATISTIQUES TOUS JOUEURS & PARIS --- */
         .stats-all-players-card {
             padding: 10px 14px;
             text-decoration: none;
@@ -329,29 +262,9 @@
             white-space: nowrap;
             transition: all 0.25s ease;
         }
-        .stats-all-players-card:hover {
-            background: var(--card-hover-bg);
-            border-color: var(--accent-color);
-            transform: translateY(-2px);
-        }
-        .stats-all-players-icon {
-            font-size: 1rem;
-            line-height: 1;
-            flex-shrink: 0;
-            display: inline-flex;
-            align-items: center;
-            gap: 2px;
-        }
-        .stats-all-players-label {
-            font-size: 0.74rem;
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-            color: var(--accent-color);
-            font-weight: 700;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
+        .stats-all-players-card:hover { background: var(--card-hover-bg); border-color: var(--accent-color); transform: translateY(-2px); }
+        .stats-all-players-icon { font-size: 1rem; line-height: 1; flex-shrink: 0; display: inline-flex; align-items: center; gap: 2px; }
+        .stats-all-players-label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.4px; color: var(--accent-color); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
         .skeleton-loader {
             background: linear-gradient(90deg, rgba(255,255,255,0.05) 25%, rgba(255,255,255,0.15) 50%, rgba(255,255,255,0.05) 75%);
@@ -366,14 +279,7 @@
             100% { background-position: -200% 0; }
         }
 
-        .admin-actions-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-            width: 100%;
-            box-sizing: border-box;
-        }
-
+        .admin-actions-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; width: 100%; box-sizing: border-box; }
         .admin-action-card {
             background: var(--card-bg);
             border: 2px solid #17b890;
@@ -391,43 +297,12 @@
             box-sizing: border-box;
             position: relative;
         }
-
-        .admin-action-card:hover {
-            background: var(--card-hover-bg);
-            border-color: var(--accent-color);
-            transform: translateY(-3px);
-            box-shadow: 0 6px 18px rgba(0, 242, 254, 0.25);
-        }
-
-        .admin-action-icon {
-            background: rgba(0, 242, 254, 0.2);
-            border: 1px solid var(--accent-color);
-            width: 32px;
-            height: 32px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1rem;
-        }
-
-        .admin-action-label {
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: var(--accent-color);
-            font-weight: 700;
-        }
-
-        .admin-action-title {
-            font-size: 0.8rem;
-            font-weight: 600;
-            color: var(--container-text);
-            line-height: 1.2;
-        }
+        .admin-action-card:hover { background: var(--card-hover-bg); border-color: var(--accent-color); transform: translateY(-3px); box-shadow: 0 6px 18px rgba(0, 242, 254, 0.25); }
+        .admin-action-icon { background: rgba(0, 242, 254, 0.2); border: 1px solid var(--accent-color); width: 32px; height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+        .admin-action-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--accent-color); font-weight: 700; }
+        .admin-action-title { font-size: 0.8rem; font-weight: 600; color: var(--container-text); line-height: 1.2; }
 
         .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-
         .menu-card {
             background: var(--card-bg);
             border: 2px solid #17b890;
@@ -445,14 +320,7 @@
             position: relative;
             box-sizing: border-box;
         }
-
-        .menu-card:hover {
-            background: var(--card-hover-bg);
-            border-color: var(--accent-color);
-            transform: translateY(-3px);
-            box-shadow: 0 6px 18px rgba(0, 242, 254, 0.25);
-        }
-
+        .menu-card:hover { background: var(--card-hover-bg); border-color: var(--accent-color); transform: translateY(-3px); box-shadow: 0 6px 18px rgba(0, 242, 254, 0.25); }
         .menu-card.active-primary {
             background: linear-gradient(135deg, #0f4c5c 0%, #17b890 100%);
             border: 2px solid #00f2fe;
@@ -461,7 +329,6 @@
         }
         .menu-card.active-primary .menu-label,
         .menu-card.active-primary .menu-icon-wrapper { color: #ffffff; }
-
         .menu-icon-wrapper { font-size: 1.8rem; position: relative; }
         .menu-label { font-weight: bold; font-size: 0.85rem; }
 
@@ -480,15 +347,8 @@
             display: none;
             z-index: 5;
         }
-
-        .notification-badge.active {
-            display: block;
-        }
-
-        .connexions-badge {
-            top: -7px;
-            right: -7px;
-        }
+        .notification-badge.active { display: block; }
+        .connexions-badge { top: -7px; right: -7px; }
 
         @keyframes pulse-badge {
             0% { transform: scale(1); }
@@ -496,7 +356,6 @@
             100% { transform: scale(1); }
         }
 
-        /* Pied de page droits d'auteur */
         .copyright-footer {
             text-align: center;
             font-size: 0.72rem;
@@ -513,25 +372,29 @@
             font-size: 0.74rem;
         }
 
-        /* --- GALERIE : photo centrale + aperçu des voisines + fond flouté --- */
+        /* Galerie : flou allégé pour GPU mobile */
         .fan-gallery { position: relative; isolation: isolate; padding: 16px 0 16px; overflow: hidden; }
-        .fan-bg { position: absolute; inset: -40px; z-index: -1; background-size: cover; background-position: center; opacity: 0; transform: scale(1.15);
-            filter: blur(26px) brightness(0.45) saturate(1.3); transition: opacity 0.8s ease; pointer-events: none; }
+        .fan-bg {
+            position: absolute; inset: -24px; z-index: -1; background-size: cover; background-position: center;
+            opacity: 0; transform: scale(1.08); filter: blur(14px) brightness(0.45) saturate(1.2);
+            transition: opacity 0.6s ease; pointer-events: none;
+        }
         .fan-bg.on { opacity: 1; }
-        .fan-gallery::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-            background: linear-gradient(to bottom, rgba(5,12,22,0.35), rgba(5,12,22,0) 25%, rgba(5,12,22,0) 75%, rgba(5,12,22,0.35)); }
+        .fan-gallery::after {
+            content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+            background: linear-gradient(to bottom, rgba(5,12,22,0.35), rgba(5,12,22,0) 25%, rgba(5,12,22,0) 75%, rgba(5,12,22,0.35));
+        }
         .fan-stage { position: relative; width: 100%; aspect-ratio: 100 / 58; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
         .fan-card {
             position: absolute; left: 50%; top: 0; width: 84%; aspect-ratio: 3 / 2;
             margin-left: -42%; border-radius: 14px; overflow: hidden; border: 2px solid rgba(255,255,255,0.12);
-            box-shadow: 0 10px 28px rgba(0,0,0,0.5); background: #0d1b2a; padding: 0; cursor: pointer;
-            transition: transform 0.5s cubic-bezier(.2,.8,.2,1), opacity 0.5s ease;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.45); background: #0d1b2a; padding: 0; cursor: pointer;
+            transition: transform 0.45s cubic-bezier(.2,.8,.2,1), opacity 0.45s ease;
             will-change: transform, opacity;
         }
         .fan-card img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; -webkit-user-drag: none; }
-        .fan-card.is-active { border-color: var(--accent-color); box-shadow: 0 12px 32px rgba(0,0,0,0.55), 0 0 18px rgba(0,242,254,0.25); }
+        .fan-card.is-active { border-color: var(--accent-color); box-shadow: 0 10px 24px rgba(0,0,0,0.5); }
         .fan-card.is-hidden { opacity: 0 !important; pointer-events: none; }
-        .fan-hint { text-align: center; font-size: 0.64rem; color: var(--text-muted); margin-top: 4px; }
 
         .lb { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; height: 100dvh; z-index: 99999; background: rgba(5,12,22,0.96); display: none; flex-direction: column; align-items: center; justify-content: center; touch-action: none; }
         .lb.open { display: flex; }
@@ -546,7 +409,6 @@
     <script>
         (function () {
             window.__jeunesBloqueEnCours = false;
-            window.__authVerifie = false;
 
             function normaliserRoleGuard(role) {
                 return String(role || '')
@@ -559,35 +421,20 @@
             }
 
             const ROLES_BLOQUES_JEUNES = [
-                'jeune',
-                'jeunes',
-                'jeunesjoueur',
-                'jeunesjoueurs',
-                'joueurjeune',
-                'joueursjeunes',
-                'entraineurjeune',
-                'entraineurjeunes',
-                'entraineursjeune',
-                'entraineursjeunes',
-                'coachjeune',
-                'coachjeunes',
-                'coachsjeune',
-                'coachsjeunes'
+                'jeune', 'jeunes', 'jeunesjoueur', 'jeunesjoueurs',
+                'joueurjeune', 'joueursjeunes',
+                'entraineurjeune', 'entraineurjeunes', 'entraineursjeune', 'entraineursjeunes',
+                'coachjeune', 'coachjeunes', 'coachsjeune', 'coachsjeunes'
             ].map(normaliserRoleGuard);
 
             function extraireCandidatsRole(role, extraObj) {
                 const liste = [];
                 function ajouter(val) {
                     if (val == null) return;
-                    if (Array.isArray(val)) {
-                        val.forEach(ajouter);
-                    } else if (typeof val === 'object') {
-                        Object.values(val).forEach(ajouter);
-                    } else {
-                        liste.push(String(val));
-                    }
+                    if (Array.isArray(val)) val.forEach(ajouter);
+                    else if (typeof val === 'object') Object.values(val).forEach(ajouter);
+                    else liste.push(String(val));
                 }
-
                 ajouter(role);
                 if (extraObj && typeof extraObj === 'object') {
                     ajouter(extraObj.role);
@@ -620,14 +467,6 @@
                 return false;
             };
 
-            window.revelerPageAccueilSiAutorise = function() {
-                if (window.__jeunesBloqueEnCours || !window.__authVerifie) return;
-                document.documentElement.style.display = '';
-                if (document.body) {
-                    document.body.style.visibility = 'visible';
-                }
-            };
-
             const params = new URLSearchParams(window.location.search);
             const roleInitial = params.get('role') || localStorage.getItem('cesta_user_role') || '';
             window.redirigerSiJeunes(roleInitial);
@@ -657,7 +496,6 @@
 
     <div id="birthdayAlertContainer" aria-live="polite"></div>
 
-    <!-- Titre principal de la page -->
     <section class="header-banner-card full-width-block">
         <div class="header-text-group">
             <h1 class="section-title">Pôle performance de cesta punta, Saint-Jean-de-Luz</h1>
@@ -677,14 +515,12 @@
         <div class="lb-count" id="lbCount"></div>
     </div>
 
-    <!-- BLOC SUR UNE SEULE LIGNE : Connexions (visible uniquement par admin, au-dessus d'Échanges / AIA / Prochain entraînement) -->
     <a href="connexions.html" onclick="localStorage.setItem('cesta_admin_last_read_connexions', String(Date.now())); const b = document.getElementById('badgeConnexions'); if (b) b.classList.remove('active');" id="connexionsAccessCard" class="stats-all-players-card full-width-block" aria-label="Suivi des connexions" style="display: none;">
         <span class="stats-all-players-icon" aria-hidden="true">📈</span>
         <span class="stats-all-players-label">Connexions</span>
         <span class="notification-badge connexions-badge" id="badgeConnexions">0</span>
     </a>
 
-    <!-- CONTENEUR SUR UNE SEULE LIGNE : Échanges + AIA (Admin/Entraîneurs/JoueurPlus) + Prochain entraînement -->
     <div class="top-widgets-grid" id="topWidgetsGrid">
         <a href="echanges.html" onclick="localStorage.setItem('dernier_clic_echanges', Date.now())" class="mini-chat-card full-width-block" aria-label="Accéder au tchat et aux échanges">
             <div class="mini-chat-icon" aria-hidden="true">
@@ -694,7 +530,6 @@
             <div class="mini-chat-label">Échanges</div>
         </a>
 
-        <!-- BLOC AIA : Visible par admin, entraîneurs et joueurplus -->
         <a href="https://multisports-front.azurewebsites.net/cesta-punta/players" target="_blank" id="aiaAccessCard" class="mini-aia-card full-width-block admin-entraineur-only" aria-label="Accéder à la plateforme AIA">
             <img src="aia.jpeg" alt="Logo AIA" class="mini-aia-logo" onerror="this.style.display='none'">
         </a>
@@ -708,19 +543,16 @@
         </a>
     </div>
 
-    <!-- BLOC SUR UNE SEULE LIGNE : Statistiques tous joueurs (visible par tout le monde) -->
     <a href="cartes.html" id="statsAllPlayersCard" class="stats-all-players-card full-width-block" aria-label="Statistiques tous joueurs">
         <span class="stats-all-players-icon" aria-hidden="true">📊</span>
         <span class="stats-all-players-label">Statistiques tous joueurs</span>
     </a>
 
-    <!-- BLOC SUR UNE SEULE LIGNE : Paris (visible uniquement par admin, fifi et fred) -->
     <a href="paris.html" id="parisAccessCard" class="stats-all-players-card full-width-block" aria-label="Accéder à l'espace Paris" style="display: none;">
         <span class="stats-all-players-icon" aria-hidden="true">🎟️✏️</span>
         <span class="stats-all-players-label">Paris</span>
     </a>
 
-    <!-- BLOC SUR UNE SEULE LIGNE : Pôle performance jeunes (visible par admin, entraîneurs et entraîneurs+) -->
     <a href="jeunes-accueil.html" id="jeunesAccessCard" class="stats-all-players-card full-width-block" aria-label="Pôle performance jeunes" style="display: none;">
         <span class="stats-all-players-icon" aria-hidden="true">⚡</span>
         <span class="stats-all-players-label">Pôle performance jeunes</span>
@@ -741,10 +573,8 @@
     </nav>
 
     <nav aria-label="Navigation principale" style="display: flex; flex-direction: column; gap: 12px;">
-        <!-- 4 PREMIERS GROS BLOCS -->
         <div class="menu-group-wrapper">
             <div class="menu-grid">
-                <!-- Bouton Entraînements avec chistera et haltères -->
                 <a href="entrainements.html" class="menu-card active-primary">
                     <div class="menu-icon-wrapper" aria-hidden="true" style="display: flex; align-items: center; justify-content: center; gap: 6px; height: 35px; position: relative;">
                         <img src="chistera.png" alt="Chistera" style="height: 28px; width: auto; object-fit: contain; filter: drop-shadow(0px 2px 4px rgba(0,0,0,0.3));">
@@ -757,7 +587,6 @@
                     <div class="menu-icon-wrapper" aria-hidden="true">👥</div>
                     <div class="menu-label">Joueurs</div>
                 </a>
-                <!-- Bouton Parties avec badge -->
                 <a href="match.html" onclick="localStorage.setItem('dernier_clic_matchs', Date.now())" class="menu-card" style="position: relative;">
                     <div class="menu-icon-wrapper" aria-hidden="true" style="position: relative;">
                         🎯
@@ -772,21 +601,18 @@
             </div>
         </div>
 
-        <!-- 4 GROS BLOCS DU DESSOUS -->
         <div class="menu-group-wrapper">
             <div class="menu-grid">
                 <a href="comparaison.html" class="menu-card">
                     <div class="menu-icon-wrapper" aria-hidden="true">🏆</div>
                     <div class="menu-label">Classement</div>
                 </a>
-                <!-- Bouton Staff / Joueurs avec Téléphone + Mail -->
                 <a href="staff.html" class="menu-card">
                     <div class="menu-icon-wrapper" aria-hidden="true" style="display: flex; gap: 2px; justify-content: center; font-size: 1.4rem;">
                         <span>📞</span><span>✉️</span>
                     </div>
                     <div class="menu-label">Staff / Joueurs</div>
                 </a>
-
                 <a href="analyses.html" class="menu-card" style="display: none;">
                     <div class="menu-icon-wrapper" aria-hidden="true">📊</div>
                     <div class="menu-label">Analyses</div>
@@ -799,7 +625,6 @@
         </div>
     </nav>
 
-    <!-- Mention légale / Droits d'auteur -->
     <footer class="copyright-footer">
         <div>Copyright (c) 2026 Corinne Elissalde — Pôle Performance (PPCPLUZ).</div>
         <div>Tous droits réservés. Reproduction, copie ou diffusion interdites sans autorisation écrite.</div>
@@ -807,14 +632,14 @@
     </footer>
 </div>
 
-<script src="joueurs-data.js"></script>
-<script src="galerie-data.js"></script>
-<script src="staffe-data.js"></script>
+<script defer src="joueurs-data.js"></script>
+<script defer src="galerie-data.js"></script>
+<script defer src="staffe-data.js"></script>
 
-<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-messaging-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging-compat.js"></script>
 
 <script>
     const firebaseConfig = {
@@ -833,7 +658,7 @@
     const db = firebase.firestore();
     const auth = firebase.auth();
 
-    const DELAI_SESSION_MS = 15 * 60 * 1000; // 15 minutes
+    const DELAI_SESSION_MS = 15 * 60 * 1000;
     const CLE_DERNIERE_LECTURE_CONNEXIONS = "cesta_admin_last_read_connexions";
 
     window.authCloud = auth;
@@ -846,19 +671,13 @@
 
     async function effacerBadgeApplication() {
         if ('clearAppBadge' in navigator) {
-            try {
-                await navigator.clearAppBadge();
-            } catch (e) {
-                console.error("Erreur effacement badge :", e);
-            }
+            try { await navigator.clearAppBadge(); } catch (e) {}
         }
-
         try {
             const req = indexedDB.open('BadgeStore', 1);
             req.onupgradeneeded = () => req.result.createObjectStore('badge');
             req.onsuccess = () => {
-                const badgeDb = req.result;
-                const tx = badgeDb.transaction('badge', 'readwrite');
+                const tx = req.result.transaction('badge', 'readwrite');
                 tx.objectStore('badge').put(0, 'count');
             };
         } catch (e) {}
@@ -878,6 +697,8 @@
         notifContainer.style.display = (!permissionOk || forcerBouton) ? 'flex' : 'none';
     }
 
+    let fcmListenerAttached = false;
+
     async function synchroniserJetonFCM(silencieux = false) {
         if (!('Notification' in window) || !('serviceWorker' in navigator)) return;
 
@@ -887,17 +708,19 @@
 
             const messaging = firebase.messaging();
 
-            messaging.onMessage((payload) => {
-                const data = payload.notification || payload.data || {};
-                const title = data.title || data.titre || "Pôle Performance";
-                const body = data.body || data.corps || "Nouvelle notification";
-
-                swRegistration.showNotification(title, {
-                    body: body,
-                    icon: 'pole.png',
-                    vibrate: [200, 100, 200]
+            if (!fcmListenerAttached) {
+                fcmListenerAttached = true;
+                messaging.onMessage((payload) => {
+                    const data = payload.notification || payload.data || {};
+                    const title = data.title || data.titre || "Pôle Performance";
+                    const body = data.body || data.corps || "Nouvelle notification";
+                    swRegistration.showNotification(title, {
+                        body: body,
+                        icon: 'pole.png',
+                        vibrate: [200, 100, 200]
+                    });
                 });
-            });
+            }
 
             const currentToken = await messaging.getToken({
                 vapidKey: 'BNKyUB9icw5qaIypqEMcrJ4ME_zk5tkFaLZnPZO97Y-H7rx7qBzpKNyeSJYuvLJRBk-FetO3bvsV3qVeWl9SuqY',
@@ -936,7 +759,6 @@
             alert("Les notifications Push ne sont pas supportées par ce navigateur.");
             return;
         }
-
         const permission = await Notification.requestPermission();
         if (permission === 'granted') {
             await synchroniserJetonFCM(false);
@@ -957,7 +779,6 @@
     function toggleTheme() {
         const currentTheme = htmlElement.getAttribute('data-theme');
         const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-
         htmlElement.setAttribute('data-theme', newTheme);
         localStorage.setItem('cesta_theme', newTheme);
         updateButtonIcon(newTheme);
@@ -970,13 +791,6 @@
         } else {
             themeToggleBtn.innerHTML = '🌙';
             themeToggleBtn.setAttribute('aria-label', 'Activer le mode clair');
-        }
-    }
-
-    function chargerPhotoProfilLocale() {
-        const profileBtnContainer = document.getElementById('profileBtnContainer');
-        if (profileBtnContainer) {
-            profileBtnContainer.innerHTML = '<span id="profileIconDefault">👤</span>';
         }
     }
 
@@ -1002,15 +816,12 @@
         if (!clean) return false;
         const prefixeEmail = clean.split('@')[0];
         return IDENTIFIANTS_PARIS_AUTORISES.some((cible) =>
-            clean === cible ||
-            prefixeEmail === cible ||
-            clean.startsWith(cible)
+            clean === cible || prefixeEmail === cible || clean.startsWith(cible)
         );
     }
 
     function peutVoirBlocParis(isAdmin, userDocData) {
         if (isAdmin) return true;
-
         const authUser = firebase.auth().currentUser;
         const candidats = [
             localStorage.getItem('cesta_user_role'),
@@ -1027,7 +838,6 @@
             userDocData && userDocData.nom,
             userDocData && userDocData.email
         ];
-
         return candidats.some(correspondIdentifiantParis);
     }
 
@@ -1035,7 +845,6 @@
         if (window.redirigerSiJeunes && window.redirigerSiJeunes(localStorage.getItem('cesta_user_role'), userDocData)) {
             return;
         }
-        window.revelerPageAccueilSiAutorise();
 
         const roleNormalise = normaliserRole(localStorage.getItem('cesta_user_role') || '');
         const userEmail = (localStorage.getItem('cesta_user_email') || '').toLowerCase();
@@ -1050,34 +859,23 @@
         const isJoueurPlus = (roleNormalise === 'joueurplus');
         const isEntraineurOrAdmin = (isAdmin || isEntraineurPlus || roleNormalise === 'entraineur' || roleNormalise === 'coach' || isStaffMember);
 
-        const adminElements = document.querySelectorAll('.admin-only');
-        adminElements.forEach(el => {
+        document.querySelectorAll('.admin-only').forEach(el => {
             el.style.display = isAdmin ? 'grid' : 'none';
         });
 
         const connexionsCard = document.getElementById('connexionsAccessCard');
         const badgeConnexions = document.getElementById('badgeConnexions');
-        if (connexionsCard) {
-            connexionsCard.style.display = isAdmin ? 'flex' : 'none';
-        }
-        if (!isAdmin && badgeConnexions) {
-            badgeConnexions.classList.remove('active');
-        }
+        if (connexionsCard) connexionsCard.style.display = isAdmin ? 'flex' : 'none';
+        if (!isAdmin && badgeConnexions) badgeConnexions.classList.remove('active');
 
         const statsCard = document.getElementById('statsAllPlayersCard');
-        if (statsCard) {
-            statsCard.style.display = 'flex';
-        }
+        if (statsCard) statsCard.style.display = 'flex';
 
         const parisCard = document.getElementById('parisAccessCard');
-        if (parisCard) {
-            parisCard.style.display = peutVoirBlocParis(isAdmin, userDocData) ? 'flex' : 'none';
-        }
+        if (parisCard) parisCard.style.display = peutVoirBlocParis(isAdmin, userDocData) ? 'flex' : 'none';
 
         const jeunesCard = document.getElementById('jeunesAccessCard');
-        if (jeunesCard) {
-            jeunesCard.style.display = isEntraineurOrAdmin ? 'flex' : 'none';
-        }
+        if (jeunesCard) jeunesCard.style.display = isEntraineurOrAdmin ? 'flex' : 'none';
 
         const aiaCard = document.getElementById('aiaAccessCard');
         const topGrid = document.getElementById('topWidgetsGrid');
@@ -1094,16 +892,13 @@
 
     async function enregistrerConnexionSession(user, roleEffectif = "") {
         if (!user || !user.uid) return;
-
         const email = user.email || localStorage.getItem("cesta_user_email") || "";
         const role = roleEffectif || localStorage.getItem("cesta_user_role") || "";
-
         if (estRoleAdmin(role)) return;
 
         const cle = `cesta_last_session_log_${user.uid}`;
         const maintenant = Date.now();
         if (maintenant - Number(localStorage.getItem(cle) || 0) < DELAI_SESSION_MS) return;
-
         localStorage.setItem(cle, String(maintenant));
 
         try {
@@ -1129,14 +924,16 @@
         if (window.redirigerSiJeunes && window.redirigerSiJeunes(localStorage.getItem('cesta_user_role'))) {
             return;
         }
-        effacerBadgeApplication();
-        verifierAnniversaires();
+        // Affichage immédiat avec le rôle en cache pour éviter l'écran figé sur mobile
+        appliquerDroitsAcces();
         chargerProchainEntrainement();
-        chargerPhotoProfilLocale();
         mettreAJourVisibiliteBoutonNotif();
+        effacerBadgeApplication();
+        setTimeout(verifierAnniversaires, 50);
     });
 
     let unsubscribesBadges = [];
+    let badgesTimer = null;
     let docsMatchsCache = [];
     let docsPartiesRapidesCache = [];
     let chargementInitialMatchs = true;
@@ -1144,6 +941,10 @@
     const partiesDejaNotifiees = new Set();
 
     function stopperBadgesTempsReel() {
+        if (badgesTimer) {
+            clearTimeout(badgesTimer);
+            badgesTimer = null;
+        }
         unsubscribesBadges.forEach((unsub) => {
             if (typeof unsub === 'function') {
                 try { unsub(); } catch (e) {}
@@ -1157,10 +958,10 @@
 
         if (user) {
             if ("Notification" in window && Notification.permission === "granted") {
-                synchroniserJetonFCM(true);
+                setTimeout(() => synchroniserJetonFCM(true), 400);
             }
-            let roleFirestore = "";
-            let estAdmin = false;
+
+            let roleFirestore = localStorage.getItem('cesta_user_role') || "";
             let docData = null;
 
             try {
@@ -1174,18 +975,17 @@
                 console.error("Erreur lecture profil utilisateur :", e);
             }
 
-            if (window.redirigerSiJeunes && window.redirigerSiJeunes(roleFirestore || localStorage.getItem('cesta_user_role'), docData)) {
+            if (window.redirigerSiJeunes && window.redirigerSiJeunes(roleFirestore, docData)) {
                 return;
             }
 
-            window.__authVerifie = true;
-            estAdmin = estRoleAdmin(roleFirestore || localStorage.getItem('cesta_user_role'));
+            const estAdmin = estRoleAdmin(roleFirestore);
             appliquerDroitsAcces(docData);
 
-            await enregistrerConnexionSession(user, roleFirestore);
-            initialiserBadgesTempsReel(estAdmin);
+            enregistrerConnexionSession(user, roleFirestore);
+            // Légère temporisation pour laisser le rendu initial se terminer sur mobile
+            badgesTimer = setTimeout(() => initialiserBadgesTempsReel(estAdmin), 250);
         } else {
-            window.__authVerifie = true;
             appliquerDroitsAcces();
             ['badgeEchanges', 'badgeEntrainements', 'badgeParties', 'badgeConnexions'].forEach((id) => {
                 const el = document.getElementById(id);
@@ -1204,51 +1004,34 @@
 
         if (typeof joueursData !== 'undefined') {
             joueursData.forEach(joueur => {
-                if (joueur.dateNaissance) {
-                    const dateNaisCourt = joueur.dateNaissance.substring(0, 5);
-                    if (dateNaisCourt === dateDuJourStr) {
-                        anniversairesDuJour.push({
-                            nomComplet: `${joueur.prenom} ${joueur.nom}`,
-                            type: "Joueur",
-                            id: joueur.id
-                        });
-                    }
+                if (joueur.dateNaissance && joueur.dateNaissance.substring(0, 5) === dateDuJourStr) {
+                    anniversairesDuJour.push({ nomComplet: `${joueur.prenom} ${joueur.nom}`, type: "Joueur", id: joueur.id });
                 }
             });
         }
 
         if (typeof staffData !== 'undefined') {
             staffData.forEach(membre => {
-                if (membre.dateNaissance) {
-                    const dateNaisCourt = membre.dateNaissance.substring(0, 5);
-                    if (dateNaisCourt === dateDuJourStr) {
-                        anniversairesDuJour.push({
-                            nomComplet: `${membre.prenom} ${membre.nom}`,
-                            type: "Staff"
-                        });
-                    }
+                if (membre.dateNaissance && membre.dateNaissance.substring(0, 5) === dateDuJourStr) {
+                    anniversairesDuJour.push({ nomComplet: `${membre.prenom} ${membre.nom}`, type: "Staff" });
                 }
             });
         }
 
         const alertContainer = document.getElementById('birthdayAlertContainer');
-        if (anniversairesDuJour.length > 0) {
-            let htmlContent = '';
-            anniversairesDuJour.forEach(personne => {
-                htmlContent += `
-                    <div style="background: linear-gradient(135deg, rgba(23, 184, 144, 0.25), rgba(15, 76, 92, 0.45)); border: 2px solid var(--accent-color); border-radius: 16px; padding: 12px 15px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 12px rgba(23, 184, 144, 0.25); margin-bottom: 10px;">
-                        <div style="display: flex; align-items: center; gap: 10px;">
-                            <span style="font-size: 1.5rem;" aria-hidden="true">🎉</span>
-                            <div>
-                                <div style="font-weight: 800; font-size: 0.85rem; color: var(--container-text);">Joyeux Anniversaire !</div>
-                                <div style="font-size: 0.75rem; color: var(--text-muted);">C'est l'anniversaire de <strong>${personne.nomComplet}</strong> (${personne.type}) aujourd'hui ! 🎂</div>
-                            </div>
+        if (anniversairesDuJour.length > 0 && alertContainer) {
+            alertContainer.innerHTML = anniversairesDuJour.map(personne => `
+                <div style="background: linear-gradient(135deg, rgba(23, 184, 144, 0.25), rgba(15, 76, 92, 0.45)); border: 2px solid var(--accent-color); border-radius: 16px; padding: 12px 15px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 12px rgba(23, 184, 144, 0.25); margin-bottom: 10px;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span style="font-size: 1.5rem;" aria-hidden="true">🎉</span>
+                        <div>
+                            <div style="font-weight: 800; font-size: 0.85rem; color: var(--container-text);">Joyeux Anniversaire !</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">C'est l'anniversaire de <strong>${personne.nomComplet}</strong> (${personne.type}) aujourd'hui ! 🎂</div>
                         </div>
-                        ${personne.id ? `<a href="joueur.html?id=${personne.id}" style="background: var(--btn-gradient); color: var(--container-text); padding: 6px 12px; border-radius: 8px; font-size: 0.75rem; font-weight: bold; text-decoration: none; white-space: nowrap;">Voir profil</a>` : ''}
                     </div>
-                `;
-            });
-            alertContainer.innerHTML = htmlContent;
+                    ${personne.id ? `<a href="joueur.html?id=${personne.id}" style="background: var(--btn-gradient); color: var(--container-text); padding: 6px 12px; border-radius: 8px; font-size: 0.75rem; font-weight: bold; text-decoration: none; white-space: nowrap;">Voir profil</a>` : ''}
+                </div>
+            `).join('');
         }
     }
 
@@ -1260,12 +1043,9 @@
             if (key && (key.includes('trainings') || key.includes('entrainement') || key.includes('calendar'))) {
                 try {
                     const parsed = JSON.parse(localStorage.getItem(key));
-                    if (Array.isArray(parsed) && parsed.length > 0) {
-                        const hasDate = parsed.some(item => item.dateIso || item.date || item.start);
-                        if (hasDate) {
-                            trainingsData = parsed;
-                            break;
-                        }
+                    if (Array.isArray(parsed) && parsed.length > 0 && parsed.some(item => item.dateIso || item.date || item.start)) {
+                        trainingsData = parsed;
+                        break;
                     }
                 } catch(e) {}
             }
@@ -1280,22 +1060,17 @@
         }
 
         const maintenant = new Date();
-        let evenementsFuturs = trainingsData.map(item => {
-            const rawDate = item.dateIso || item.date || item.start || item.jour;
-            return {
-                ...item,
-                dateObj: new Date(rawDate)
-            };
-        }).filter(item => !isNaN(item.dateObj) && item.dateObj >= maintenant);
-
-        evenementsFuturs.sort((a, b) => a.dateObj - b.dateObj);
+        const evenementsFuturs = trainingsData.map(item => ({
+            ...item,
+            dateObj: new Date(item.dateIso || item.date || item.start || item.jour)
+        })).filter(item => !isNaN(item.dateObj) && item.dateObj >= maintenant)
+           .sort((a, b) => a.dateObj - b.dateObj);
 
         if (evenementsFuturs.length > 0) {
             const prochain = evenementsFuturs[0];
             const jourCourt = prochain.dateObj.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
             const heureCourt = prochain.dateObj.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
             const dateFormatee = `${jourCourt.charAt(0).toUpperCase() + jourCourt.slice(1)} ${heureCourt}`;
-
             const lieu = prochain.lieu || prochain.emplacement || "Fronton";
             detailsContainer.textContent = `${dateFormatee} • ${lieu}`;
         } else {
@@ -1336,7 +1111,6 @@
                 const dFin = new Date(`${strDate}T${hFin}`);
                 if (!isNaN(dFin)) return dFin;
             }
-            // Si l'heure de fin est facultative / absente, l'entraînement reste à venir jusqu'à la fin de la journée
             const dFinJour = new Date(`${strDate}T23:59:59`);
             if (!isNaN(dFinJour)) return dFinJour;
         }
@@ -1348,7 +1122,6 @@
             }
             return dFallback;
         }
-
         return null;
     }
 
@@ -1391,12 +1164,11 @@
 
                 const unsubConnexions = db.collection("connexions")
                     .where("createdAt", ">", depuisDate)
+                    .limit(30)
                     .onSnapshot((snapshot) => {
                         let count = 0;
                         snapshot.forEach((doc) => {
-                            if (!estRoleAdmin(doc.data().role)) {
-                                count++;
-                            }
+                            if (!estRoleAdmin(doc.data().role)) count++;
                         });
 
                         const badge = document.getElementById('badgeConnexions');
@@ -1408,15 +1180,18 @@
                                 badge.classList.remove('active');
                             }
                         }
-                    }, (err) => {
-                        console.error("Erreur écoute pastille connexions :", err);
-                    });
+                    }, (err) => console.error("Erreur écoute pastille connexions :", err));
                 unsubscribesBadges.push(unsubConnexions);
             } catch (e) {}
         }
 
         try {
-            const unsubEchanges = db.collection("echanges_messages").orderBy("timestamp", "desc").onSnapshot((snapshot) => {
+            const dernierVisiteEchanges = Number(localStorage.getItem('dernier_clic_echanges') || 0);
+            const queryEchanges = dernierVisiteEchanges > 0
+                ? db.collection("echanges_messages").where("timestamp", ">", new Date(dernierVisiteEchanges)).limit(30)
+                : db.collection("echanges_messages").orderBy("timestamp", "desc").limit(20);
+
+            const unsubEchanges = queryEchanges.onSnapshot((snapshot) => {
                 let nonLus = 0;
                 const dernierVisite = Number(localStorage.getItem('dernier_clic_echanges') || 0);
 
@@ -1424,9 +1199,7 @@
                     const data = doc.data();
                     if (data.timestamp) {
                         const msgTime = data.timestamp.toDate ? data.timestamp.toDate().getTime() : new Date(data.timestamp).getTime();
-                        if (msgTime > dernierVisite && data.author !== currentUser) {
-                            nonLus++;
-                        }
+                        if (msgTime > dernierVisite && data.author !== currentUser) nonLus++;
                     }
                 });
 
@@ -1444,7 +1217,7 @@
         } catch (e) {}
 
         try {
-            const unsubEntrainements = db.collection("entrainements").onSnapshot((snapshot) => {
+            const unsubEntrainements = db.collection("entrainements").limit(40).onSnapshot((snapshot) => {
                 const maintenant = new Date();
                 const derniereVisite = Number(localStorage.getItem('dernier_clic_entrainements') || 0);
                 let countAvenir = 0;
@@ -1464,9 +1237,7 @@
                         else creationMs = new Date(rawCreation).getTime() || 0;
                     }
 
-                    if (!creationMs || creationMs > derniereVisite) {
-                        countAvenir++;
-                    }
+                    if (!creationMs || creationMs > derniereVisite) countAvenir++;
                 });
 
                 const badge = document.getElementById('badgeEntrainements');
@@ -1486,9 +1257,8 @@
         chargementInitialRapides = true;
 
         try {
-            const unsubMatchs = db.collection("matchs").onSnapshot((snapshot) => {
+            const unsubMatchs = db.collection("matchs").limit(30).onSnapshot((snapshot) => {
                 docsMatchsCache = snapshot.docs;
-
                 if (!chargementInitialMatchs) {
                     snapshot.docChanges().forEach((change) => {
                         if (change.type === 'added') {
@@ -1500,9 +1270,8 @@
                 verifierNouveauxMatchsCombines(docsMatchsCache, docsPartiesRapidesCache);
             });
 
-            const unsubRapides = db.collection("parties_rapides").onSnapshot((snapshot) => {
+            const unsubRapides = db.collection("parties_rapides").limit(30).onSnapshot((snapshot) => {
                 docsPartiesRapidesCache = snapshot.docs;
-
                 if (!chargementInitialRapides) {
                     snapshot.docChanges().forEach((change) => {
                         if (change.type === 'added') {
@@ -1524,10 +1293,7 @@
         let nouveauxMatchs = 0;
 
         [...docsMatchs, ...docsRapides].forEach(doc => {
-            const matchTime = extraireTimestampMatch(doc.data());
-            if (matchTime > dernierVisiteMatchs) {
-                nouveauxMatchs++;
-            }
+            if (extraireTimestampMatch(doc.data()) > dernierVisiteMatchs) nouveauxMatchs++;
         });
 
         const badge = document.getElementById('badgeParties');
@@ -1543,7 +1309,7 @@
 </script>
 
 <script>
-(function () {
+window.addEventListener('DOMContentLoaded', function () {
     const photos = (window.GALERIE_PHOTOS || []).map(u => ({ mini: u, full: u }));
     const N = photos.length;
     if (!N) { document.querySelector('.fan-gallery').style.display = 'none'; return; }
@@ -1552,7 +1318,14 @@
     const cards = photos.map((p, i) => {
         const b = document.createElement('button');
         b.className = 'fan-card'; b.type = 'button'; b.setAttribute('aria-label', 'Photo ' + (i+1));
-        const img = new Image(); img.onerror = () => { img.onerror = () => { b.insertAdjacentHTML('beforeend', '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:8px;font-size:0.6rem;color:#94a3b8;text-align:center;word-break:break-all">Image introuvable :<br>' + p.full + '</div>'); }; img.src = p.full; }; img.src = p.mini; img.alt = ''; img.decoding = 'async'; if (i > 3) img.loading = 'lazy';
+        const img = new Image();
+        img.onerror = () => {
+            img.onerror = () => {
+                b.insertAdjacentHTML('beforeend', '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:8px;font-size:0.6rem;color:#94a3b8;text-align:center;word-break:break-all">Image introuvable :<br>' + p.full + '</div>');
+            };
+            img.src = p.full;
+        };
+        img.src = p.mini; img.alt = ''; img.decoding = 'async'; if (i > 2) img.loading = 'lazy';
         b.appendChild(img); stage.appendChild(b);
         b.addEventListener('click', () => { if (moved) return; if (i === active) openLb(i); else { go(i); restart(); } });
         return b;
@@ -1583,16 +1356,14 @@
     function restart() { clearInterval(timer); timer = setInterval(() => go(active + 1), 4500); }
     render(); restart();
 
-    // Glissement tactile / souris
     let sx = 0, down = false, moved = false;
     stage.addEventListener('pointerdown', e => { down = true; moved = false; sx = e.clientX; });
     stage.addEventListener('pointermove', e => { if (down && Math.abs(e.clientX - sx) > 10) moved = true; });
     const end = e => { if (!down) return; down = false; const dx = e.clientX - sx; if (Math.abs(dx) > 40) { go(active + (dx < 0 ? 1 : -1)); restart(); } setTimeout(() => moved = false, 50); };
     stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', () => { down = false; });
 
-    // Visionneuse plein écran
     const lb = document.getElementById('lb'), lbImg = document.getElementById('lbImg'), lbCount = document.getElementById('lbCount');
-    document.body.appendChild(lb); // évite tout blocage par un conteneur parent
+    document.body.appendChild(lb);
     let cur = 0, zoomed = false;
     function resetZoom() { zoomed = false; lbImg.style.transform = 'none'; lbImg.style.cursor = 'zoom-in'; }
     function show(i) { cur = (i + N) % N; resetZoom(); lbImg.src = photos[cur].full; lbImg.style.opacity = 1; lbCount.textContent = (cur+1) + ' / ' + N; }
@@ -1602,7 +1373,6 @@
     document.getElementById('lbPrev').onclick = e => { e.stopPropagation(); show(cur - 1); };
     document.getElementById('lbNext').onclick = e => { e.stopPropagation(); show(cur + 1); };
     lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
-    // Toucher la photo : zoom x2.5 à l'endroit touché, retouche pour revenir
     lbImg.addEventListener('click', e => {
         if (zoomed) { resetZoom(); return; }
         const r = lbImg.getBoundingClientRect();
@@ -1612,17 +1382,12 @@
     document.addEventListener('keydown', e => { if (!lb.classList.contains('open')) return; if (e.key === 'Escape') closeLb(); if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1); });
     let lx = 0; lb.addEventListener('touchstart', e => { lx = e.touches[0].clientX; }, {passive: true});
     lb.addEventListener('touchend', e => { if (zoomed) return; const dx = e.changedTouches[0].clientX - lx; if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1)); }, {passive: true});
-})();
+});
 </script>
 
 <script>
     (function () {
-        // Désactive le menu clic droit
-        document.addEventListener("contextmenu", function (e) {
-            e.preventDefault();
-        });
-
-        // Désactive les raccourcis courants (F12, Ctrl+Shift+I/J/C, Ctrl+U)
+        document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
         document.addEventListener("keydown", function (e) {
             const touche = (e.key || "").toLowerCase();
             const raccourciInspecteur =
@@ -1631,13 +1396,11 @@
                 (e.metaKey && e.altKey && ["i", "j", "c"].includes(touche)) ||
                 (e.ctrlKey && touche === "u") ||
                 (e.metaKey && touche === "u");
-
-            if (raccourciInspecteur) {
-                e.preventDefault();
-            }
+            if (raccourciInspecteur) e.preventDefault();
         });
     })();
 </script>
 
 </body>
 </html>
+```[cite: 1, 5]
