@@ -73,18 +73,18 @@ messaging.onBackgroundMessage(async (payload) => {
     // 1. Incrémente le compteur et allume la pastille sur l'icône
     await incrementerBadge();
 
-    // 2. Affiche la notification push native
+    // 2. Affiche la notification push native (fonctionne avec un payload "data" uniquement)
     const data = payload.data || {};
     const notificationTitle = payload.notification?.title || data.title || "Pôle Performance";
     const notificationOptions = {
-        body: payload.notification?.body || data.body || "Nouvelle connexion détectée",
+        body: payload.notification?.body || data.body || "Nouvelle information disponible",
         icon: './pole.png',
         badge: './pole.png',
-        tag: data.tag || ('connexion-' + Date.now()),
+        tag: data.tag || ('notif-' + Date.now()),
         renotify: true,
         vibrate: [200, 100, 200],
         data: {
-            url: data.url || './connexions.html'
+            url: data.url || './match.html'
         }
     };
 
@@ -95,14 +95,13 @@ messaging.onBackgroundMessage(async (payload) => {
 self.addEventListener('notificationclick', (event) => {
     event.notification.close();
 
-    // Récupère l'URL cible transmise dans les données de la notification ou ouvre connexions.html par défaut
-    const targetUrl = event.notification.data?.url || './connexions.html';
-    const cleanTarget = targetUrl.replace(/^\.\//, '');
+    // Récupère l'URL cible transmise dans les données de la notification ou ouvre les parties par défaut
+    const targetUrl = event.notification.data?.url || './match.html';
 
     event.waitUntil(
         clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
-            for (const client of windowClients) {
-                if (client.url.includes(cleanTarget) && 'focus' in client) {
+            for (let client of windowClients) {
+                if (client.url.includes(targetUrl) && 'focus' in client) {
                     return client.focus();
                 }
             }
@@ -112,99 +111,3 @@ self.addEventListener('notificationclick', (event) => {
         })
     );
 });
-```[cite: 3]
-
----
-
-### 2. `functions/index.js` (complet)
-
-```javascript
-const { onDocumentCreated } = require("firebase-functions/v2/firestore");
-const { initializeApp } = require("firebase-admin/app");
-const { getFirestore } = require("firebase-admin/firestore");
-const { getMessaging } = require("firebase-admin/messaging");
-
-initializeApp();
-const db = getFirestore();
-const messaging = getMessaging();
-
-function normaliserRole(role) {
-  return String(role || "")
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]/g, "")
-    .trim();
-}
-
-exports.notifierConnexionAdmin = onDocumentCreated(
-  { document: "connexions/{connId}", region: "europe-west1" },
-  async (event) => {
-    const snap = event.data;
-    if (!snap) return;
-
-    const data = snap.data() || {};
-
-    // Ne pas déclencher d'alerte si c'est un compte admin qui se connecte
-    if (["admin", "administrateur", "admi"].includes(normaliserRole(data.role))) {
-      return;
-    }
-
-    // Récupérer les fcmToken de tous les comptes admin
-    const usersSnap = await db.collection("users").get();
-    const tokens = [];
-
-    usersSnap.forEach((doc) => {
-      const u = doc.data() || {};
-      const roles = Array.isArray(u.role) ? u.role : [u.role];
-      const isAdmin = roles.some((r) =>
-        ["admin", "administrateur", "admi"].includes(normaliserRole(r))
-      );
-
-      if (isAdmin && typeof u.fcmToken === "string" && u.fcmToken.trim()) {
-        tokens.push(u.fcmToken.trim());
-      }
-    });
-
-    const uniqueTokens = [...new Set(tokens)];
-    if (uniqueTokens.length === 0) return;
-
-    const identifiant =
-      [data.prenom, data.nom].filter(Boolean).join(" ").trim() ||
-      data.email ||
-      "Un membre";
-
-    const response = await messaging.sendEachForMulticast({
-      tokens: uniqueTokens,
-      data: {
-        title: "📈 Nouvelle connexion",
-        body: `${identifiant} vient de se connecter.`,
-        url: "./connexions.html",
-        tag: `connexion-${event.params.connId}`
-      },
-      webpush: {
-        headers: {
-          Urgency: "high"
-        }
-      }
-    });
-
-    // Nettoyer les tokens expirés ou invalides
-    for (let i = 0; i < response.responses.length; i++) {
-      const res = response.responses[i];
-      if (!res.success) {
-        const code = res.error && res.error.code;
-        if (
-          code === "messaging/registration-token-not-registered" ||
-          code === "messaging/invalid-registration-token"
-        ) {
-          const badToken = uniqueTokens[i];
-          const snapBad = await db.collection("users").where("fcmToken", "==", badToken).get();
-          for (const d of snapBad.docs) {
-            await d.ref.update({ fcmToken: null });
-          }
-        }
-      }
-    }
-  }
-);
