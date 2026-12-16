@@ -699,7 +699,7 @@
             <img src="aia.jpeg" alt="Logo AIA" class="mini-aia-logo" onerror="this.style.display='none'">
         </a>
 
-        <a href="entrainements.html" onclick="localStorage.setItem('dernier_clic_entrainements', Date.now())" class="mini-event-card full-width-block" aria-label="Consulter les détails du prochain entraînement" id="nextTrainingCard">
+        <a href="entrainements_2.html" class="mini-event-card full-width-block" aria-label="Consulter les détails du prochain entraînement" id="nextTrainingCard">
             <div class="mini-event-top" style="margin-bottom: 0;">
                 <div class="event-icon-box" aria-hidden="true">⏳</div>
                 <div class="event-label">PROCHAIN<br>ENTRAÎNEMENT</div>
@@ -745,7 +745,7 @@
         <div class="menu-group-wrapper">
             <div class="menu-grid">
                 <!-- Bouton Entraînements avec chistera et haltères -->
-                <a href="entrainements.html" onclick="localStorage.setItem('dernier_clic_entrainements', Date.now())" class="menu-card active-primary">
+                <a href="entrainements_2.html" class="menu-card active-primary">
                     <div class="menu-icon-wrapper" aria-hidden="true" style="display: flex; align-items: center; justify-content: center; gap: 6px; height: 35px; position: relative;">
                         <img src="chistera.png" alt="Chistera" style="height: 28px; width: auto; object-fit: contain; filter: drop-shadow(0px 2px 4px rgba(0,0,0,0.3));">
                         <span style="font-size: 1.3rem;">🏋️</span>
@@ -1446,6 +1446,7 @@
         try {
             const unsubEntrainements = db.collection("entrainements").onSnapshot((snapshot) => {
                 const maintenant = new Date();
+                const derniereVisite = Number(localStorage.getItem('dernier_clic_entrainements') || 0);
                 let countAvenir = 0;
 
                 snapshot.forEach(doc => {
@@ -1453,7 +1454,17 @@
                     if (data.annule) return;
 
                     const dateLimiteEvt = extraireDateLimiteEntrainement(data);
-                    if (dateLimiteEvt && !isNaN(dateLimiteEvt) && dateLimiteEvt >= maintenant) {
+                    if (!dateLimiteEvt || isNaN(dateLimiteEvt) || dateLimiteEvt < maintenant) return;
+
+                    const rawCreation = data.createdAt || data.timestamp || data.dateAjout;
+                    let creationMs = 0;
+                    if (rawCreation) {
+                        if (rawCreation.toMillis) creationMs = rawCreation.toMillis();
+                        else if (rawCreation.toDate) creationMs = rawCreation.toDate().getTime();
+                        else creationMs = new Date(rawCreation).getTime() || 0;
+                    }
+
+                    if (!creationMs || creationMs > derniereVisite) {
                         countAvenir++;
                     }
                 });
