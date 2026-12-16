@@ -14,18 +14,19 @@
     <meta name="apple-mobile-web-app-title" content="Pôle Performance">
     <link rel="apple-touch-icon" href="pole.png">
 
-    <!-- Préconnexion et police -->
+    <!-- Import de la police Plus Jakarta Sans depuis Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <!-- SDK Firebase (10.8.0 compat) -->
+    <!-- SDK Firebase (compat version) incluant messaging -->
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging-compat.js"></script>
 
     <style>
+        /* --- VARIABLES DE COULEURS (Mode Sombre - Océan & Lagon) --- */
         :root {
             --bg-gradient: linear-gradient(135deg, #0a192f 0%, #0f4c5c 50%, #17b890 100%);
             --container-text: #f8fafc;
@@ -38,6 +39,7 @@
             --btn-hover-gradient: linear-gradient(135deg, #125c6e 0%, #17b890 100%);
         }
 
+        /* --- VARIABLES DE COULEURS (Mode Clair) --- */
         [data-theme="light"] {
             --bg-gradient: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
             --container-text: #0f172a;
@@ -57,66 +59,71 @@
             box-sizing: border-box;
         }
 
-        body {
-            font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
-            background: var(--bg-gradient);
-            color: var(--container-text);
-            padding: calc(10px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
-            display: flex;
-            justify-content: center;
+        body { 
+            font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; 
+            background: var(--bg-gradient); 
+            background-attachment: fixed;
+            color: var(--container-text); 
+            padding: calc(10px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px)); 
+            display: flex; 
+            justify-content: center; 
             min-height: 100vh;
             min-height: 100dvh;
             -webkit-text-size-adjust: 100%;
             -webkit-tap-highlight-color: transparent;
-            transition: background 0.3s, color 0.3s;
+            transition: background 0.3s, color 0.3s; 
         }
 
-        @media (min-width: 768px) {
-            body { background-attachment: fixed; }
-        }
-
-        .mobile-container {
-            max-width: 720px;
-            width: 100%;
-            box-sizing: border-box;
-            padding-bottom: 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
+        .mobile-container { 
+            max-width: 720px; 
+            width: 100%; 
+            box-sizing: border-box; 
+            padding-bottom: 20px; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 15px; 
             justify-content: center;
         }
-
+        
+        /* En-tête tout en haut */
         .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0; }
         .logo-img { height: 50px; object-fit: contain; }
+        
         .header-actions { display: flex; gap: 8px; align-items: center; }
 
-        .theme-toggle-btn {
-            background: var(--btn-gradient);
-            border: 1px solid var(--card-border);
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            text-decoration: none;
-            color: var(--container-text);
-            font-size: 0.95rem;
+        /* Boutons du haut en dégradé lagon */
+        .theme-toggle-btn { 
+            background: var(--btn-gradient); 
+            border: 1px solid var(--card-border); 
+            width: 44px; 
+            height: 44px; 
+            border-radius: 50%; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            cursor: pointer; 
+            text-decoration: none; 
+            color: var(--container-text); 
+            font-size: 0.95rem; 
             transition: all 0.25s ease;
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
         }
-        .theme-toggle-btn:hover {
-            border-color: var(--accent-color);
+        .theme-toggle-btn:hover { 
+            border-color: var(--accent-color); 
             background: var(--btn-hover-gradient);
             transform: translateY(-2px);
         }
 
+        /* Ligne de séparation */
+        .separator { border: none; height: 1px; background-color: var(--card-border); margin: 2px 0; width: 100%; }
+
+        /* Bloc logo du Pôle Performance */
         .brand { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
         .brand-logo { height: 96px; max-width: 70%; object-fit: contain; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.25)); }
         .brand-title { font-size: 1.1rem; font-weight: 700; color: var(--container-text); }
         .brand-subtitle { font-size: 0.8rem; color: var(--text-muted); }
 
+        /* Choix du pôle : écran divisé en deux */
         .pole-picker {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -170,6 +177,7 @@
         .pole-picker.shake { animation: shake 0.35s; }
         @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 
+        /* Carte du formulaire de connexion */
         .login-card {
             width: 100%;
             max-width: 420px;
@@ -182,13 +190,41 @@
             box-sizing: border-box;
         }
 
-        .login-header { text-align: center; margin-bottom: 20px; }
-        .login-title { font-size: 1.25rem; font-weight: 700; color: var(--login-accent, var(--accent-color)); margin-bottom: 4px; }
-        .login-subtitle { font-size: 0.8rem; color: var(--text-muted); }
+        .login-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
 
-        .form-group { margin-bottom: 14px; }
-        .form-label { display: block; font-size: 0.75rem; font-weight: 600; color: var(--container-text); margin-bottom: 6px; }
-        .password-wrapper { position: relative; display: flex; align-items: center; }
+        .login-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--login-accent, var(--accent-color));
+            margin-bottom: 4px;
+        }
+
+        .login-subtitle {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Champs du formulaire */
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--container-text);
+            margin-bottom: 6px;
+        }
+
+        .password-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
 
         .form-input {
             width: 100%;
@@ -203,9 +239,20 @@
             transition: border-color 0.2s, box-shadow 0.2s;
             font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
         }
-        .password-wrapper .form-input { padding-right: 42px; }
-        .form-input::placeholder { color: var(--text-muted); opacity: 0.7; }
-        .form-input:focus { border-color: var(--accent-color); box-shadow: 0 0 10px rgba(0, 242, 254, 0.25); }
+
+        .password-wrapper .form-input {
+            padding-right: 42px;
+        }
+
+        .form-input::placeholder {
+            color: var(--text-muted);
+            opacity: 0.7;
+        }
+
+        .form-input:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 10px rgba(0, 242, 254, 0.25);
+        }
 
         .toggle-password-btn {
             position: absolute;
@@ -222,8 +269,13 @@
             opacity: 0.85;
             transition: opacity 0.2s, transform 0.2s;
         }
-        .toggle-password-btn:hover { opacity: 1; transform: scale(1.08); }
 
+        .toggle-password-btn:hover {
+            opacity: 1;
+            transform: scale(1.08);
+        }
+
+        /* Case d'acceptation des conditions */
         .terms-group {
             display: flex;
             align-items: flex-start;
@@ -233,6 +285,7 @@
             color: var(--container-text);
             line-height: 1.4;
         }
+
         .terms-group input[type="checkbox"] {
             margin-top: 2px;
             accent-color: #17b890;
@@ -241,9 +294,18 @@
             cursor: pointer;
             flex-shrink: 0;
         }
-        .terms-group label { cursor: pointer; }
-        .terms-group a { color: var(--accent-color); font-weight: 600; text-decoration: underline; }
 
+        .terms-group label {
+            cursor: pointer;
+        }
+
+        .terms-group a {
+            color: var(--accent-color);
+            font-weight: 600;
+            text-decoration: underline;
+        }
+
+        /* Message d'erreur */
         .error-message {
             background: rgba(239, 68, 68, 0.15);
             border: 1px solid #ef4444;
@@ -256,6 +318,7 @@
             text-align: center;
         }
 
+        /* Bouton de soumission */
         .btn-submit {
             width: 100%;
             background: var(--btn-gradient);
@@ -270,6 +333,7 @@
             transition: all 0.25s ease;
             box-shadow: 0 4px 12px rgba(23, 184, 144, 0.2);
         }
+
         .btn-submit:hover {
             background: var(--btn-hover-gradient);
             border-color: var(--accent-color);
@@ -277,6 +341,7 @@
             box-shadow: 0 6px 18px rgba(0, 242, 254, 0.3);
         }
 
+        /* --- ADAPTATION TÉLÉPHONE --- */
         @media (max-width: 600px) {
             .mobile-container { gap: 14px; padding-bottom: 12px; }
             .logo-img { height: 44px; max-width: 55%; }
@@ -301,6 +366,7 @@
             .login-title { font-size: 1.1rem; }
             .login-subtitle { font-size: 0.82rem; }
 
+            /* 16px minimum : évite le zoom automatique d'iOS sur les champs */
             .form-input { font-size: 16px; padding: 13px 14px; min-height: 48px; }
             .password-wrapper .form-input { padding-right: 52px; }
             .form-label { font-size: 0.82rem; }
@@ -317,16 +383,19 @@
             .legal-link-footer { padding: 8px 0; font-size: 0.78rem; }
         }
 
+        /* Très petits écrans : les deux blocs s'empilent */
         @media (max-width: 340px) {
             .pole-picker { grid-template-columns: 1fr; }
             .pole-option { min-height: 88px; }
         }
 
+        /* Téléphone en mode paysage : logo réduit */
         @media (max-height: 480px) and (orientation: landscape) {
             .brand-logo { height: 56px; }
             .pole-option { min-height: 80px; }
         }
 
+        /* Pied de page droits d'auteur */
         .copyright-footer {
             text-align: center;
             font-size: 0.72rem;
@@ -334,6 +403,7 @@
             line-height: 1.45;
             padding: 4px 8px;
         }
+
         .legal-link-footer {
             display: inline-block;
             margin-top: 6px;
@@ -347,6 +417,7 @@
 <body>
 
 <div class="mobile-container">
+    <!-- En-tête du site : logo CE + thème -->
     <div class="top-header">
         <img src="logoce.png" alt="Logo CE" class="logo-img">
         <div class="header-actions">
@@ -354,12 +425,14 @@
         </div>
     </div>
 
+    <!-- Logo du Pôle Performance -->
     <div class="brand">
         <img src="pole.png" alt="Logo Pôle Performance" class="brand-logo" id="poleLogo">
         <div class="brand-title">Pôle Performance</div>
         <div class="brand-subtitle" id="brandSubtitle">Choisissez votre espace pour vous connecter</div>
     </div>
 
+    <!-- Choix du pôle (écran divisé en deux) -->
     <div class="pole-picker" id="polePicker" role="radiogroup" aria-label="Choix du pôle">
         <button type="button" class="pole-option" data-pole="seniors" role="radio" aria-checked="false">
             <span class="pole-check">✓</span>
@@ -375,14 +448,17 @@
         </button>
     </div>
 
+    <!-- Carte de Connexion -->
     <div class="login-card">
         <div class="login-header">
             <div class="login-title" id="loginTitle">Connexion</div>
             <div class="login-subtitle">Entrez votre identifiant ou téléphone</div>
         </div>
 
+        <!-- Alerte d'erreur -->
         <div id="errorAlert" class="error-message"></div>
 
+        <!-- Formulaire de connexion -->
         <form id="loginForm">
             <div class="form-group">
                 <label class="form-label" for="userInput">Identifiant ou Téléphone</label>
@@ -410,6 +486,7 @@
         </form>
     </div>
 
+    <!-- Mention légale / Droits d'auteur -->
     <footer class="copyright-footer">
         <div>Copyright (c) 2026 Corinne Elissalde — Pôle Performance (PPCPLUZ).</div>
         <div>Tous droits réservés.</div>
@@ -418,11 +495,13 @@
     </footer>
 </div>
 
+<!-- Nettoyage automatique des Service Workers parasites (Évite les conflits 404) -->
 <script>
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.getRegistrations().then(function(registrations) {
             for (let registration of registrations) {
                 if (!registration.active || !registration.active.scriptURL.includes('/PPCPLUZ/')) {
+                    console.log('Nettoyage du Service Worker parasite depuis index.html :', registration);
                     registration.unregister();
                 }
             }
@@ -431,6 +510,7 @@
 </script>
 
 <script>
+    // --- CONFIGURATION FIREBASE ---
     const firebaseConfig = {
         apiKey: "AIzaSyBTujsGZneEGx1_V27zgRNf9-qM9zFFHQA",
         authDomain: "ppcestapunta64500.firebaseapp.com",
@@ -447,7 +527,7 @@
     const auth = firebase.auth();
     const db = firebase.firestore();
 
-    const DELAI_SESSION_MS = 15 * 60 * 1000;
+    const DELAI_SESSION_MS = 15 * 60 * 1000; // Même délai que accueil.html pour éviter tout doublon
     const errorAlert = document.getElementById('errorAlert');
 
     function afficherErreur(msg) {
@@ -483,9 +563,9 @@
 
         try {
             if (Notification.permission === 'granted') {
-                const swRegistration = await navigator.serviceWorker.register('./firebase-messaging-sw.js');
+                const swRegistration = await navigator.serviceWorker.register('/PPCPLUZ/firebase-messaging-sw.js');
                 const messaging = firebase.messaging();
-
+                
                 const currentToken = await messaging.getToken({
                     vapidKey: 'BNKyUB9icw5qaIypqEMcrJ4ME_zk5tkFaLZnPZO97Y-H7rx7qBzpKNyeSJYuvLJRBk-FetO3bvsV3qVeWl9SuqY',
                     serviceWorkerRegistration: swRegistration
@@ -504,22 +584,59 @@
         }
     }
 
+    // --- RÔLES AUTORISÉS SUR L'ESPACE JEUNES : JEUNES, ENTRAINEURJEUNES, ENTRAINEURS, ENTRAINEURSPLUS, ADMIN ---
     const ROLES_JEUNES_AUTORISES = [
-        'admin', 'administrateur', 'admi',
-        'entraineur', 'entraineurs', 'entraineurplus', 'entraineursplus',
-        'entraineur_plus', 'entraineurs_plus', 'entraineur+', 'entraineurs+',
-        'entraineur plus', 'entraineurs plus',
-        'entraineurjeune', 'entraineurjeunes', 'entraineursjeune', 'entraineursjeunes',
-        'entraineur-jeunes', 'entraineur_jeunes', 'entraineurs-jeunes', 'entraineurs_jeunes',
-        'jeune', 'jeunes', 'joueurjeune', 'joueurjeunes', 'joueursjeune', 'joueursjeunes',
-        'jeunes-joueurs', 'jeunes_joueurs', 'jeunesjoueurs'
+        'admin',
+        'administrateur',
+        'admi',
+        'entraineur',
+        'entraineurs',
+        'entraineurplus',
+        'entraineursplus',
+        'entraineur_plus',
+        'entraineurs_plus',
+        'entraineur+',
+        'entraineurs+',
+        'entraineur plus',
+        'entraineurs plus',
+        'entraineurjeune',
+        'entraineurjeunes',
+        'entraineursjeune',
+        'entraineursjeunes',
+        'entraineur-jeunes',
+        'entraineur_jeunes',
+        'entraineurs-jeunes',
+        'entraineurs_jeunes',
+        'jeune',
+        'jeunes',
+        'joueurjeune',
+        'joueurjeunes',
+        'joueursjeune',
+        'joueursjeunes',
+        'jeunes-joueurs',
+        'jeunes_joueurs',
+        'jeunesjoueurs'
     ];
 
     const ROLES_EXCLUS_SENIORS = [
-        'jeune', 'jeunes', 'joueurjeune', 'joueurjeunes', 'joueursjeune', 'joueursjeunes',
-        'jeunesjoueur', 'jeunesjoueurs', 'jeunes-joueurs', 'jeunes_joueurs',
-        'entraineurjeune', 'entraineurjeunes', 'entraineursjeune', 'entraineursjeunes',
-        'entraineur-jeunes', 'entraineur_jeunes', 'entraineurs-jeunes', 'entraineurs_jeunes'
+        'jeune',
+        'jeunes',
+        'joueurjeune',
+        'joueurjeunes',
+        'joueursjeune',
+        'joueursjeunes',
+        'jeunesjoueur',
+        'jeunesjoueurs',
+        'jeunes-joueurs',
+        'jeunes_joueurs',
+        'entraineurjeune',
+        'entraineurjeunes',
+        'entraineursjeune',
+        'entraineursjeunes',
+        'entraineur-jeunes',
+        'entraineur_jeunes',
+        'entraineurs-jeunes',
+        'entraineurs_jeunes'
     ];
 
     const normaliserRole = (role) =>
@@ -540,12 +657,17 @@
     };
 
     const estRoleExcluSeniors = (role) => {
-        if (Array.isArray(role)) return role.some(estRoleExcluSeniors);
-        return ROLES_EXCLUS_SENIORS_NORMALISES.includes(normaliserRole(role));
+        if (Array.isArray(role)) {
+            return role.some(estRoleExcluSeniors);
+        }
+        const r = normaliserRole(role);
+        return ROLES_EXCLUS_SENIORS_NORMALISES.includes(r);
     };
 
     const estRoleStaffJeunes = (role) => {
-        if (Array.isArray(role)) return role.some(estRoleStaffJeunes);
+        if (Array.isArray(role)) {
+            return role.some(estRoleStaffJeunes);
+        }
         const r = normaliserRole(role);
         return ROLES_JEUNES_NORMALISES.includes(r) || r.includes('jeun');
     };
@@ -558,6 +680,7 @@
 
         if (estRoleAdmin(role)) return;
 
+        // Même clé et même délai que accueil.html : empêche toute double écriture lors de la redirection
         const cle = `cesta_last_session_log_${user.uid}`;
         const maintenant = Date.now();
         if (maintenant - Number(localStorage.getItem(cle) || 0) < DELAI_SESSION_MS) return;
@@ -603,6 +726,7 @@
         return 'seniors';
     }
 
+    // --- CHOIX DU PÔLE (SENIORS / JEUNES) ---
     const POLES = {
         seniors: { label: 'Seniors', color: '#17b890', logo: 'pole.png' },
         jeunes:  { label: 'Jeunes',  color: '#f59e0b', logo: 'pole.png' }
@@ -651,19 +775,7 @@
     }
     majAccesPoles();
 
-    // Redirection rapide si session déjà active et CGU déjà acceptées
-    let redirectionAutoEnCours = false;
-    auth.onAuthStateChanged((currentUser) => {
-        if (redirectionAutoEnCours || !currentUser) return;
-        const cguOk = localStorage.getItem('cesta_cgu_accepted') === 'true';
-        const roleCache = localStorage.getItem('cesta_user_role');
-        if (cguOk && roleCache) {
-            redirectionAutoEnCours = true;
-            const poleCache = localStorage.getItem('cesta_pole') === 'jeunes' ? 'jeunes' : 'seniors';
-            window.location.replace(poleCache === 'jeunes' ? 'jeunes-accueil.html' : 'accueil.html');
-        }
-    });
-
+    // --- GESTION DE LA SOUMISSION DU FORMULAIRE ---
     const loginForm = document.getElementById('loginForm');
     const userInput = document.getElementById('userInput');
     const passwordInput = document.getElementById('password');
@@ -728,7 +840,6 @@
             }
 
             const poleFinal = poleChoisi;
-            redirectionAutoEnCours = true;
 
             localStorage.setItem('cesta_cgu_accepted', 'true');
             localStorage.setItem('cesta_user_role', role);
@@ -740,17 +851,12 @@
             localStorage.setItem('cesta_user_id', user.uid);
             localStorage.setItem('cesta_user_name', userData.nom || saisie);
 
-            // Lance en arrière-plan sans bloquer l'ouverture de la page suivante
-            synchroniserJetonFCM(user.uid, user.email);
-            await Promise.race([
-                enregistrerConnexionSession(user, userData, poleFinal),
-                new Promise((resolve) => setTimeout(resolve, 900))
-            ]);
+            await synchroniserJetonFCM(user.uid, user.email);
+            await enregistrerConnexionSession(user, userData, poleFinal);
 
             window.location.href = (poleFinal === 'jeunes') ? "jeunes-accueil.html" : "accueil.html";
 
         } catch (error) {
-            redirectionAutoEnCours = false;
             console.error("Erreur de connexion :", error);
             afficherErreur(error.accesRefuse ? error.message : "Identifiant ou mot de passe incorrect, ou profil introuvable.");
             submitBtn.textContent = 'Se connecter';
@@ -758,6 +864,7 @@
         }
     });
 
+    // --- GESTION DU THÈME CLAIR / SOMBRE ---
     const htmlElement = document.documentElement;
     const themeToggleBtn = document.getElementById('themeToggleBtn');
 
@@ -770,13 +877,18 @@
     function toggleTheme() {
         const currentTheme = htmlElement.getAttribute('data-theme');
         const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        
         htmlElement.setAttribute('data-theme', newTheme);
         localStorage.setItem('cesta_theme', newTheme);
         updateButtonIcon(newTheme);
     }
 
     function updateButtonIcon(theme) {
-        themeToggleBtn.innerHTML = theme === 'light' ? '☀️' : '🌙';
+        if (theme === 'light') {
+            themeToggleBtn.innerHTML = '☀️';
+        } else {
+            themeToggleBtn.innerHTML = '🌙';
+        }
     }
 </script>
 
