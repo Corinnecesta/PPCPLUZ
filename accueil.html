@@ -1322,6 +1322,36 @@
         return 0;
     }
 
+    function extraireDateLimiteEntrainement(data) {
+        const rawDate = data.endDate || data.startDate || data.dateIso || data.date || data.start;
+        if (!rawDate) return null;
+
+        const strDate = String(rawDate).trim().substring(0, 10);
+        const heureFin = String(data.heureFin || "").trim();
+        const heureDebut = String(data.heureDebut || "").trim();
+
+        if (/^\d{4}-\d{2}-\d{2}$/.test(strDate)) {
+            if (heureFin) {
+                const hFin = heureFin.length === 5 ? `${heureFin}:00` : heureFin;
+                const dFin = new Date(`${strDate}T${hFin}`);
+                if (!isNaN(dFin)) return dFin;
+            }
+            // Si l'heure de fin est facultative / absente, l'entraînement reste à venir jusqu'à la fin de la journée
+            const dFinJour = new Date(`${strDate}T23:59:59`);
+            if (!isNaN(dFinJour)) return dFinJour;
+        }
+
+        const dFallback = new Date(rawDate);
+        if (!isNaN(dFallback)) {
+            if (!heureFin && !heureDebut && dFallback.getHours() === 0 && dFallback.getMinutes() === 0) {
+                dFallback.setHours(23, 59, 59, 999);
+            }
+            return dFallback;
+        }
+
+        return null;
+    }
+
     function declencherNotificationNouvellePartie(data, docId) {
         if (partiesDejaNotifiees.has(docId)) return;
         partiesDejaNotifiees.add(docId);
@@ -1416,31 +1446,22 @@
         try {
             const unsubEntrainements = db.collection("entrainements").onSnapshot((snapshot) => {
                 const maintenant = new Date();
-                if (!localStorage.getItem('dernier_clic_entrainements')) {
-                    localStorage.setItem('dernier_clic_entrainements', Date.now());
-                }
-                const dernierVisiteEntrainements = Number(localStorage.getItem('dernier_clic_entrainements'));
-                let countNouveaux = 0;
+                let countAvenir = 0;
 
                 snapshot.forEach(doc => {
                     const data = doc.data();
-                    const rawDate = data.startDate || data.dateIso || data.date || data.start;
-                    const rawCreated = data.timestamp || data.createdAt;
+                    if (data.annule) return;
 
-                    if (rawDate && rawCreated) {
-                        const dateEvt = new Date(rawDate);
-                        const creationTime = rawCreated.toDate ? rawCreated.toDate().getTime() : new Date(rawCreated).getTime();
-
-                        if (!isNaN(dateEvt) && dateEvt >= maintenant && !isNaN(creationTime) && creationTime > dernierVisiteEntrainements) {
-                            countNouveaux++;
-                        }
+                    const dateLimiteEvt = extraireDateLimiteEntrainement(data);
+                    if (dateLimiteEvt && !isNaN(dateLimiteEvt) && dateLimiteEvt >= maintenant) {
+                        countAvenir++;
                     }
                 });
 
                 const badge = document.getElementById('badgeEntrainements');
                 if (badge) {
-                    if (countNouveaux > 0) {
-                        badge.textContent = countNouveaux;
+                    if (countAvenir > 0) {
+                        badge.textContent = countAvenir > 9 ? '9+' : String(countAvenir);
                         badge.classList.add('active');
                     } else {
                         badge.classList.remove('active');
