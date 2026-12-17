@@ -982,7 +982,8 @@
         const scoreVictoires = tauxVictoires * 50;
         const scorePtsGagnes = (pctGagnes || 0) * 0.25;
         const scoreEfficacite = (((pctRecPos || 0) + (pctFrappesPos || 0)) / 2) * 0.25;
-        const bonusPoste = !estAvant ? 6 : 0;
+        const BONUS_ARRIERE = 8; // bonus de note pour les arrières (à ajuster ici)
+        const bonusPoste = !estAvant ? BONUS_ARRIERE : 0;
 
         const noteBrute = Math.round(15 + scoreVictoires + scorePtsGagnes + scoreEfficacite + bonusPoste);
         return Math.min(100, Math.max(40, noteBrute));
@@ -1950,3 +1951,4 @@
 
 </body>
 </html>
+
