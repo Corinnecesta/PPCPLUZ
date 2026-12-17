@@ -3580,15 +3580,46 @@
         document.getElementById('collector-amenes-pct').textContent = `${donnees.pctPtsAmenesRecAdvNeg}%`;
     }
 
+    /* --- FORMULE UNIQUE DE NOTE /100 (identique à cartes.html) --- */
+    function calculerNoteHarmonisee({ nbMatchs, nbVictoires, pctGagnes, pctRecPos, pctFrappesPos, estAvant }) {
+        if (!nbMatchs || nbMatchs <= 0) return 0;
+
+        const tauxVictoires = nbVictoires / nbMatchs;
+        const scoreVictoires = tauxVictoires * 50;
+        const scorePtsGagnes = (pctGagnes || 0) * 0.25;
+        const scoreEfficacite = (((pctRecPos || 0) + (pctFrappesPos || 0)) / 2) * 0.25;
+        const bonusPoste = !estAvant ? 6 : 0;
+
+        const noteBrute = Math.round(15 + scoreVictoires + scorePtsGagnes + scoreEfficacite + bonusPoste);
+        return Math.min(100, Math.max(40, noteBrute));
+    }
+
     function calculerNoteSurMatchs(matchs, estArriere) {
         const n = matchs.length;
         if (n === 0) return 0;
-        const victoires = matchs.filter(m => m.resultat === 'V').length;
-        const pts = matchs.reduce((a, m) => a + m.stats.ptsGagnes, 0);
-        const ptsMax = matchs.reduce((a, m) => a + m.stats.ptsGagnesTotaux, 0);
-        const pct = ptsMax > 0 ? Math.min(100, Math.round((pts / ptsMax) * 100)) : 0;
-        const brute = Math.round((victoires / n) * 60 + pct * 0.4 + 15);
-        return Math.min(100, Math.max(40, brute + (estArriere ? 8 : 0)));
+        const sum = (f) => matchs.reduce((a, m) => a + Number(f(m.stats) || 0), 0);
+
+        const nbVictoires = matchs.filter(m => m.resultat === 'V').length;
+        const pts = sum(s => s.ptsGagnes);
+        const ptsMax = sum(s => s.ptsGagnesTotaux);
+        const pctGagnes = ptsMax > 0 ? Math.round((pts / ptsMax) * 100) : 0;
+
+        const recPos = sum(s => s.recPositif);
+        const recTot = recPos + sum(s => s.recNegatif);
+        const pctRecPos = recTot > 0 ? Math.round((recPos / recTot) * 100) : 0;
+
+        const frPos = sum(s => s.frappesPositif);
+        const frTot = frPos + sum(s => s.frappesNeutres) + sum(s => s.frappesNegatif);
+        const pctFrappesPos = frTot > 0 ? Math.round((frPos / frTot) * 100) : 0;
+
+        return calculerNoteHarmonisee({
+            nbMatchs: n,
+            nbVictoires,
+            pctGagnes,
+            pctRecPos,
+            pctFrappesPos,
+            estAvant: !estArriere
+        });
     }
 
     function timestampPartie(m) {
@@ -3910,9 +3941,14 @@
         document.getElementById('buts-avant-val').innerHTML = `${valButsAvant} <span id="buts-avant-pct" class="buts-stat-pct">(${pctAvant}%)</span>`;
         document.getElementById('buts-arriere-val').innerHTML = `${valButsArriere} <span id="buts-arriere-pct" class="buts-stat-pct">(${pctArriere}%)</span>`;
 
-        let noteBrute = nbParties > 0 ? Math.round((nbVictoires / nbParties) * 60 + pctGagnes * 0.4 + 15) : 0;
-        const bonusArriere = estArriere ? 8 : 0;
-        let note100 = nbParties > 0 ? Math.min(100, Math.max(40, noteBrute + bonusArriere)) : 0;
+        const note100 = calculerNoteHarmonisee({
+            nbMatchs: nbParties,
+            nbVictoires,
+            pctGagnes,
+            pctRecPos,
+            pctFrappesPos,
+            estAvant: !estArriere
+        });
         document.querySelector('.note-100').innerHTML = `${note100}<span>/100</span>`;
 
         const valPelotes = Math.round(totalPelotesJouees);
