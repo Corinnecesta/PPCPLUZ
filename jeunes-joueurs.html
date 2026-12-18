@@ -205,6 +205,13 @@
             box-shadow: 0 2px 8px rgba(46, 109, 180, 0.30);
         }
 
+        .tab-btn.disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            pointer-events: none;
+            user-select: none;
+        }
+
         /* Barre de recherche */
         .search-bar {
             background: var(--surface-bg);
@@ -450,7 +457,7 @@
         <!-- Onglets -->
         <nav class="tabs-nav" aria-label="Catégories de joueurs jeunes">
             <a href="jeunes-joueurs.html" class="tab-btn active" id="btnTabJeunes">Pôle Jeunes</a>
-            <a href="jeunes-autres.html" class="tab-btn" id="btnTabAutresJeunes">Autres joueurs</a>
+            <span class="tab-btn disabled" id="btnTabAutresJeunes" aria-disabled="true" tabindex="-1">Autres joueurs</span>
         </nav>
 
         <!-- Recherche -->
@@ -841,3 +848,4 @@
 
 </body>
 </html>
+
