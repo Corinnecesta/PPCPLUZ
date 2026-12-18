@@ -103,8 +103,20 @@ const joueursData = [
         taille: "1m77",
         poids: "70 kg",
         photo: "bonnin.png"
+    },
+      {
+        id: "etcheberry",
+        prenom: "Iban",
+        nom: "ETCHEBERRY",
+        club: "St-Jean-de-Luz",
+        specialite: "Avant",
+        victoires: 22,
+        defaites: 18,
+        dateNaissance: "16/10/1998",
+        taille: "1m81",
+        poids: "75 kg",
+        photo: "etcheberry.png"
     }
-  
 
 
 ];
