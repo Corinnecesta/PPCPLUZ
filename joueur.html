@@ -396,7 +396,6 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const auth = getAuth(app);
-    // Attend que Firebase ait restauré la session de l'utilisateur avant toute lecture/écriture
     const authPret = new Promise(resolve => {
         const stop = onAuthStateChanged(auth, user => { stop(); resolve(user); });
     });
@@ -449,6 +448,7 @@
 
     const urlParams = new URLSearchParams(window.location.search);
     const playerId = urlParams.get('id') || "basque";
+    const poleParam = (urlParams.get('pole') || urlParams.get('categorie') || "").toLowerCase().trim();
 
     const userRole = urlParams.get('role') || localStorage.getItem('cesta_user_role') || 'joueur';
     const isCoach = (userRole === 'coach' || userRole === 'admin' || userRole === 'entraineur');
@@ -484,7 +484,6 @@
         themeToggleBtn.innerHTML = (theme === 'light') ? '☀️' : '🌙';
     }
 
-    // Fonctions pour la modale photo
     window.ouvrirModalPhoto = function(urlPhoto) {
         const modal = document.getElementById('photoModal');
         const modalImg = document.getElementById('modalImage');
@@ -534,6 +533,18 @@
         const m = aujourdHui.getMonth() - naissance.getMonth();
         if (m < 0 || (m === 0 && aujourdHui.getDate() < naissance.getDate())) age--;
         return age + " ans";
+    }
+
+    function normaliserTexte(str) {
+        return String(str || "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .trim();
+    }
+
+    function extrairePoleJoueur(data) {
+        return normaliserTexte(data.pole || data.categorie || data.groupe || "");
     }
 
     let joueur = null;
@@ -627,7 +638,6 @@
                 createdAt: new Date().toISOString()
             });
 
-            // Désactivé pour éviter les notifications en double lors de l'ajout d'événement
             const ENVOYER_NOTIF_EVENEMENT_PERSO = false;
             if (ENVOYER_NOTIF_EVENEMENT_PERSO) {
                 await addDoc(collection(db, "notifications_log"), {
@@ -742,6 +752,19 @@
         renderCalendar();
     }
 
+    function correspondAuJoueurConvoque(conv, joueurObj, fallbackId) {
+        const activeId = normaliserTexte(joueurObj ? joueurObj.id : fallbackId);
+        const convId = normaliserTexte(conv.id);
+        if (convId && activeId && convId === activeId) return true;
+
+        if (joueurObj && conv.nom) {
+            const nomComplet = normaliserTexte(`${joueurObj.prenom || ""} ${joueurObj.nom || ""}`);
+            const nomConv = normaliserTexte(conv.nom);
+            if (nomComplet && nomConv === nomComplet) return true;
+        }
+        return false;
+    }
+
     window.selectCalendarDate = function(dateStr) {
         selectedDateStr = dateStr;
         const parts = dateStr.split('-');
@@ -772,12 +795,7 @@
                     `;
                 } else {
                     const convoques = ev.convoques || [];
-                    
-                    const conv = convoques.find(c => 
-                        String(c.id).toLowerCase() === String(activePlayerId).toLowerCase() ||
-                        (joueur && c.nom && c.nom.toLowerCase().includes(joueur.nom.toLowerCase()))
-                    );
-                    
+                    const conv = convoques.find(c => correspondAuJoueurConvoque(c, joueur, activePlayerId));
                     const estConvoque = conv !== undefined;
                     let actionsHtml = "";
 
@@ -867,11 +885,8 @@
             if (!evObj) return;
 
             const activePlayerId = joueur ? joueur.id : playerId;
-            let convoques = evObj.convoques || [];
-            const index = convoques.findIndex(c => 
-                String(c.id).toLowerCase() === String(activePlayerId).toLowerCase() ||
-                (joueur && c.nom && c.nom.toLowerCase().includes(joueur.nom.toLowerCase()))
-            );
+            let convoques = [...(evObj.convoques || [])];
+            const index = convoques.findIndex(c => correspondAuJoueurConvoque(c, joueur, activePlayerId));
 
             const joueurInfo = {
                 id: activePlayerId,
@@ -881,7 +896,7 @@
             };
 
             if (index >= 0) {
-                convoques[index] = joueurInfo;
+                convoques[index] = { ...convoques[index], ...joueurInfo };
             } else {
                 convoques.push(joueurInfo);
             }
@@ -1003,35 +1018,97 @@
         return Number(str) || 0;
     }
 
+    function choisirMeilleurCandidat(candidats, paramId, pole) {
+        if (!candidats.length) return null;
+        const pNorm = normaliserTexte(paramId);
+
+        const scored = candidats.map(item => {
+            let score = 0;
+            const docId = normaliserTexte(item.id);
+            const dataId = normaliserTexte(item.data.id);
+            const prenom = normaliserTexte(item.data.prenom);
+            const nom = normaliserTexte(item.data.nom);
+            const slug = `${prenom}-${nom}`.replace(/\s+/g, '-');
+            const itemPole = extrairePoleJoueur(item.data);
+
+            if (docId === pNorm) score += 100;
+            if (dataId === pNorm) score += 80;
+            if (slug === pNorm) score += 60;
+            if (pole && itemPole.includes(pole)) score += 40;
+            if (pole && itemPole && !itemPole.includes(pole)) score -= 30;
+            return { item, score };
+        });
+
+        scored.sort((a, b) => b.score - a.score);
+        return scored[0].item;
+    }
+
+    function joueurDansEquipe(equipe, joueurObj) {
+        if (!equipe || !joueurObj) return false;
+        const idCherche = normaliserTexte(joueurObj.id);
+        const prenomNom = normaliserTexte(`${joueurObj.prenom || ""} ${joueurObj.nom || ""}`);
+        const nomCompletInverse = normaliserTexte(`${joueurObj.nom || ""} ${joueurObj.prenom || ""}`);
+
+        if (Array.isArray(equipe)) {
+            return equipe.some(membre => {
+                if (typeof membre === "string") {
+                    const m = normaliserTexte(membre);
+                    return m === prenomNom || m === nomCompletInverse || (idCherche && m === idCherche);
+                }
+                if (membre && typeof membre === "object") {
+                    const mId = normaliserTexte(membre.id || membre.joueurId);
+                    const mNom = normaliserTexte(membre.nomComplet || `${membre.prenom || ""} ${membre.nom || ""}`);
+                    return (idCherche && mId === idCherche) || (prenomNom && mNom === prenomNom);
+                }
+                return false;
+            });
+        }
+
+        const texte = normaliserTexte(typeof equipe === "string" ? equipe : JSON.stringify(equipe));
+        return (prenomNom && texte.includes(prenomNom)) || (idCherche && texte.includes(idCherche));
+    }
+
     async function initialiserPageJoueur() {
         try {
-            const docRef = doc(db, "joueurs", playerId);
             await authPret;
+
+            const docRef = doc(db, "joueurs", playerId);
             const docSnap = await getDoc(docRef);
 
             if (docSnap.exists()) {
-                joueur = { id: docSnap.id, ...docSnap.data() };
-            } else {
-                await authPret;
-                const joueursSnap = await getDocs(collection(db, "joueurs"));
-                let joueurTrouve = null;
-                
-                joueursSnap.forEach((docSnap) => {
-                    const data = docSnap.data();
-                    const docId = docSnap.id.toLowerCase();
-                    const paramId = playerId.toLowerCase();
-                    const nomJoueur = (data.nom || "").toLowerCase();
-                    const prenomJoueur = (data.prenom || "").toLowerCase();
+                const data = docSnap.data();
+                const poleJoueur = extrairePoleJoueur(data);
+                if (!poleParam || !poleJoueur || poleJoueur.includes(poleParam)) {
+                    joueur = { id: docSnap.id, ...data };
+                }
+            }
 
-                    if (docId === paramId || nomJoueur.includes(paramId) || prenomJoueur.includes(paramId)) {
-                        joueurTrouve = { id: docSnap.id, ...data };
+            if (!joueur) {
+                const joueursSnap = await getDocs(collection(db, "joueurs"));
+                const pNorm = normaliserTexte(playerId);
+                const candidats = [];
+
+                joueursSnap.forEach((d) => {
+                    const data = d.data();
+                    const docId = normaliserTexte(d.id);
+                    const prenom = normaliserTexte(data.prenom);
+                    const nom = normaliserTexte(data.nom);
+                    const slug = `${prenom}-${nom}`.replace(/\s+/g, '-');
+
+                    if (docId === pNorm || normaliserTexte(data.id) === pNorm || slug === pNorm) {
+                        candidats.push({ id: d.id, data });
                     }
                 });
 
-                if (joueurTrouve) {
-                    joueur = joueurTrouve;
+                const best = choisirMeilleurCandidat(candidats, playerId, poleParam);
+                if (best) {
+                    joueur = { id: best.id, ...best.data };
                 } else if (typeof joueursData !== 'undefined') {
-                    joueur = joueursData.find(j => String(j.id).toLowerCase() === String(playerId).toLowerCase());
+                    const localCandidates = joueursData
+                        .filter(j => normaliserTexte(j.id) === pNorm || normaliserTexte(`${j.prenom} ${j.nom}`) === pNorm)
+                        .map(j => ({ id: j.id, data: j }));
+                    const bestLocal = choisirMeilleurCandidat(localCandidates, playerId, poleParam);
+                    if (bestLocal) joueur = { id: bestLocal.id, ...bestLocal.data };
                 }
             }
 
@@ -1041,7 +1118,8 @@
                 };
             }
 
-            document.getElementById('statLink').href = `statjoueur.html?id=${joueur.id}`;
+            const poleQuery = poleParam ? `&pole=${encodeURIComponent(poleParam)}` : "";
+            document.getElementById('statLink').href = `statjoueur.html?id=${joueur.id}${poleQuery}`;
 
             const btnGeneral = document.getElementById('tabGeneralBtn');
             const btnCalendrier = document.getElementById('tabCalendrierBtn');
@@ -1054,7 +1132,6 @@
             if (btnPlaylist) btnPlaylist.style.display = 'flex';
 
             let matchsCloud = [];
-            await authPret;
             const matchsSnap = await getDocs(collection(db, "matchs"));
             matchsSnap.forEach((docSnap) => {
                 matchsCloud.push({ id: docSnap.id, ...docSnap.data() });
@@ -1064,20 +1141,8 @@
             
             if (Array.isArray(matchsCloud) && matchsCloud.length > 0) {
                 matchsCloud.forEach(match => {
-                    const nomCherche = (joueur.nom || "").toLowerCase().trim();
-                    const prenomCherche = (joueur.prenom || "").toLowerCase().trim();
-                    const idCherche = String(joueur.id || "").toLowerCase().trim();
-
-                    const equipe1Texte = JSON.stringify(match.equipe1 || "").toLowerCase();
-                    const equipe2Texte = JSON.stringify(match.equipe2 || "").toLowerCase();
-
-                    const isInTeam1 = (nomCherche && equipe1Texte.includes(nomCherche)) || 
-                                      (prenomCherche && equipe1Texte.includes(prenomCherche)) ||
-                                      (idCherche && equipe1Texte.includes(idCherche));
-
-                    const isInTeam2 = (nomCherche && equipe2Texte.includes(nomCherche)) || 
-                                      (prenomCherche && equipe2Texte.includes(prenomCherche)) ||
-                                      (idCherche && equipe2Texte.includes(idCherche));
+                    const isInTeam1 = joueurDansEquipe(match.equipe1, joueur);
+                    const isInTeam2 = joueurDansEquipe(match.equipe2, joueur);
 
                     if (isInTeam1 || isInTeam2) {
                         totalMatches++;
@@ -1088,8 +1153,8 @@
                         const score1 = parseScoreValue(raw1);
                         const score2 = parseScoreValue(raw2);
 
-                        let team1Won = score1 > score2;
-                        let playerWon = (isInTeam1 && team1Won) || (isInTeam2 && !team1Won);
+                        const team1Won = score1 > score2;
+                        const playerWon = (isInTeam1 && team1Won) || (isInTeam2 && !team1Won);
 
                         if (playerWon) {
                             victoires++;
@@ -1103,11 +1168,13 @@
             const tauxVictoire = totalMatches > 0 ? Math.round((victoires / totalMatches) * 100) : 0;
 
             const photoUrl = joueur.photo || 'logoce.png';
+            const poleBadge = (joueur.pole || joueur.categorie) ? ` • ${joueur.pole || joueur.categorie}` : '';
+
             document.getElementById('playerProfileContainer').innerHTML = `
                 <div class="profile-card">
                     <img src="${photoUrl}" alt="${joueur.nom}" class="profile-photo" onerror="this.src='logoce.png'" onclick="ouvrirModalPhoto('${photoUrl}')" title="Cliquer pour agrandir la photo">
                     <div class="profile-name">${joueur.prenom || ''} ${joueur.nom || ''}</div>
-                    <div class="profile-club">${joueur.club || ''}</div>
+                    <div class="profile-club">${joueur.club || ''}${poleBadge}</div>
                     <div class="profile-details-grid">
                         <div class="detail-item"><span class="detail-label">Naissance</span><span class="detail-value">${joueur.dateNaissance || "N/C"}</span></div>
                         <div class="detail-item"><span class="detail-label">Âge</span><span class="detail-value">${calculerAge(joueur.dateNaissance)}</span></div>
