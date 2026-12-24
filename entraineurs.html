@@ -66,7 +66,8 @@
         .badge-noreply-count { background: rgba(250, 204, 21, 0.2); color: #facc15; border: 1px solid #facc15; padding: 2px 5px; border-radius: 6px; font-weight: bold; font-size: 0.66rem; }
         .badge-pct { background: rgba(23, 184, 144, 0.2); color: var(--accent-color); border: 1px solid var(--accent-color); padding: 2px 5px; border-radius: 6px; font-weight: bold; font-size: 0.66rem; }
 
-        /* Styles pour le module d'évaluation staff */
+        /* Styles pour le module d'évaluation staff (masqué en attente de réactivation) */
+        .staff-hidden { display: none !important; }
         .players-select-container { background: var(--card-bg); border: 2px solid var(--card-border); border-radius: 16px; padding: 14px; margin-bottom: 15px; box-shadow: 0 4px 12px rgba(23, 184, 144, 0.2); }
         .coach-select { width: 100%; background: rgba(15, 76, 92, 0.2); border: 1px solid var(--card-border); border-radius: 8px; padding: 10px; color: var(--container-text); font-size: 0.85rem; font-family: inherit; margin-bottom: 4px; box-sizing: border-box; }
 
@@ -168,8 +169,8 @@
         </div>
     </div>
 
-    <!-- BLOCS STRICTEMENT RÉSERVÉS AU STAFF -->
-    <div id="staffOnlySection" class="staff-only-block">
+    <!-- BLOCS STRICTEMENT RÉSERVÉS AU STAFF (MASQUÉS TEMPORAIREMENT) -->
+    <div id="staffOnlySection" class="staff-only-block staff-hidden" aria-hidden="true">
         <div class="section-title">Suivi & Évaluation Individuelle (Staff)</div>
         <div class="players-select-container">
             <label style="font-size: 0.68rem; color: var(--text-muted); display: block; margin-bottom: 4px; font-weight: 600;">Sélectionner un joueur :</label>
@@ -215,6 +216,9 @@
     import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
+    // Mettre à true pour réafficher le bloc Suivi & Évaluation Individuelle (Staff)
+    const AFFICHER_BLOC_EVALUATION_STAFF = false;
+
     const firebaseConfig = {
         apiKey: "AIzaSyBTujsGZneEGx1_V27zgRNf9-qM9zFFHQA",
         authDomain: "ppcestapunta64500.firebaseapp.com",
@@ -238,10 +242,28 @@
     });
 
     function verifierRoleUtilisateur() {
-        const userRole = localStorage.getItem('cesta_user_role');
-        if (userRole === 'player' || userRole === 'joueur') {
-            document.querySelectorAll('.staff-only-block').forEach(el => el.style.display = 'none');
+        const section = document.getElementById('staffOnlySection');
+        if (!section) return;
+
+        if (!AFFICHER_BLOC_EVALUATION_STAFF) {
+            section.classList.add('staff-hidden');
+            section.setAttribute('aria-hidden', 'true');
+            return false;
         }
+
+        const userRole = localStorage.getItem('cesta_user_role');
+        const estJoueur = (userRole === 'player' || userRole === 'joueur');
+        if (estJoueur) {
+            document.querySelectorAll('.staff-only-block').forEach(el => {
+                el.classList.add('staff-hidden');
+                el.setAttribute('aria-hidden', 'true');
+            });
+            return false;
+        }
+
+        section.classList.remove('staff-hidden');
+        section.removeAttribute('aria-hidden');
+        return true;
     }
 
     window.switchPresenceTab = function(type) {
@@ -534,8 +556,8 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-        verifierRoleUtilisateur();
-        if (localStorage.getItem('cesta_user_role') !== 'player' && localStorage.getItem('cesta_user_role') !== 'joueur') {
+        const blocActif = verifierRoleUtilisateur();
+        if (blocActif) {
             initialiserSelecteurJoueurs();
         }
         analyserCalendrierCollectif();
