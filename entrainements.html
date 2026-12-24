@@ -118,28 +118,44 @@
         
         .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
         .calendar-day-name { font-size: 0.65rem; color: var(--text-muted); font-weight: bold; padding-bottom: 4px; }
-        .calendar-day { position: relative; background: rgba(15, 76, 92, 0.1); border: 1px solid var(--card-border); border-radius: 6px; padding: 6px 2px; font-size: 0.75rem; color: var(--container-text); cursor: pointer; min-height: 36px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; transition: all 0.2s; }
+        .calendar-day { position: relative; overflow: visible; background: rgba(15, 76, 92, 0.1); border: 1px solid var(--card-border); border-radius: 6px; padding: 6px 2px; font-size: 0.75rem; color: var(--container-text); cursor: pointer; min-height: 36px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; transition: all 0.2s; }
         .calendar-day:hover { border-color: var(--accent-color); background: var(--card-hover-bg); }
         .calendar-day.empty { background: transparent; border: none; cursor: default; }
 
-        /* Décorations festives (Noël & Nouvel An) */
+        /* Bonnet de Noël grand format à cheval entre le 24 et le 25 décembre */
+        .santa-hat-bridge {
+            position: absolute;
+            top: -15px;
+            right: -19px;
+            width: 34px;
+            height: 28px;
+            pointer-events: none;
+            z-index: 6;
+            filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+            transform: rotate(8deg);
+        }
+        .santa-hat-bridge.end-of-row {
+            right: -10px;
+        }
+
+        /* Décorations Nouvel An (31 décembre) */
         .day-festive-badge {
             position: absolute;
-            top: 1px;
-            right: 2px;
-            font-size: 0.68rem;
+            top: -4px;
+            right: -2px;
+            font-size: 0.85rem;
             line-height: 1;
             pointer-events: none;
-            z-index: 2;
+            z-index: 5;
         }
         .day-cotillons-badge {
             position: absolute;
-            bottom: 1px;
-            left: 2px;
-            font-size: 0.62rem;
+            bottom: -2px;
+            left: -2px;
+            font-size: 0.75rem;
             line-height: 1;
             pointer-events: none;
-            z-index: 2;
+            z-index: 5;
         }
         
         .calendar-day.has-technique { border-color: #facc15; background: rgba(250, 204, 21, 0.25); font-weight: bold; color: #fde047; }
@@ -899,9 +915,19 @@
         return 'technique';
     }
 
-    function getDecorationsFetesHTML(month, day) {
-        if (month === 11 && (day === 24 || day === 25)) {
-            return `<span class="day-festive-badge" title="Joyeux Noël" aria-hidden="true">🎅</span>`;
+    function getDecorationsFetesHTML(year, month, day) {
+        if (month === 11 && day === 24) {
+            // Vérifie si le 24 tombe un dimanche (colonne 7) pour ajuster légèrement le décalage
+            const colIndex = (new Date(year, month, day).getDay() + 6) % 7;
+            const extraClass = colIndex === 6 ? ' end-of-row' : '';
+            return `
+                <svg class="santa-hat-bridge${extraClass}" viewBox="0 0 64 52" aria-hidden="true">
+                    <path d="M12 36 C16 14, 34 6, 52 16 C44 19, 41 27, 42 36 Z" fill="#dc2626" stroke="#991b1b" stroke-width="2" stroke-linejoin="round"/>
+                    <path d="M36 11 C46 11, 54 15, 57 22" fill="none" stroke="#dc2626" stroke-width="7" stroke-linecap="round"/>
+                    <circle cx="57" cy="23" r="5.5" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+                    <rect x="8" y="34" width="38" height="10" rx="5" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+                </svg>
+            `;
         }
         if (month === 11 && day === 31) {
             return `
@@ -963,7 +989,7 @@
 
             if (dateStr === selectedDateStr) matchClass += ' selected';
 
-            const festiveHtml = getDecorationsFetesHTML(month, day);
+            const festiveHtml = getDecorationsFetesHTML(year, month, day);
 
             grid.innerHTML += `
                 <div class="calendar-day ${matchClass}" onclick="selectCalendarDate('${dateStr}')">
@@ -1154,3 +1180,4 @@
 
 </body>
 </html>
+
