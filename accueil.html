@@ -1183,6 +1183,7 @@
             appliquerDroitsAcces(docData);
 
             await enregistrerConnexionSession(user, roleFirestore);
+            await verifierAnniversaires();
             initialiserBadgesTempsReel(estAdmin);
         } else {
             window.__authVerifie = true;
@@ -1194,25 +1195,104 @@
         }
     });
 
-    function verifierAnniversaires() {
+    function extraireJourMoisAnniversaire(valeur) {
+        if (!valeur) return null;
+
+        if (typeof valeur.toDate === 'function') {
+            const d = valeur.toDate();
+            return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+        }
+
+        const str = String(valeur).trim();
+
+        // Format ISO : YYYY-MM-DD (ex: 2006-05-14)
+        const matchIso = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (matchIso) {
+            return `${matchIso[3]}/${matchIso[2]}`;
+        }
+
+        // Format FR : DD/MM/YYYY ou DD/MM (ex: 14/05/2006 ou 14/05)
+        const matchFr = str.match(/^(\d{2})\/(\d{2})(?:\/\d{4})?/);
+        if (matchFr) {
+            return `${matchFr[1]}/${matchFr[2]}`;
+        }
+
+        // Format court : MM-DD (ex: 05-14)
+        const matchCourt = str.match(/^(\d{2})-(\d{2})$/);
+        if (matchCourt) {
+            return `${matchCourt[2]}/${matchCourt[1]}`;
+        }
+
+        return null;
+    }
+
+    function calculerAgeAnniversaire(valeur, aujourdHui) {
+        if (!valeur) return null;
+        if (typeof valeur.toDate === 'function') {
+            const age = aujourdHui.getFullYear() - valeur.toDate().getFullYear();
+            return age > 0 && age < 120 ? age : null;
+        }
+        const str = String(valeur).trim();
+        const matchIso = str.match(/^(\d{4})-\d{2}-\d{2}/);
+        if (matchIso) {
+            const age = aujourdHui.getFullYear() - Number(matchIso[1]);
+            return age > 0 && age < 120 ? age : null;
+        }
+        const matchFr = str.match(/^\d{2}\/\d{2}\/(\d{4})/);
+        if (matchFr) {
+            const age = aujourdHui.getFullYear() - Number(matchFr[1]);
+            return age > 0 && age < 120 ? age : null;
+        }
+        return null;
+    }
+
+    function libelleRoleAnniversaire(role) {
+        const r = normaliserRole(role);
+        if (r === 'admin' || r === 'administrateur') return 'Admin';
+        if (r.includes('entraineur') || r.includes('coach')) return 'Entraîneur';
+        if (r.includes('staff')) return 'Staff';
+        if (r.includes('joueur')) return 'Joueur';
+        return '';
+    }
+
+    async function verifierAnniversaires() {
         const aujourdHui = new Date();
         const jourActuel = String(aujourdHui.getDate()).padStart(2, '0');
         const moisActuel = String(aujourdHui.getMonth() + 1).padStart(2, '0');
         const dateDuJourStr = `${jourActuel}/${moisActuel}`;
 
-        let anniversairesDuJour = [];
+        const anniversairesMap = new Map();
+
+        function ajouterPersonneAnniversaire({ nomComplet, email, type, id, dateNaissance }) {
+            const jourMois = extraireJourMoisAnniversaire(dateNaissance);
+            if (jourMois !== dateDuJourStr) return;
+
+            const cleDedoublonnage = (email && email.trim().toLowerCase()) ||
+                nomComplet.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, '');
+
+            if (!cleDedoublonnage) return;
+
+            const existant = anniversairesMap.get(cleDedoublonnage);
+            const age = calculerAgeAnniversaire(dateNaissance, aujourdHui);
+
+            anniversairesMap.set(cleDedoublonnage, {
+                nomComplet: nomComplet || (existant && existant.nomComplet) || 'Membre',
+                type: type || (existant && existant.type) || '',
+                id: id || (existant && existant.id) || null,
+                age: age || (existant && existant.age) || null
+            });
+        }
 
         if (typeof joueursData !== 'undefined') {
             joueursData.forEach(joueur => {
                 if (joueur.dateNaissance) {
-                    const dateNaisCourt = joueur.dateNaissance.substring(0, 5);
-                    if (dateNaisCourt === dateDuJourStr) {
-                        anniversairesDuJour.push({
-                            nomComplet: `${joueur.prenom} ${joueur.nom}`,
-                            type: "Joueur",
-                            id: joueur.id
-                        });
-                    }
+                    ajouterPersonneAnniversaire({
+                        nomComplet: `${joueur.prenom} ${joueur.nom}`.trim(),
+                        email: joueur.email || '',
+                        type: 'Joueur',
+                        id: joueur.id,
+                        dateNaissance: joueur.dateNaissance
+                    });
                 }
             });
         }
@@ -1220,28 +1300,59 @@
         if (typeof staffData !== 'undefined') {
             staffData.forEach(membre => {
                 if (membre.dateNaissance) {
-                    const dateNaisCourt = membre.dateNaissance.substring(0, 5);
-                    if (dateNaisCourt === dateDuJourStr) {
-                        anniversairesDuJour.push({
-                            nomComplet: `${membre.prenom} ${membre.nom}`,
-                            type: "Staff"
-                        });
-                    }
+                    ajouterPersonneAnniversaire({
+                        nomComplet: `${membre.prenom} ${membre.nom}`.trim(),
+                        email: membre.email || '',
+                        type: 'Staff',
+                        dateNaissance: membre.dateNaissance
+                    });
                 }
             });
         }
 
+        if (auth.currentUser) {
+            try {
+                const usersSnap = await db.collection("users").get();
+                usersSnap.forEach((docSnap) => {
+                    const u = docSnap.data() || {};
+                    const dateBrute = u.dateNaissance || u.birthDate || u.anniversaire;
+                    if (!dateBrute) return;
+
+                    const nomDepuisDoc = [u.prenom, u.nom].filter(Boolean).join(' ').trim() ||
+                        u.displayName || u.username || u.pseudo ||
+                        (u.email ? u.email.split('@')[0] : 'Membre');
+
+                    const roleBrut = Array.isArray(u.role) ? u.role[0] : u.role;
+
+                    ajouterPersonneAnniversaire({
+                        nomComplet: nomDepuisDoc,
+                        email: u.email || '',
+                        type: libelleRoleAnniversaire(roleBrut),
+                        id: u.joueurId || null,
+                        dateNaissance: dateBrute
+                    });
+                });
+            } catch (e) {
+                console.error("Erreur lecture anniversaires Firebase :", e);
+            }
+        }
+
         const alertContainer = document.getElementById('birthdayAlertContainer');
+        if (!alertContainer) return;
+
+        const anniversairesDuJour = Array.from(anniversairesMap.values());
         if (anniversairesDuJour.length > 0) {
             let htmlContent = '';
             anniversairesDuJour.forEach(personne => {
+                const infosDetails = [personne.type, personne.age ? `${personne.age} ans` : ''].filter(Boolean).join(' • ');
+                const badgeDetails = infosDetails ? ` (${infosDetails})` : '';
                 htmlContent += `
                     <div style="background: linear-gradient(135deg, rgba(23, 184, 144, 0.25), rgba(15, 76, 92, 0.45)); border: 2px solid var(--accent-color); border-radius: 16px; padding: 12px 15px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 12px rgba(23, 184, 144, 0.25); margin-bottom: 10px;">
                         <div style="display: flex; align-items: center; gap: 10px;">
                             <span style="font-size: 1.5rem;" aria-hidden="true">🎉</span>
                             <div>
                                 <div style="font-weight: 800; font-size: 0.85rem; color: var(--container-text);">Joyeux Anniversaire !</div>
-                                <div style="font-size: 0.75rem; color: var(--text-muted);">C'est l'anniversaire de <strong>${personne.nomComplet}</strong> (${personne.type}) aujourd'hui ! 🎂</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted);">C'est l'anniversaire de <strong>${personne.nomComplet}</strong>${badgeDetails} aujourd'hui ! 🎂</div>
                             </div>
                         </div>
                         ${personne.id ? `<a href="joueur.html?id=${personne.id}" style="background: var(--btn-gradient); color: var(--container-text); padding: 6px 12px; border-radius: 8px; font-size: 0.75rem; font-weight: bold; text-decoration: none; white-space: nowrap;">Voir profil</a>` : ''}
@@ -1249,6 +1360,8 @@
                 `;
             });
             alertContainer.innerHTML = htmlContent;
+        } else {
+            alertContainer.innerHTML = '';
         }
     }
 
