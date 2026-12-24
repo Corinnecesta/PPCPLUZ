@@ -118,9 +118,29 @@
         
         .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
         .calendar-day-name { font-size: 0.65rem; color: var(--text-muted); font-weight: bold; padding-bottom: 4px; }
-        .calendar-day { background: rgba(15, 76, 92, 0.1); border: 1px solid var(--card-border); border-radius: 6px; padding: 6px 2px; font-size: 0.75rem; color: var(--container-text); cursor: pointer; min-height: 36px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; transition: all 0.2s; }
+        .calendar-day { position: relative; background: rgba(15, 76, 92, 0.1); border: 1px solid var(--card-border); border-radius: 6px; padding: 6px 2px; font-size: 0.75rem; color: var(--container-text); cursor: pointer; min-height: 36px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; transition: all 0.2s; }
         .calendar-day:hover { border-color: var(--accent-color); background: var(--card-hover-bg); }
         .calendar-day.empty { background: transparent; border: none; cursor: default; }
+
+        /* Décorations festives (Noël & Nouvel An) */
+        .day-festive-badge {
+            position: absolute;
+            top: 1px;
+            right: 2px;
+            font-size: 0.68rem;
+            line-height: 1;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .day-cotillons-badge {
+            position: absolute;
+            bottom: 1px;
+            left: 2px;
+            font-size: 0.62rem;
+            line-height: 1;
+            pointer-events: none;
+            z-index: 2;
+        }
         
         .calendar-day.has-technique { border-color: #facc15; background: rgba(250, 204, 21, 0.25); font-weight: bold; color: #fde047; }
         .calendar-day.has-physique-co { border-color: #a855f7; background: rgba(168, 85, 247, 0.25); font-weight: bold; color: #e9d5ff; }
@@ -879,6 +899,19 @@
         return 'technique';
     }
 
+    function getDecorationsFetesHTML(month, day) {
+        if (month === 11 && (day === 24 || day === 25)) {
+            return `<span class="day-festive-badge" title="Joyeux Noël" aria-hidden="true">🎅</span>`;
+        }
+        if (month === 11 && day === 31) {
+            return `
+                <span class="day-festive-badge" title="Bonne année" aria-hidden="true">🥂</span>
+                <span class="day-cotillons-badge" aria-hidden="true">🎉</span>
+            `;
+        }
+        return '';
+    }
+
     function renderCalendar() {
         const year = currentDate.getFullYear();
         const month = currentDate.getMonth();
@@ -930,8 +963,11 @@
 
             if (dateStr === selectedDateStr) matchClass += ' selected';
 
+            const festiveHtml = getDecorationsFetesHTML(month, day);
+
             grid.innerHTML += `
                 <div class="calendar-day ${matchClass}" onclick="selectCalendarDate('${dateStr}')">
+                    ${festiveHtml}
                     ${day} ${dotsHtml}
                 </div>
             `;
