@@ -231,6 +231,13 @@
         }
 
         .form-group { margin-bottom: 10px; }
+        .form-label-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
         .form-label {
             display: block;
             font-size: 0.76rem;
@@ -253,6 +260,48 @@
             grid-template-columns: 1fr 1fr;
             gap: 8px;
         }
+
+        /* Convocations */
+        .convoc-toolbar {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+        .btn-mini {
+            padding: 4px 8px;
+            border-radius: 8px;
+            border: 1px solid var(--surface-border);
+            background: var(--app-bg);
+            color: var(--text-main);
+            font-size: 0.7rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .convoc-list {
+            max-height: 165px;
+            overflow-y: auto;
+            border: 1px solid var(--surface-border);
+            border-radius: 10px;
+            background: var(--app-bg);
+            padding: 6px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .convoc-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.78rem;
+            padding: 3px 2px;
+            cursor: pointer;
+        }
+        .convoc-meta {
+            margin-left: auto;
+            font-size: 0.68rem;
+            color: var(--text-muted);
+        }
+
         .form-check {
             display: flex;
             align-items: center;
@@ -715,9 +764,23 @@
                 <textarea id="entDesc" rows="2" class="form-control" placeholder="Objectifs, matériel..."></textarea>
             </div>
 
+            <!-- Convocation des joueurs -->
+            <div class="form-group">
+                <div class="form-label-row">
+                    <label class="form-label" for="filtreJoueurs" style="margin-bottom:0;">Convoquer des joueurs (<span id="convocCount">0</span>)</label>
+                </div>
+                <input id="filtreJoueurs" type="search" class="form-control" placeholder="Rechercher un joueur ou une catégorie..." oninput="filtrerListeJoueurs()" style="margin-bottom:6px;">
+                <div class="convoc-toolbar">
+                    <button type="button" class="btn-mini" onclick="toutCocherJoueurs(true)">Tout cocher</button>
+                    <button type="button" class="btn-mini" onclick="toutCocherJoueurs(false)">Tout décocher</button>
+                </div>
+                <div id="listeJoueursConvoc" class="convoc-list"></div>
+                <input id="joueursManuels" type="text" class="form-control" placeholder="Ajout manuel (séparés par virgule, optionnel)" style="margin-top:6px;">
+            </div>
+
             <label class="form-check">
                 <input id="entNotif" type="checkbox" checked>
-                <span>Envoyer une notification aux jeunes et au staff</span>
+                <span>Envoyer une notification aux joueurs convoqués</span>
             </label>
 
             <div class="modal-actions">
@@ -830,6 +893,72 @@
         }
     }
 
+    /* ----- Convocations joueurs ----- */
+    function getJoueursDisponibles() {
+        if (typeof joueursData === 'undefined' || !Array.isArray(joueursData)) return [];
+        return joueursData
+            .map(j => ({
+                nom: `${j.prenom || ''} ${j.nom || ''}`.trim() || j.email || '',
+                categorie: j.categorie || j.pole || ''
+            }))
+            .filter(j => j.nom)
+            .sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+    }
+
+    function majCompteurConvoc() {
+        const checked = document.querySelectorAll('#listeJoueursConvoc input[type="checkbox"]:checked').length;
+        const manuels = (document.getElementById('joueursManuels')?.value || '')
+            .split(',').map(s => s.trim()).filter(Boolean).length;
+        const badge = document.getElementById('convocCount');
+        if (badge) badge.textContent = checked + manuels;
+    }
+
+    function renderListeJoueursConvoc(filtre = "") {
+        const container = document.getElementById('listeJoueursConvoc');
+        if (!container) return;
+        const terme = filtre.trim().toLowerCase();
+        const joueurs = getJoueursDisponibles().filter(j =>
+            !terme || j.nom.toLowerCase().includes(terme) || j.categorie.toLowerCase().includes(terme)
+        );
+
+        if (!joueurs.length) {
+            container.innerHTML = `<div style="font-size:0.74rem; color:var(--text-muted); padding:4px;">Aucun joueur dans la liste. Utilisez l'ajout manuel ci-dessous.</div>`;
+            majCompteurConvoc();
+            return;
+        }
+
+        container.innerHTML = joueurs.map((j, idx) => {
+            const safeNom = j.nom.replace(/"/g, '&quot;');
+            return `
+                <label class="convoc-item">
+                    <input type="checkbox" value="${safeNom}" onchange="majCompteurConvoc()">
+                    <span>${j.nom}</span>
+                    ${j.categorie ? `<span class="convoc-meta">${j.categorie}</span>` : ''}
+                </label>
+            `;
+        }).join('');
+        majCompteurConvoc();
+    }
+
+    window.filtrerListeJoueurs = function() {
+        const checkedNames = new Set(
+            Array.from(document.querySelectorAll('#listeJoueursConvoc input[type="checkbox"]:checked')).map(el => el.value)
+        );
+        const filtre = document.getElementById('filtreJoueurs')?.value || '';
+        renderListeJoueursConvoc(filtre);
+        document.querySelectorAll('#listeJoueursConvoc input[type="checkbox"]').forEach(el => {
+            if (checkedNames.has(el.value)) el.checked = true;
+        });
+        majCompteurConvoc();
+    };
+
+    window.toutCocherJoueurs = function(etat) {
+        document.querySelectorAll('#listeJoueursConvoc input[type="checkbox"]').forEach(el => {
+            el.checked = Boolean(etat);
+        });
+        majCompteurConvoc();
+    };
+
     window.ouvrirModalNouvelEntrainement = function() {
         if (!estAdminOuEntraineur()) {
             alert("Action réservée aux entraîneurs jeunes et au staff.");
@@ -839,6 +968,9 @@
         if (dateInput && !dateInput.value) {
             dateInput.value = selectedDateStr || new Date().toISOString().split('T')[0];
         }
+        document.getElementById('filtreJoueurs').value = '';
+        document.getElementById('joueursManuels').value = '';
+        renderListeJoueursConvoc('');
         document.getElementById('modalNouvelEntrainement').classList.add('open');
     };
 
@@ -861,6 +993,14 @@
         const description = document.getElementById('entDesc').value.trim();
         const envoyerNotif = document.getElementById('entNotif').checked;
 
+        const coches = Array.from(document.querySelectorAll('#listeJoueursConvoc input[type="checkbox"]:checked'))
+            .map(el => el.value.trim());
+        const manuels = (document.getElementById('joueursManuels').value || '')
+            .split(',').map(s => s.trim()).filter(Boolean);
+
+        const nomsUniques = Array.from(new Set([...coches, ...manuels]));
+        const convoques = nomsUniques.map(nom => ({ nom, statut: "en_attente", motif: "" }));
+
         if (!titre || !startDate) return;
 
         const submitBtn = document.getElementById('btnSubmitEntrainement');
@@ -879,7 +1019,7 @@
                 description,
                 pole: "jeunes",
                 annule: false,
-                convoques: [],
+                convoques,
                 creePar: getNomUtilisateurActuel() || user?.email || "entraineurjeunes",
                 creeLe: new Date().toISOString()
             };
@@ -888,9 +1028,10 @@
 
             if (envoyerNotif) {
                 const details = [heureDebut, lieu].filter(Boolean).join(" • ");
+                const suffixeConvoc = convoques.length ? ` — ${convoques.length} convoqué(s)` : "";
                 await envoyerNotificationEntrainement(
                     `Nouvel entraînement : ${titre}`,
-                    `Le ${startDate}${details ? ` (${details})` : ""}`
+                    `Le ${startDate}${details ? ` (${details})` : ""}${suffixeConvoc}`
                 );
             }
 
@@ -901,7 +1042,7 @@
             document.getElementById('formNouvelEntrainement').reset();
             fermerModalNouvelEntrainement();
             await chargerCalendrierFirebase();
-            alert("Entraînement enregistré !");
+            alert(`Entraînement enregistré (${convoques.length} joueur(s) convoqué(s)).`);
         } catch (error) {
             console.error("Erreur création entraînement :", error);
             alert("Erreur lors de l'enregistrement : " + error.message);
@@ -909,6 +1050,8 @@
             submitBtn.disabled = false;
         }
     };
+
+    document.getElementById('joueursManuels')?.addEventListener('input', majCompteurConvoc);
 
     document.addEventListener("DOMContentLoaded", () => {
         effacerBadgeEntrainements();
@@ -1211,7 +1354,7 @@
 
             let convoquesHtml = "";
             if (Array.isArray(ev.convoques) && ev.convoques.length > 0) {
-                convoquesHtml += `<div class="convoques-box"><div class="convoques-title">Convocations &amp; Statuts</div>`;
+                convoquesHtml += `<div class="convoques-box"><div class="convoques-title">Convocations &amp; Statuts (${ev.convoques.length})</div>`;
                 ev.convoques.forEach(c => {
                     const isMe = estMonNom(c.nom);
                     const statut = (c.statut || "en_attente").toLowerCase().trim();
@@ -1266,3 +1409,5 @@
 
 </body>
 </html>
+
+
