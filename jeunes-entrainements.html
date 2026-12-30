@@ -223,7 +223,7 @@
             background: rgba(168, 85, 247, 0.18);
         }
 
-        /* Convocation des jeunes joueurs */
+        /* Convocation des jeunes joueurs (2 colonnes) */
         .convoc-header {
             display: flex;
             align-items: center;
@@ -256,32 +256,42 @@
         }
 
         .convoc-list {
-            max-height: 210px;
-            overflow-y: auto;
             border: 1px solid var(--surface-border);
             border-radius: 10px;
             background: var(--app-bg);
-            padding: 6px 8px;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
+            padding: 8px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
         }
 
         .convoc-item {
             display: flex;
             align-items: center;
-            gap: 8px;
-            font-size: 0.8rem;
-            padding: 5px 4px;
-            border-radius: 7px;
-            cursor: pointer;
-        }
-        .convoc-item:hover { background: rgba(148, 163, 184, 0.10); }
-        .convoc-meta {
-            margin-left: auto;
-            font-size: 0.68rem;
-            color: var(--text-muted);
+            gap: 7px;
+            font-size: 0.79rem;
             font-weight: 600;
+            padding: 6px 8px;
+            border-radius: 8px;
+            border: 1px solid var(--surface-border);
+            background: var(--surface-bg);
+            cursor: pointer;
+            min-width: 0;
+        }
+        .convoc-item:hover {
+            border-color: var(--accent-blue);
+        }
+        .convoc-item span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .convoc-empty {
+            grid-column: 1 / -1;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            padding: 4px;
         }
 
         .form-check {
@@ -431,7 +441,7 @@
                     <span class="convoc-badge" id="convocCountBadge">0 sélectionné</span>
                 </div>
 
-                <input id="filtreJoueurs" type="search" class="form-control" placeholder="Filtrer par nom ou catégorie..." oninput="filtrerJoueurs()">
+                <input id="filtreJoueurs" type="search" class="form-control" placeholder="Filtrer par nom..." oninput="filtrerJoueurs()">
 
                 <div class="convoc-toolbar">
                     <button type="button" class="btn-mini" onclick="basculerToutJoueurs(true)">Tout cocher</button>
@@ -486,7 +496,7 @@
 
     const COLLECTION_JEUNES_ENTRAINEMENTS = "jeunes_entrainements";
     const COLLECTION_JEUNES_NOTIFS = "jeunes_notifications_log";
-    const COLLECTIONS_UTILISATEURS = ["utilisateurs", "users", "joueurs", "membres"];
+    const COLLECTIONS_JOUEURS = ["utilisateurs", "joueurs", "users", "membres"];
 
     /* ----- Thème clair / sombre ----- */
     const htmlElement = document.documentElement;
@@ -541,30 +551,12 @@
         return userName || userEmail || "entraineurjeunes";
     }
 
-    /* ----- Chargement des jeunes joueurs depuis Firestore ----- */
+    /* ----- Chargement strict des joueurs pole: "jeune" depuis Firestore ----- */
     const selectionJoueurs = new Set();
-    let joueursJeunesCharges = [];
+    let joueursPoleJeune = [];
     let chargementJoueursEnCours = false;
 
-    function estJeuneRoleOuPole(data) {
-        const role = normaliserTexte(data.role);
-        const pole = normaliserTexte(data.pole);
-        const categorie = normaliserTexte(data.categorie || data.groupe || data.niveau || '');
-
-        const estSenior =
-            /\b(senior|veteran|adulte|pro|elite|master)\b/.test(role) ||
-            /\b(senior|veteran|adulte|pro|elite|master)\b/.test(pole) ||
-            /\b(senior|veteran|adulte|pro|elite|master)\b/.test(categorie);
-
-        if (estSenior) return false;
-
-        const matchRoleJeunes = role === 'jeunes' || role === 'jeune' || role.includes('jeune');
-        const matchPoleJeunes = pole === 'jeunes' || pole === 'jeune' || pole.includes('jeune');
-
-        return matchRoleJeunes || matchPoleJeunes;
-    }
-
-    async function chargerJeunesDepuisFirestore() {
+    async function chargerJoueursPoleJeune() {
         chargementJoueursEnCours = true;
         filtrerJoueurs();
 
@@ -572,50 +564,37 @@
             await authPret;
             const uniques = new Map();
 
-            for (const nomCol of COLLECTIONS_UTILISATEURS) {
+            for (const nomCol of COLLECTIONS_JOUEURS) {
                 try {
-                    const colRef = collection(db, nomCol);
-                    const snaps = await Promise.allSettled([
-                        getDocs(query(colRef, where("role", "==", "jeunes"))),
-                        getDocs(query(colRef, where("pole", "==", "jeunes"))),
-                        getDocs(query(colRef, where("role", "==", "jeune"))),
-                        getDocs(query(colRef, where("pole", "==", "jeune")))
-                    ]);
+                    const snap = await getDocs(
+                        query(collection(db, nomCol), where("pole", "==", "jeune"))
+                    );
 
-                    let trouvesDansCol = 0;
+                    snap.forEach(docSnap => {
+                        const data = docSnap.data() || {};
+                        if (normaliserTexte(data.pole) !== "jeune") return;
 
-                    for (const res of snaps) {
-                        if (res.status !== 'fulfilled') continue;
-                        for (const docSnap of res.value.docs) {
-                            const data = docSnap.data() || {};
-                            if (!estJeuneRoleOuPole(data)) continue;
+                        const nom = `${data.prenom || ''} ${data.nom || ''}`.trim()
+                            || String(data.displayName || data.nomComplet || data.email || '').trim();
+                        if (!nom) return;
 
-                            const nom = `${data.prenom || ''} ${data.nom || ''}`.trim()
-                                || String(data.displayName || data.nomComplet || data.email || '').trim();
-                            if (!nom) continue;
-
-                            const categorie = String(data.categorie || data.groupe || data.niveau || '').trim();
-                            const cle = normaliserTexte(nom);
-                            if (!uniques.has(cle)) {
-                                uniques.set(cle, { nom, categorie });
-                                trouvesDansCol++;
-                            }
+                        const cle = normaliserTexte(nom);
+                        if (!uniques.has(cle)) {
+                            uniques.set(cle, { nom });
                         }
-                    }
+                    });
 
-                    if (trouvesDansCol > 0 && nomCol === "utilisateurs") {
-                        break;
-                    }
+                    if (uniques.size > 0) break;
                 } catch (_) {
-                    // Collection absente ou non autorisée : on passe à la suivante
+                    // Collection absente ou non autorisée : on essaie la suivante
                 }
             }
 
-            joueursJeunesCharges = Array.from(uniques.values())
+            joueursPoleJeune = Array.from(uniques.values())
                 .sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
         } catch (error) {
-            console.error("Erreur chargement jeunes Firestore :", error);
-            joueursJeunesCharges = [];
+            console.error("Erreur chargement joueurs pole:jeune :", error);
+            joueursPoleJeune = [];
         } finally {
             chargementJoueursEnCours = false;
             filtrerJoueurs();
@@ -646,18 +625,18 @@
         if (!container) return;
 
         if (chargementJoueursEnCours) {
-            container.innerHTML = `<div style="font-size:0.75rem; color:var(--text-muted); padding:6px;">Chargement des jeunes joueurs...</div>`;
+            container.innerHTML = `<div class="convoc-empty">Chargement des joueurs jeunes...</div>`;
             majCompteurConvoc();
             return;
         }
 
         const terme = (document.getElementById('filtreJoueurs')?.value || '').trim().toLowerCase();
-        const joueurs = joueursJeunesCharges.filter(j =>
-            !terme || j.nom.toLowerCase().includes(terme) || j.categorie.toLowerCase().includes(terme)
+        const joueurs = joueursPoleJeune.filter(j =>
+            !terme || j.nom.toLowerCase().includes(terme)
         );
 
         if (!joueurs.length) {
-            container.innerHTML = `<div style="font-size:0.75rem; color:var(--text-muted); padding:6px;">Aucun jeune joueur trouvé (role/pole "jeunes"). Utilisez l'ajout manuel ci-dessous.</div>`;
+            container.innerHTML = `<div class="convoc-empty">Aucun joueur trouvé avec pole: "jeune". Utilisez l'ajout manuel ci-dessous.</div>`;
             majCompteurConvoc();
             return;
         }
@@ -666,10 +645,9 @@
             const safeNom = j.nom.replace(/"/g, '&quot;');
             const checkedAttr = selectionJoueurs.has(j.nom) ? 'checked' : '';
             return `
-                <label class="convoc-item">
+                <label class="convoc-item" title="${safeNom}">
                     <input type="checkbox" value="${safeNom}" ${checkedAttr} onchange="toggleJoueurSelection(this)">
                     <span>${j.nom}</span>
-                    ${j.categorie ? `<span class="convoc-meta">${j.categorie}</span>` : ''}
                 </label>
             `;
         }).join('');
@@ -770,12 +748,13 @@
         const dateParam = params.get('date');
         document.getElementById('entDate').value = dateParam || new Date().toISOString().split('T')[0];
 
-        chargerJeunesDepuisFirestore();
+        chargerJoueursPoleJeune();
     });
 </script>
 
 </body>
 </html>
+
 
 
 
