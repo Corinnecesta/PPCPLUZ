@@ -497,6 +497,7 @@
     const COLLECTION_JEUNES_ENTRAINEMENTS = "jeunes_entrainements";
     const COLLECTION_JEUNES_NOTIFS = "jeunes_notifications_log";
     const COLLECTIONS_JOUEURS = ["utilisateurs", "joueurs", "users", "membres"];
+    const VALEURS_POLE_JEUNES = ["jeune", "jeunes"];
 
     /* ----- Thème clair / sombre ----- */
     const htmlElement = document.documentElement;
@@ -551,7 +552,7 @@
         return userName || userEmail || "entraineurjeunes";
     }
 
-    /* ----- Chargement strict des joueurs pole: "jeune" depuis Firestore ----- */
+    /* ----- Chargement strict des joueurs pole: "jeune" ou "jeunes" ----- */
     const selectionJoueurs = new Set();
     let joueursPoleJeune = [];
     let chargementJoueursEnCours = false;
@@ -567,12 +568,16 @@
             for (const nomCol of COLLECTIONS_JOUEURS) {
                 try {
                     const snap = await getDocs(
-                        query(collection(db, nomCol), where("pole", "==", "jeune"))
+                        query(collection(db, nomCol), where("pole", "in", VALEURS_POLE_JEUNES))
                     );
 
                     snap.forEach(docSnap => {
                         const data = docSnap.data() || {};
-                        if (normaliserTexte(data.pole) !== "jeune") return;
+                        const poleNorm = normaliserTexte(data.pole);
+                        const roleNorm = normaliserTexte(data.role);
+
+                        if (!VALEURS_POLE_JEUNES.includes(poleNorm)) return;
+                        if (/senior|veteran|adulte|pro|elite|master/.test(`${poleNorm} ${roleNorm}`)) return;
 
                         const nom = `${data.prenom || ''} ${data.nom || ''}`.trim()
                             || String(data.displayName || data.nomComplet || data.email || '').trim();
@@ -593,7 +598,7 @@
             joueursPoleJeune = Array.from(uniques.values())
                 .sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
         } catch (error) {
-            console.error("Erreur chargement joueurs pole:jeune :", error);
+            console.error("Erreur chargement joueurs pole jeune/jeunes :", error);
             joueursPoleJeune = [];
         } finally {
             chargementJoueursEnCours = false;
@@ -636,7 +641,7 @@
         );
 
         if (!joueurs.length) {
-            container.innerHTML = `<div class="convoc-empty">Aucun joueur trouvé avec pole: "jeune". Utilisez l'ajout manuel ci-dessous.</div>`;
+            container.innerHTML = `<div class="convoc-empty">Aucun joueur trouvé avec pole: "jeune" ou "jeunes". Utilisez l'ajout manuel ci-dessous.</div>`;
             majCompteurConvoc();
             return;
         }
@@ -754,6 +759,7 @@
 
 </body>
 </html>
+
 
 
 
