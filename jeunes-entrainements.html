@@ -184,7 +184,7 @@
         }
         .program-btn:active { transform: scale(0.98); opacity: 0.92; }
 
-        .btn-toggle-form {
+        .btn-quick-add {
             background: var(--accent-blue);
             border: none;
             color: #ffffff;
@@ -192,7 +192,7 @@
             border-radius: 14px;
             font-size: 0.86rem;
             font-weight: 700;
-            cursor: default;
+            cursor: pointer;
             width: 100%;
             text-align: center;
             display: flex;
@@ -201,7 +201,89 @@
             gap: 8px;
             margin-bottom: 12px;
             box-shadow: var(--card-shadow);
-            opacity: 0.88;
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+        .btn-quick-add:active { transform: scale(0.98); opacity: 0.92; }
+
+        /* Modale de création d'entraînement */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.72);
+            z-index: 60;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-backdrop.open { display: flex; }
+
+        .modal-card {
+            width: 100%;
+            max-width: 398px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: var(--surface-bg);
+            border: 1px solid var(--surface-border);
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .form-group { margin-bottom: 10px; }
+        .form-label {
+            display: block;
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+        .form-control {
+            width: 100%;
+            padding: 9px 11px;
+            border-radius: 10px;
+            border: 1px solid var(--surface-border);
+            background: var(--app-bg);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.84rem;
+        }
+        .form-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .form-check {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            margin: 10px 0 14px;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .btn-secondary {
+            flex: 1;
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid var(--surface-border);
+            background: var(--app-bg);
+            color: var(--text-main);
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-primary {
+            flex: 1.4;
+            padding: 10px;
+            border-radius: 12px;
+            border: none;
+            background: var(--accent-green);
+            color: #ffffff;
+            font-weight: 700;
+            cursor: pointer;
         }
 
         /* Calendrier */
@@ -553,17 +635,17 @@
             <span class="count-badge" id="sessionsCountBadge">0 session</span>
         </div>
 
-        <!-- Actions réservées aux admins / entraîneurs -->
+        <!-- Actions réservées aux admins / entraîneurs / entraîneurs jeunes -->
         <div id="adminActionSection" style="display: none;">
-            <a href="jeunes-nouveau-entrainement.html" class="program-btn" title="Programmer un entraînement">
-                <svg class="ico"><use href="#i-calendar-plus"/></svg>
-                <span>Programmer un entraînement</span>
-            </a>
-
-            <span class="btn-toggle-form" aria-disabled="true" title="Lien désactivé pour l'instant">
+            <button type="button" class="btn-quick-add" onclick="ouvrirModalNouvelEntrainement()">
                 <svg class="ico"><use href="#i-plus-circle"/></svg>
-                <span>Ajouter un événement / partie</span>
-            </span>
+                <span>Nouvel entraînement (sur cette page)</span>
+            </button>
+
+            <a href="jeunes-nouveau-entrainement.html" class="program-btn" title="Ouvrir le formulaire complet">
+                <svg class="ico"><use href="#i-calendar-plus"/></svg>
+                <span>Formulaire complet</span>
+            </a>
         </div>
 
         <!-- Calendrier -->
@@ -583,7 +665,7 @@
             <div id="matchPreviewContent">Sélectionnez un jour.</div>
         </section>
 
-        <!-- Mentions légales (lien neutralisé pour l'instant) -->
+        <!-- Mentions légales -->
         <footer class="copyright-footer">
             <div>Copyright (c) 2026 Corinne Elissalde — Pôle Performance (PPCPLUZ).</div>
             <div>Tous droits réservés. Reproduction, copie ou diffusion interdites sans autorisation écrite.</div>
@@ -591,6 +673,59 @@
         </footer>
     </main>
 
+</div>
+
+<!-- Modale de création d'un entraînement -->
+<div id="modalNouvelEntrainement" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+        <h2 class="section-title" id="modalTitle" style="margin-bottom: 12px;">Nouvel entraînement Jeunes</h2>
+        <form id="formNouvelEntrainement" onsubmit="soumettreNouvelEntrainement(event)">
+            <div class="form-group">
+                <label class="form-label" for="entType">Type de séance</label>
+                <select id="entType" class="form-control" required>
+                    <option value="technique">Technique</option>
+                    <option value="physique">Physique</option>
+                    <option value="physique-co">Physique collectif</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="entTitre">Titre *</label>
+                <input id="entTitre" type="text" class="form-control" placeholder="Ex : Cesta U15 - Revers" required>
+            </div>
+
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label" for="entDate">Date *</label>
+                    <input id="entDate" type="date" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="entHeure">Heure début</label>
+                    <input id="entHeure" type="time" class="form-control" value="17:30">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="entLieu">Lieu</label>
+                <input id="entLieu" type="text" class="form-control" placeholder="Ex : Jaï Alaï SJDL">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="entDesc">Consignes / Description</label>
+                <textarea id="entDesc" rows="2" class="form-control" placeholder="Objectifs, matériel..."></textarea>
+            </div>
+
+            <label class="form-check">
+                <input id="entNotif" type="checkbox" checked>
+                <span>Envoyer une notification aux jeunes et au staff</span>
+            </label>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="fermerModalNouvelEntrainement()">Annuler</button>
+                <button type="submit" id="btnSubmitEntrainement" class="btn-primary">Enregistrer</button>
+            </div>
+        </form>
+    </div>
 </div>
 
 <script src="joueurs-data.js"></script>
@@ -619,7 +754,6 @@
     window.authCloud = auth;
     window.authPret = authPret;
 
-    // Collections Firestore dédiées aux entraînements et notifications Jeunes
     const COLLECTION_JEUNES_ENTRAINEMENTS = "jeunes_entrainements";
     const COLLECTION_JEUNES_NOTIFS = "jeunes_notifications_log";
 
@@ -629,19 +763,14 @@
         localStorage.setItem('cesta_jeunes_last_seen_entrainements', maintenant);
 
         if ('clearAppBadge' in navigator) {
-            try {
-                await navigator.clearAppBadge();
-            } catch (e) {
-                console.error("Erreur effacement badge :", e);
-            }
+            try { await navigator.clearAppBadge(); } catch (e) { console.error(e); }
         }
 
         try {
             const req = indexedDB.open('BadgeStore', 1);
             req.onupgradeneeded = () => req.result.createObjectStore('badge');
             req.onsuccess = () => {
-                const badgeDb = req.result;
-                const tx = badgeDb.transaction('badge', 'readwrite');
+                const tx = req.result.transaction('badge', 'readwrite');
                 tx.objectStore('badge').put(0, 'count');
             };
         } catch (e) {}
@@ -686,7 +815,7 @@
 
     function estAdminOuEntraineur() {
         const roleNorm = normaliserRole(localStorage.getItem('cesta_user_role'));
-        return ['admin', 'administrateur', 'entraineur', 'entraineurplus'].includes(roleNorm);
+        return ['admin', 'administrateur', 'entraineur', 'entraineurplus', 'entraineurjeunes'].includes(roleNorm);
     }
 
     function estEntrainementPhysiqueOuTechnique(event) {
@@ -700,6 +829,86 @@
             adminSection.style.display = estAdminOuEntraineur() ? 'block' : 'none';
         }
     }
+
+    window.ouvrirModalNouvelEntrainement = function() {
+        if (!estAdminOuEntraineur()) {
+            alert("Action réservée aux entraîneurs jeunes et au staff.");
+            return;
+        }
+        const dateInput = document.getElementById('entDate');
+        if (dateInput && !dateInput.value) {
+            dateInput.value = selectedDateStr || new Date().toISOString().split('T')[0];
+        }
+        document.getElementById('modalNouvelEntrainement').classList.add('open');
+    };
+
+    window.fermerModalNouvelEntrainement = function() {
+        document.getElementById('modalNouvelEntrainement').classList.remove('open');
+    };
+
+    window.soumettreNouvelEntrainement = async function(event) {
+        event.preventDefault();
+        if (!estAdminOuEntraineur()) {
+            alert("Action réservée aux entraîneurs jeunes et au staff.");
+            return;
+        }
+
+        const type = document.getElementById('entType').value;
+        const titre = document.getElementById('entTitre').value.trim();
+        const startDate = document.getElementById('entDate').value;
+        const heureDebut = document.getElementById('entHeure').value.trim();
+        const lieu = document.getElementById('entLieu').value.trim();
+        const description = document.getElementById('entDesc').value.trim();
+        const envoyerNotif = document.getElementById('entNotif').checked;
+
+        if (!titre || !startDate) return;
+
+        const submitBtn = document.getElementById('btnSubmitEntrainement');
+        submitBtn.disabled = true;
+
+        try {
+            await authPret;
+            const user = auth.currentUser;
+            const payload = {
+                type,
+                titre,
+                startDate,
+                endDate: startDate,
+                heureDebut,
+                lieu,
+                description,
+                pole: "jeunes",
+                annule: false,
+                convoques: [],
+                creePar: getNomUtilisateurActuel() || user?.email || "entraineurjeunes",
+                creeLe: new Date().toISOString()
+            };
+
+            await addDoc(collection(db, COLLECTION_JEUNES_ENTRAINEMENTS), payload);
+
+            if (envoyerNotif) {
+                const details = [heureDebut, lieu].filter(Boolean).join(" • ");
+                await envoyerNotificationEntrainement(
+                    `Nouvel entraînement : ${titre}`,
+                    `Le ${startDate}${details ? ` (${details})` : ""}`
+                );
+            }
+
+            selectedDateStr = startDate;
+            const [y, m] = startDate.split('-').map(Number);
+            currentDate = new Date(y, m - 1, 1);
+
+            document.getElementById('formNouvelEntrainement').reset();
+            fermerModalNouvelEntrainement();
+            await chargerCalendrierFirebase();
+            alert("Entraînement enregistré !");
+        } catch (error) {
+            console.error("Erreur création entraînement :", error);
+            alert("Erreur lors de l'enregistrement : " + error.message);
+        } finally {
+            submitBtn.disabled = false;
+        }
+    };
 
     document.addEventListener("DOMContentLoaded", () => {
         effacerBadgeEntrainements();
@@ -744,9 +953,7 @@
                 (j.email && userName && j.email.toLowerCase() === userName.toLowerCase()) ||
                 (userName && `${j.prenom} ${j.nom}`.toLowerCase() === userName.toLowerCase())
             );
-            if (jTrouve) {
-                nomFinal = `${jTrouve.prenom} ${jTrouve.nom}`;
-            }
+            if (jTrouve) nomFinal = `${jTrouve.prenom} ${jTrouve.nom}`;
         }
         return nomFinal;
     }
@@ -779,14 +986,10 @@
 
     window.modifierMotifAnnulation = async function(entrainementId, motifActuel = "") {
         if (!estAdminOuEntraineur()) {
-            alert("Action réservée à l'administrateur, aux entraîneurs et aux entraîneurs+.");
+            alert("Action réservée à l'administrateur, aux entraîneurs, entraîneurs+ et entraîneurs jeunes.");
             return;
         }
-
-        if (!entrainementId) {
-            alert("Erreur : ID de l'entraînement manquant.");
-            return;
-        }
+        if (!entrainementId) return;
 
         const eventCible = calendrierCloudEvents.find(e => e.id === entrainementId);
         if (eventCible && !estEntrainementPhysiqueOuTechnique(eventCible)) {
@@ -794,40 +997,30 @@
             return;
         }
 
-        const nouveauMotif = prompt(
-            "Modifier la raison de l'annulation (ex: météo, blessure, manque de présents...) :",
-            motifActuel || ""
-        );
+        const nouveauMotif = prompt("Modifier la raison de l'annulation :", motifActuel || "");
         if (nouveauMotif === null) return;
 
         try {
             const docRef = doc(db, COLLECTION_JEUNES_ENTRAINEMENTS, entrainementId);
             const motifNettoye = nouveauMotif.trim();
-
             await authPret;
             await updateDoc(docRef, {
                 annule: true,
                 motifAnnulation: motifNettoye ? motifNettoye : deleteField()
             });
-
             alert("Raison de l'annulation mise à jour.");
             await chargerCalendrierFirebase();
         } catch (error) {
-            console.error("Erreur lors de la modification du motif :", error);
             alert("Erreur lors de l'enregistrement : " + error.message);
         }
     };
 
     window.basculerAnnulationEntrainement = async function(entrainementId, annuleActuel) {
         if (!estAdminOuEntraineur()) {
-            alert("Action réservée à l'administrateur, aux entraîneurs et aux entraîneurs+.");
+            alert("Action réservée à l'administrateur, aux entraîneurs, entraîneurs+ et entraîneurs jeunes.");
             return;
         }
-
-        if (!entrainementId) {
-            alert("Erreur : ID de l'entraînement manquant.");
-            return;
-        }
+        if (!entrainementId) return;
 
         const eventCible = calendrierCloudEvents.find(e => e.id === entrainementId);
         if (eventCible && !estEntrainementPhysiqueOuTechnique(eventCible)) {
@@ -841,122 +1034,76 @@
 
         try {
             const docRef = doc(db, COLLECTION_JEUNES_ENTRAINEMENTS, entrainementId);
-
             if (!annuleActuel) {
-                const motifSaisi = prompt(
-                    "Raison de l'annulation (optionnel — ex: météo, blessure, manque de présents) :",
-                    ""
-                );
+                const motifSaisi = prompt("Raison de l'annulation (optionnel) :", "");
                 if (motifSaisi === null) return;
-
                 const motifNettoye = motifSaisi.trim();
-                const payload = {
-                    annule: true,
-                    annuleLe: new Date().toISOString()
-                };
-                if (motifNettoye) {
-                    payload.motifAnnulation = motifNettoye;
-                } else {
-                    payload.motifAnnulation = deleteField();
-                }
+                const payload = { annule: true, annuleLe: new Date().toISOString() };
+                payload.motifAnnulation = motifNettoye ? motifNettoye : deleteField();
 
                 await authPret;
                 await updateDoc(docRef, payload);
-
-                const motifPourNotif = motifNettoye ? ` — Motif : ${motifNettoye}` : "";
                 await envoyerNotificationEntrainement(
                     `Entraînement annulé : ${titreEvt}`,
-                    `Prévu le ${dateEvt}${lieuEvt}${motifPourNotif}`
+                    `Prévu le ${dateEvt}${lieuEvt}${motifNettoye ? ` — Motif : ${motifNettoye}` : ""}`
                 );
-
-                alert("L'entraînement a été marqué comme ANNULÉ et la notification a été envoyée.");
+                alert("L'entraînement a été marqué comme ANNULÉ.");
             } else {
-                const confirmer = confirm("Voulez-vous rétablir cet entraînement ?");
-                if (!confirmer) return;
-
+                if (!confirm("Voulez-vous rétablir cet entraînement ?")) return;
                 await authPret;
                 await updateDoc(docRef, {
                     annule: false,
                     motifAnnulation: deleteField(),
                     annuleLe: deleteField()
                 });
-
-                await envoyerNotificationEntrainement(
-                    `Entraînement rétabli : ${titreEvt}`,
-                    `Prévu le ${dateEvt}${lieuEvt}`
-                );
-
-                alert("L'entraînement a été rétabli et la notification a été envoyée.");
+                await envoyerNotificationEntrainement(`Entraînement rétabli : ${titreEvt}`, `Prévu le ${dateEvt}${lieuEvt}`);
+                alert("L'entraînement a été rétabli.");
             }
-
             await chargerCalendrierFirebase();
         } catch (error) {
-            console.error("Erreur lors de la mise à jour de l'annulation :", error);
-            alert("Erreur lors de l'enregistrement : " + error.message);
+            alert("Erreur lors de la mise à jour : " + error.message);
         }
     };
 
     window.supprimerItemCalendrier = async function(itemId) {
         if (!estAdminOuEntraineur()) {
-            alert("Action réservée à l'administrateur, aux entraîneurs et aux entraîneurs+.");
+            alert("Action réservée à l'administrateur, aux entraîneurs, entraîneurs+ et entraîneurs jeunes.");
             return;
         }
-
         const ev = calendrierCloudEvents.find(e => e.id === itemId);
         const titreEvt = ev?.titre || ev?.title || "cet élément";
         const isInfo = ev ? getTypeOfEvent(ev) === 'info' : false;
-        const labelType = isInfo ? "cet événement" : "cet entraînement";
-
-        const confirme = confirm(`Voulez-vous vraiment supprimer définitivement ${labelType} (« ${titreEvt} ») ?`);
-        if (!confirme) return;
+        if (!confirm(`Supprimer définitivement « ${titreEvt} » ?`)) return;
 
         try {
             await authPret;
             await deleteDoc(doc(db, COLLECTION_JEUNES_ENTRAINEMENTS, itemId));
-
             const dateEvt = String(ev?.startDate || ev?.date || selectedDateStr || "").substring(0, 10);
             await envoyerNotificationEntrainement(
                 `${isInfo ? "Événement supprimé" : "Entraînement supprimé"} : ${titreEvt}`,
                 dateEvt ? `Prévu le ${dateEvt}` : "Supprimé du calendrier"
             );
-
-            alert("Suppression effectuée avec succès.");
+            alert("Suppression effectuée.");
             await chargerCalendrierFirebase();
         } catch (error) {
-            console.error("Erreur lors de la suppression :", error);
             alert("Erreur lors de la suppression : " + error.message);
         }
     };
 
     window.repondreEntrainement = async function(entrainementId, statutChoisi) {
         let nomFinal = getNomUtilisateurActuel();
-
-        if (!nomFinal || nomFinal === "Membre" || nomFinal === "") {
-            nomFinal = prompt("Veuillez entrer votre Prénom et Nom pour enregistrer votre réponse :");
-            if (!nomFinal || nomFinal.trim() === "") {
-                alert("Action annulée : nom requis.");
-                return;
-            }
+        if (!nomFinal || nomFinal === "Membre") {
+            nomFinal = prompt("Veuillez entrer votre Prénom et Nom :");
+            if (!nomFinal || !nomFinal.trim()) return;
             nomFinal = nomFinal.trim();
-        }
-
-        if (!entrainementId) {
-            alert("Erreur : ID de l'événement manquant.");
-            return;
         }
 
         let motifAbsence = "";
         if (statutChoisi === 'absent') {
             while (true) {
-                motifAbsence = prompt("Veuillez indiquer le motif de votre absence (obligatoire) :");
-                if (motifAbsence === null) {
-                    return;
-                }
-                if (motifAbsence.trim() !== "") {
-                    motifAbsence = motifAbsence.trim();
-                    break;
-                }
-                alert("Le motif est obligatoire pour signaler une absence.");
+                motifAbsence = prompt("Motif de l'absence (obligatoire) :");
+                if (motifAbsence === null) return;
+                if (motifAbsence.trim()) { motifAbsence = motifAbsence.trim(); break; }
             }
         }
 
@@ -964,32 +1111,14 @@
             await authPret;
             const docRef = doc(db, COLLECTION_JEUNES_ENTRAINEMENTS, entrainementId);
             const docSnap = await getDoc(docRef);
-
-            if (!docSnap.exists()) {
-                alert("Entraînement introuvable dans la base de données.");
-                return;
-            }
-
-            const data = docSnap.data();
-            let convoques = data.convoques || [];
-
-            convoques = convoques.filter(c => !estMonNom(c.nom));
-            convoques.push({
-                nom: nomFinal,
-                statut: statutChoisi,
-                motif: motifAbsence
-            });
-
-            await authPret;
-            await updateDoc(docRef, {
-                convoques: convoques
-            });
-
-            alert("Votre réponse a bien été enregistrée !");
+            if (!docSnap.exists()) return;
+            let convoques = (docSnap.data().convoques || []).filter(c => !estMonNom(c.nom));
+            convoques.push({ nom: nomFinal, statut: statutChoisi, motif: motifAbsence });
+            await updateDoc(docRef, { convoques });
+            alert("Réponse enregistrée !");
             chargerCalendrierFirebase();
         } catch (error) {
-            console.error("Erreur lors de la mise à jour de la convocation :", error);
-            alert("Erreur lors de l'enregistrement : " + error.message);
+            alert("Erreur : " + error.message);
         }
     };
 
@@ -997,26 +1126,15 @@
         const rawStart = event.startDate || event.date || "";
         const rawEnd = event.endDate || rawStart;
         if (!rawStart) return false;
-
-        const start = String(rawStart).substring(0, 10);
-        const end = String(rawEnd).substring(0, 10);
-
-        return dateStr >= start && dateStr <= end;
+        return dateStr >= String(rawStart).substring(0, 10) && dateStr <= String(rawEnd).substring(0, 10);
     }
 
     function getTypeOfEvent(event) {
         const typeStr = (event.type || "").toLowerCase();
         const titleStr = (event.titre || event.title || "").toLowerCase();
-
-        if (typeStr === 'info' || typeStr === 'perso' || titleStr.includes('partie') || titleStr.includes('championnat')) {
-            return 'info';
-        }
-        if (typeStr.includes('physique') && (typeStr.includes('co') || typeStr.includes('collectif'))) {
-            return 'physique-co';
-        }
-        if (typeStr.includes('physique') || titleStr.includes('physique') || titleStr.includes('muscu')) {
-            return 'physique';
-        }
+        if (typeStr === 'info' || typeStr === 'perso' || titleStr.includes('partie') || titleStr.includes('championnat')) return 'info';
+        if (typeStr.includes('physique') && (typeStr.includes('co') || typeStr.includes('collectif'))) return 'physique-co';
+        if (typeStr.includes('physique') || titleStr.includes('physique') || titleStr.includes('muscu')) return 'physique';
         return 'technique';
     }
 
@@ -1029,18 +1147,13 @@
         const firstDayIndex = (new Date(year, month, 1).getDay() + 6) % 7;
         const totalDays = new Date(year, month + 1, 0).getDate();
         const grid = document.getElementById('calendarGrid');
-        grid.innerHTML = `
-            <div class="calendar-day-name">Lun</div><div class="calendar-day-name">Mar</div><div class="calendar-day-name">Mer</div><div class="calendar-day-name">Jeu</div><div class="calendar-day-name">Ven</div><div class="calendar-day-name">Sam</div><div class="calendar-day-name">Dim</div>
-        `;
+        grid.innerHTML = `<div class="calendar-day-name">Lun</div><div class="calendar-day-name">Mar</div><div class="calendar-day-name">Mer</div><div class="calendar-day-name">Jeu</div><div class="calendar-day-name">Ven</div><div class="calendar-day-name">Sam</div><div class="calendar-day-name">Dim</div>`;
 
-        for (let i = 0; i < firstDayIndex; i++) {
-            grid.innerHTML += `<div class="calendar-day empty"></div>`;
-        }
+        for (let i = 0; i < firstDayIndex; i++) grid.innerHTML += `<div class="calendar-day empty"></div>`;
 
         for (let day = 1; day <= totalDays; day++) {
             const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
             const matchingEvents = calendrierCloudEvents.filter(e => estDansLaPlage(dateStr, e));
-
             let matchClass = '';
             let dotsHtml = '';
 
@@ -1048,34 +1161,19 @@
                 const hasInfo = matchingEvents.some(e => getTypeOfEvent(e) === 'info');
                 const hasPhysique = matchingEvents.some(e => getTypeOfEvent(e).includes('physique'));
                 const hasTechnique = matchingEvents.some(e => getTypeOfEvent(e).includes('technique'));
-
                 if (hasInfo) matchClass = 'has-info';
                 else if (hasPhysique) matchClass = 'has-physique';
                 else if (hasTechnique) matchClass = 'has-technique';
 
-                dotsHtml = `<div class="event-dots-container">`;
-                matchingEvents.forEach(ev => {
+                dotsHtml = `<div class="event-dots-container">` + matchingEvents.map(ev => {
                     const t = getTypeOfEvent(ev);
-                    let dotClass = 'technique';
-                    if (t === 'info') dotClass = 'info';
-                    else if (t.includes('physique')) dotClass = 'physique';
-
-                    dotsHtml += `<div class="multi-dot ${dotClass}"></div>`;
-                });
-                dotsHtml += `</div>`;
-
-                if (matchingEvents.length > 2) {
-                    dotsHtml += `<span class="event-count-badge">${matchingEvents.length}</span>`;
-                }
+                    return `<div class="multi-dot ${t === 'info' ? 'info' : (t.includes('physique') ? 'physique' : 'technique')}"></div>`;
+                }).join('') + `</div>`;
+                if (matchingEvents.length > 2) dotsHtml += `<span class="event-count-badge">${matchingEvents.length}</span>`;
             }
 
             if (dateStr === selectedDateStr) matchClass += ' selected';
-
-            grid.innerHTML += `
-                <div class="calendar-day ${matchClass}" onclick="selectCalendarDate('${dateStr}')">
-                    ${day} ${dotsHtml}
-                </div>
-            `;
+            grid.innerHTML += `<div class="calendar-day ${matchClass}" onclick="selectCalendarDate('${dateStr}')">${day} ${dotsHtml}</div>`;
         }
     }
 
@@ -1087,171 +1185,80 @@
     window.selectCalendarDate = function(dateStr) {
         selectedDateStr = dateStr;
         const parts = dateStr.split('-');
-
-        const matchingEvents = calendrierCloudEvents.filter(e => estDansLaPlage(dateStr, e));
-
-        matchingEvents.sort((a, b) => {
-            const dateA = a.startDate || a.date || "";
-            const dateB = b.startDate || b.date || "";
-            if (dateA !== dateB) {
-                return dateB.localeCompare(dateA);
-            }
-            const heureA = a.heureDebut || "00:00";
-            const heureB = b.heureDebut || "00:00";
-            return heureB.localeCompare(heureA);
-        });
+        const matchingEvents = calendrierCloudEvents
+            .filter(e => estDansLaPlage(dateStr, e))
+            .sort((a, b) => (b.heureDebut || "00:00").localeCompare(a.heureDebut || "00:00"));
 
         document.getElementById('selectedDateTitle').innerText = `Sessions du ${parts[2]}/${parts[1]}/${parts[0]}`;
-
         renderCalendar();
 
         const previewBox = document.getElementById('matchPreviewBox');
         const previewContent = document.getElementById('matchPreviewContent');
 
-        if (matchingEvents.length > 0) {
-            let htmlText = "";
-            matchingEvents.forEach(ev => {
-                const isInfo = ev.type === 'info' || getTypeOfEvent(ev) === 'info';
-                const estPhysOuTech = estEntrainementPhysiqueOuTechnique(ev);
-                const titreTexte = ev.titre || ev.title || "";
-                const lieuTxt = ev.lieu ? ` • ${ev.lieu}` : '';
-                const heureTxt = ev.heureDebut ? `${ev.heureDebut}` : '';
-
-                let infoBasTxt = "";
-                if (heureTxt && lieuTxt) {
-                    infoBasTxt = `${heureTxt}${lieuTxt}`;
-                } else {
-                    infoBasTxt = `${heureTxt}${ev.lieu ? ev.lieu : ''}`;
-                }
-
-                const descTxt = ev.description ? `<div style="font-size: 0.78rem; font-weight: 700; color: var(--text-main); margin-top: 4px; margin-bottom: 4px;">${ev.description}</div>` : '';
-
-                let convoquesHtml = "";
-                if (ev.convoques && Array.isArray(ev.convoques) && ev.convoques.length > 0) {
-                    let convoquesNettoyees = [];
-                    let myEntry = null;
-
-                    ev.convoques.forEach(c => {
-                        if (estMonNom(c.nom)) {
-                            if (!myEntry || (c.statut && c.statut !== 'en_attente')) {
-                                myEntry = {
-                                    nom: getNomUtilisateurActuel(),
-                                    statut: c.statut || 'en_attente',
-                                    motif: c.motif || ''
-                                };
-                            }
-                        } else {
-                            if (!convoquesNettoyees.some(existing => existing.nom.toLowerCase() === (c.nom || "").trim().toLowerCase())) {
-                                convoquesNettoyees.push(c);
-                            }
-                        }
-                    });
-
-                    if (myEntry) {
-                        convoquesNettoyees.unshift(myEntry);
-                    }
-
-                    convoquesHtml += `
-                        <div class="convoques-box">
-                            <div class="convoques-title">Convocations &amp; Statuts</div>
-                    `;
-
-                    convoquesNettoyees.forEach(c => {
-                        const isMe = estMonNom(c.nom);
-                        const statut = c.statut ? c.statut.toLowerCase().trim() : "en_attente";
-                        let statutBadge = "";
-
-                        if (isMe && !isInfo) {
-                            let badgeActuel = `<span class="badge-attente">En attente</span>`;
-                            if (statut === 'present') badgeActuel = `<span class="badge-present">Présent</span>`;
-                            else if (statut === 'absent') {
-                                const motifTxt = c.motif ? ` (${c.motif})` : '';
-                                badgeActuel = `<span class="badge-absent">Absent${motifTxt}</span>`;
-                            }
-
-                            statutBadge = `
-                                <div style="display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: flex-end;">
-                                    ${badgeActuel}
-                                    <button type="button" onclick="repondreEntrainement('${ev.id}', 'present')" style="background: rgba(47,158,91,0.16); border: 1px solid var(--accent-green); color: var(--accent-green); padding: 2px 7px; border-radius: 6px; font-size: 0.65rem; font-weight: 700; cursor: pointer;">Présent</button>
-                                    <button type="button" onclick="repondreEntrainement('${ev.id}', 'absent')" style="background: rgba(239,68,68,0.16); border: 1px solid #ef4444; color: #ef4444; padding: 2px 7px; border-radius: 6px; font-size: 0.65rem; font-weight: 700; cursor: pointer;">Absent</button>
-                                </div>
-                            `;
-                        } else {
-                            statutBadge = `<span class="badge-attente">En attente</span>`;
-                            if (statut === 'present') {
-                                statutBadge = `<span class="badge-present">Présent</span>`;
-                            } else if (statut === 'absent') {
-                                const motifTxt = c.motif ? ` (${c.motif})` : '';
-                                statutBadge = `<span class="badge-absent">Absent${motifTxt}</span>`;
-                            }
-                        }
-
-                        convoquesHtml += `
-                            <div class="convoque-row">
-                                <span>${c.nom || "Joueur"}</span>
-                                <span>${statutBadge}</span>
-                            </div>
-                        `;
-                    });
-                    convoquesHtml += `</div>`;
-                }
-
-                const estAnnule = estPhysOuTech && Boolean(ev.annule);
-                const motifAnnulationTxt = (ev.motifAnnulation || "").trim();
-                const motifEchappe = motifAnnulationTxt.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
-
-                const bannerAnnuleHtml = estAnnule
-                    ? `<div class="cancelled-banner-large">Entraînement annulé${motifAnnulationTxt ? `<span class="cancelled-motif-sub">Motif : ${motifAnnulationTxt}</span>` : ""}</div>`
-                    : "";
-
-                let boutonStaffHtml = "";
-                if (estAdminOuEntraineur()) {
-                    if (estPhysOuTech) {
-                        if (estAnnule) {
-                            boutonStaffHtml += `
-                                <div class="cancelled-actions-row">
-                                    <button type="button" class="btn-edit-reason" onclick="modifierMotifAnnulation('${ev.id}', '${motifEchappe}')">Modifier le motif</button>
-                                    <button type="button" class="btn-cancel-event-inline" onclick="basculerAnnulationEntrainement('${ev.id}', true)">Rétablir</button>
-                                </div>
-                            `;
-                        } else {
-                            boutonStaffHtml += `
-                                <button type="button" class="btn-cancel-event" onclick="basculerAnnulationEntrainement('${ev.id}', false)">Annuler l'entraînement</button>
-                            `;
-                        }
-                    }
-
-                    const libelleSuppr = isInfo ? "Supprimer l'événement" : "Supprimer l'entraînement";
-                    boutonStaffHtml += `
-                        <div class="staff-manage-row">
-                            <button type="button" class="btn-delete-item" onclick="supprimerItemCalendrier('${ev.id}')">${libelleSuppr}</button>
-                        </div>
-                    `;
-                }
-
-                const classesCarte = [
-                    "card-item",
-                    isInfo ? "card-info" : "",
-                    estAnnule ? "card-annule" : ""
-                ].filter(Boolean).join(" ");
-
-                htmlText += `
-                    <div class="${classesCarte}">
-                        ${bannerAnnuleHtml}
-                        <div class="item-title">${isInfo ? 'Événement : ' : ''}${titreTexte}</div>
-                        ${descTxt}
-                        ${infoBasTxt ? `<div class="item-sub">${infoBasTxt}</div>` : ''}
-                        ${convoquesHtml}
-                        ${boutonStaffHtml}
-                    </div>
-                `;
-            });
-            previewContent.innerHTML = htmlText;
-            previewBox.classList.add('active');
-        } else {
+        if (!matchingEvents.length) {
             previewContent.innerHTML = `<div style="font-size: 0.78rem; color: var(--text-muted);">Aucun événement prévu ce jour-là.</div>`;
             previewBox.classList.add('active');
+            return;
         }
+
+        let htmlText = "";
+        matchingEvents.forEach(ev => {
+            const isInfo = ev.type === 'info' || getTypeOfEvent(ev) === 'info';
+            const estPhysOuTech = estEntrainementPhysiqueOuTechnique(ev);
+            const titreTexte = ev.titre || ev.title || "";
+            const infoBasTxt = [ev.heureDebut, ev.lieu].filter(Boolean).join(" • ");
+            const descTxt = ev.description ? `<div style="font-size: 0.78rem; font-weight: 700; color: var(--text-main); margin: 4px 0;">${ev.description}</div>` : '';
+
+            let convoquesHtml = "";
+            if (Array.isArray(ev.convoques) && ev.convoques.length > 0) {
+                convoquesHtml += `<div class="convoques-box"><div class="convoques-title">Convocations &amp; Statuts</div>`;
+                ev.convoques.forEach(c => {
+                    const isMe = estMonNom(c.nom);
+                    const statut = (c.statut || "en_attente").toLowerCase().trim();
+                    let badge = `<span class="badge-attente">En attente</span>`;
+                    if (statut === 'present') badge = `<span class="badge-present">Présent</span>`;
+                    else if (statut === 'absent') badge = `<span class="badge-absent">Absent${c.motif ? ` (${c.motif})` : ''}</span>`;
+
+                    const actions = (isMe && !isInfo)
+                        ? `${badge} <button type="button" onclick="repondreEntrainement('${ev.id}', 'present')">Présent</button> <button type="button" onclick="repondreEntrainement('${ev.id}', 'absent')">Absent</button>`
+                        : badge;
+
+                    convoquesHtml += `<div class="convoque-row"><span>${c.nom || "Joueur"}</span><span>${actions}</span></div>`;
+                });
+                convoquesHtml += `</div>`;
+            }
+
+            const estAnnule = estPhysOuTech && Boolean(ev.annule);
+            const motifAnnulationTxt = (ev.motifAnnulation || "").trim();
+            const motifEchappe = motifAnnulationTxt.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+            const bannerAnnuleHtml = estAnnule
+                ? `<div class="cancelled-banner-large">Entraînement annulé${motifAnnulationTxt ? `<span class="cancelled-motif-sub">Motif : ${motifAnnulationTxt}</span>` : ""}</div>`
+                : "";
+
+            let boutonStaffHtml = "";
+            if (estAdminOuEntraineur()) {
+                if (estPhysOuTech) {
+                    boutonStaffHtml += estAnnule
+                        ? `<div class="cancelled-actions-row"><button type="button" class="btn-edit-reason" onclick="modifierMotifAnnulation('${ev.id}', '${motifEchappe}')">Modifier le motif</button><button type="button" class="btn-cancel-event-inline" onclick="basculerAnnulationEntrainement('${ev.id}', true)">Rétablir</button></div>`
+                        : `<button type="button" class="btn-cancel-event" onclick="basculerAnnulationEntrainement('${ev.id}', false)">Annuler l'entraînement</button>`;
+                }
+                boutonStaffHtml += `<div class="staff-manage-row"><button type="button" class="btn-delete-item" onclick="supprimerItemCalendrier('${ev.id}')">${isInfo ? "Supprimer l'événement" : "Supprimer l'entraînement"}</button></div>`;
+            }
+
+            htmlText += `
+                <div class="card-item ${isInfo ? 'card-info' : ''} ${estAnnule ? 'card-annule' : ''}">
+                    ${bannerAnnuleHtml}
+                    <div class="item-title">${isInfo ? 'Événement : ' : ''}${titreTexte}</div>
+                    ${descTxt}
+                    ${infoBasTxt ? `<div class="item-sub">${infoBasTxt}</div>` : ''}
+                    ${convoquesHtml}
+                    ${boutonStaffHtml}
+                </div>
+            `;
+        });
+
+        previewContent.innerHTML = htmlText;
+        previewBox.classList.add('active');
     };
 
     chargerCalendrierFirebase();
@@ -1259,4 +1266,3 @@
 
 </body>
 </html>
-
