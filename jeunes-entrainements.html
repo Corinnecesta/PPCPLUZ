@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Pôle Performance Jeunes - Nouvel entraînement</title>
+    <title>Pôle Performance Jeunes - Entraînements</title>
 
+    <!-- Configuration PWA (Progressive Web App) -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0b2e46">
     <meta name="mobile-web-app-capable" content="yes">
@@ -13,6 +14,7 @@
     <meta name="apple-mobile-web-app-title" content="Pôle Performance Jeunes">
     <link rel="apple-touch-icon" href="pole.png">
 
+    <!-- Police Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -22,6 +24,7 @@
             --bg-outer: #eef2f6;
             --app-bg: #ffffff;
             --navy: #0b2e46;
+            --navy-deep: #071d2e;
             --text-main: #0f172a;
             --text-muted: #64748b;
             --surface-bg: #ffffff;
@@ -92,7 +95,9 @@
         }
 
         .brand-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
         .logo-img { height: 40px; width: auto; object-fit: contain; flex-shrink: 0; }
+
         .brand-title { font-size: 0.98rem; font-weight: 800; line-height: 1.15; }
         .brand-subtitle { font-size: 0.74rem; font-weight: 600; color: #93c5fd; line-height: 1.2; }
 
@@ -115,6 +120,11 @@
         }
         .icon-btn:active { background: rgba(255, 255, 255, 0.22); }
 
+        .icon-btn.disabled-link {
+            opacity: 0.65;
+            cursor: default;
+        }
+
         /* ===== Contenu ===== */
         .content-body {
             padding: 16px 16px 8px;
@@ -124,6 +134,13 @@
             flex: 1;
         }
 
+        .page-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
         .section-title {
             font-size: 1rem;
             font-weight: 800;
@@ -131,212 +148,346 @@
             margin: 0;
         }
 
-        .form-card {
+        .count-badge {
+            background: rgba(47, 158, 91, 0.14);
+            color: var(--accent-green);
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+        [data-theme="dark"] .count-badge {
+            background: rgba(52, 211, 153, 0.16);
+            color: #34d399;
+        }
+
+        /* Boutons d'action staff */
+        .program-btn {
+            background: var(--accent-green);
+            border: none;
+            color: #ffffff;
+            padding: 11px 14px;
+            border-radius: 14px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            margin-bottom: 10px;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+        .program-btn:active { transform: scale(0.98); opacity: 0.92; }
+
+        .btn-toggle-form {
+            background: var(--accent-blue);
+            border: none;
+            color: #ffffff;
+            padding: 11px 14px;
+            border-radius: 14px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            cursor: default;
+            width: 100%;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            box-shadow: var(--card-shadow);
+            opacity: 0.88;
+        }
+
+        /* Calendrier */
+        .calendar-container {
             background: var(--surface-bg);
             border: 1px solid var(--surface-border);
             border-radius: 14px;
             padding: 14px;
             box-shadow: var(--card-shadow);
+        }
+
+        .calendar-header {
             display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .form-group {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
-
-        .form-label {
-            font-size: 0.78rem;
-            font-weight: 700;
-            color: var(--text-muted);
-        }
-
-        .form-control {
-            width: 100%;
-            padding: 10px 12px;
-            border-radius: 10px;
-            border: 1px solid var(--surface-border);
-            background: var(--app-bg);
-            color: var(--text-main);
-            font-family: inherit;
-            font-size: 0.85rem;
-        }
-        .form-control:focus {
-            outline: none;
-            border-color: var(--accent-blue);
-        }
-
-        .form-row-2 {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-
-        /* Sélecteur Technique / Physique */
-        .type-selector {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-        }
-
-        .type-option {
-            position: relative;
-            cursor: pointer;
-        }
-        .type-option input {
-            position: absolute;
-            opacity: 0;
-            pointer-events: none;
-        }
-        .type-pill {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 11px 10px;
-            border-radius: 12px;
-            border: 1.5px solid var(--surface-border);
-            background: var(--app-bg);
-            font-size: 0.85rem;
-            font-weight: 800;
-            color: var(--text-main);
-            transition: all 0.16s ease;
-        }
-        .type-dot {
-            width: 9px;
-            height: 9px;
-            border-radius: 50%;
-            flex-shrink: 0;
-        }
-        .type-dot.technique { background: #eab308; }
-        .type-dot.physique { background: #a855f7; }
-
-        .type-option input[value="technique"]:checked + .type-pill {
-            border-color: #eab308;
-            background: rgba(234, 179, 8, 0.18);
-        }
-        .type-option input[value="physique"]:checked + .type-pill {
-            border-color: #a855f7;
-            background: rgba(168, 85, 247, 0.18);
-        }
-
-        /* Convocation des jeunes joueurs (2 colonnes) */
-        .convoc-header {
-            display: flex;
-            align-items: center;
             justify-content: space-between;
-            gap: 8px;
-        }
-        .convoc-badge {
-            background: rgba(46, 109, 180, 0.16);
-            color: var(--accent-blue);
-            font-size: 0.72rem;
+            align-items: center;
+            margin-bottom: 12px;
             font-weight: 800;
-            padding: 3px 9px;
-            border-radius: 999px;
-        }
-        [data-theme="dark"] .convoc-badge { color: #93c5fd; }
-
-        .convoc-toolbar {
-            display: flex;
-            gap: 6px;
-        }
-        .btn-mini {
-            padding: 5px 9px;
-            border-radius: 8px;
-            border: 1px solid var(--surface-border);
-            background: var(--app-bg);
             color: var(--text-main);
-            font-size: 0.72rem;
-            font-weight: 700;
-            cursor: pointer;
+            font-size: 0.92rem;
         }
 
-        .convoc-list {
+        .cal-nav-btn {
+            background: var(--app-bg);
             border: 1px solid var(--surface-border);
+            color: var(--text-main);
+            padding: 6px 12px;
             border-radius: 10px;
-            background: var(--app-bg);
-            padding: 8px;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 6px;
-        }
-
-        .convoc-item {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            font-size: 0.79rem;
-            font-weight: 600;
-            padding: 6px 8px;
-            border-radius: 8px;
-            border: 1px solid var(--surface-border);
-            background: var(--surface-bg);
             cursor: pointer;
-            min-width: 0;
-        }
-        .convoc-item:hover {
-            border-color: var(--accent-blue);
-        }
-        .convoc-item span {
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .convoc-empty {
-            grid-column: 1 / -1;
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            padding: 4px;
-        }
-
-        .form-check {
-            display: flex;
-            align-items: center;
-            gap: 8px;
+            font-weight: 700;
             font-size: 0.8rem;
-            font-weight: 600;
-            cursor: pointer;
+            transition: border-color 0.2s ease;
         }
+        .cal-nav-btn:hover { border-color: var(--accent-blue); }
 
-        .actions-row {
-            display: flex;
-            gap: 10px;
-            margin-top: 4px;
-        }
-
-        .btn-cancel {
-            flex: 1;
-            padding: 12px;
-            border-radius: 14px;
-            border: 1px solid var(--surface-border);
-            background: var(--surface-bg);
-            color: var(--text-main);
-            font-size: 0.86rem;
-            font-weight: 700;
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
             text-align: center;
-            text-decoration: none;
-            cursor: pointer;
         }
 
-        .btn-submit {
-            flex: 1.5;
-            padding: 12px;
+        .calendar-day-name {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            font-weight: 700;
+            padding-bottom: 4px;
+        }
+
+        .calendar-day {
+            background: var(--app-bg);
+            border: 1px solid var(--surface-border);
+            border-radius: 8px;
+            padding: 6px 2px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+            min-height: 38px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            transition: all 0.18s ease;
+        }
+        .calendar-day:hover { border-color: var(--accent-blue); }
+        .calendar-day.empty { background: transparent; border: none; cursor: default; }
+
+        .calendar-day.has-technique {
+            border-color: #eab308;
+            background: rgba(234, 179, 8, 0.16);
+            font-weight: 800;
+        }
+        .calendar-day.has-physique-co,
+        .calendar-day.has-physique {
+            border-color: #a855f7;
+            background: rgba(168, 85, 247, 0.16);
+            font-weight: 800;
+        }
+        .calendar-day.has-perso {
+            border-color: #ef4444;
+            background: rgba(239, 68, 68, 0.16);
+            font-weight: 800;
+        }
+        .calendar-day.has-match {
+            border-color: var(--accent-green);
+            background: rgba(47, 158, 91, 0.16);
+            font-weight: 800;
+        }
+        .calendar-day.has-info {
+            border-color: #ef4444;
+            background: rgba(239, 68, 68, 0.14);
+            font-weight: 800;
+        }
+
+        .calendar-day.selected {
+            border: 2px solid var(--accent-blue) !important;
+            box-shadow: 0 0 0 2px rgba(46, 109, 180, 0.25);
+        }
+        [data-theme="dark"] .calendar-day.selected {
+            border: 2px solid #93c5fd !important;
+        }
+
+        .event-dots-container {
+            display: flex;
+            gap: 3px;
+            justify-content: center;
+            align-items: center;
+            margin-top: 3px;
+            flex-wrap: wrap;
+            max-width: 28px;
+        }
+
+        .multi-dot { width: 5px; height: 5px; border-radius: 50%; }
+        .multi-dot.match { background-color: var(--accent-green); }
+        .multi-dot.info { background-color: #ef4444; }
+        .multi-dot.technique { background-color: #eab308; }
+        .multi-dot.physique-co,
+        .multi-dot.physique { background-color: #a855f7; }
+        .multi-dot.perso { background-color: #ef4444; }
+
+        .event-count-badge {
+            font-size: 0.56rem;
+            background: rgba(46, 109, 180, 0.18);
+            color: var(--text-main);
+            padding: 1px 4px;
+            border-radius: 4px;
+            margin-top: 2px;
+            font-weight: 800;
+        }
+
+        /* Aperçu des sessions du jour */
+        .match-preview-box {
+            background: var(--surface-bg);
+            border: 1px solid var(--surface-border);
             border-radius: 14px;
-            border: none;
-            background: var(--accent-green);
+            padding: 14px;
+            box-shadow: var(--card-shadow);
+            display: none;
+        }
+        .match-preview-box.active { display: block; }
+
+        .card-item {
+            background: var(--app-bg);
+            border: 1px solid var(--surface-border);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        .card-item:last-child { margin-bottom: 0; }
+        .card-item.card-info { border-color: #ef4444; }
+        .card-item.card-annule {
+            border-color: #ef4444;
+            background: rgba(239, 68, 68, 0.08);
+        }
+
+        .cancelled-banner-large {
+            background: rgba(220, 38, 38, 0.90);
             color: #ffffff;
-            font-size: 0.86rem;
+            border: 1px solid #fca5a5;
+            border-radius: 8px;
+            padding: 6px 10px;
+            margin-bottom: 8px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            text-align: center;
+            line-height: 1.25;
+        }
+
+        .cancelled-motif-sub {
+            display: block;
+            font-size: 0.68rem;
+            font-weight: 600;
+            text-transform: none;
+            letter-spacing: 0;
+            margin-top: 2px;
+            color: #fee2e2;
+        }
+
+        .cancelled-actions-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn-edit-reason {
+            flex: 1;
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-size: 0.75rem;
             font-weight: 700;
             cursor: pointer;
-            box-shadow: var(--card-shadow);
+            border: 1px solid #eab308;
+            background: rgba(234, 179, 8, 0.16);
+            color: #facc15;
         }
-        .btn-submit:disabled { opacity: 0.6; cursor: wait; }
 
+        .btn-cancel-event {
+            margin-top: 10px;
+            width: 100%;
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid #f87171;
+            background: rgba(239, 68, 68, 0.18);
+            color: #fca5a5;
+        }
+
+        .btn-cancel-event-inline {
+            flex: 1;
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid #34d399;
+            background: rgba(52, 211, 153, 0.18);
+            color: #6ee7b7;
+        }
+
+        .item-title {
+            font-weight: 800;
+            font-size: 0.88rem;
+            color: var(--text-main);
+            margin-bottom: 2px;
+        }
+
+        .item-sub {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .convoques-box {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed var(--surface-border);
+        }
+
+        .convoques-title {
+            font-size: 0.74rem;
+            font-weight: 800;
+            color: var(--accent-blue);
+            margin-bottom: 4px;
+        }
+        [data-theme="dark"] .convoques-title { color: #93c5fd; }
+
+        .convoque-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.72rem;
+            padding: 5px 0;
+            color: var(--text-main);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+        }
+        .convoque-row:last-child { border-bottom: none; }
+
+        .badge-present { color: var(--accent-green); font-weight: 700; }
+        [data-theme="dark"] .badge-present { color: #34d399; }
+        .badge-absent { color: #ef4444; font-weight: 700; }
+        [data-theme="dark"] .badge-absent { color: #fb7185; }
+        .badge-attente { color: var(--text-muted); font-weight: 600; }
+
+        .staff-manage-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .btn-delete-item {
+            flex: 1;
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid #ef4444;
+            background: rgba(239, 68, 68, 0.18);
+            color: #fca5a5;
+        }
+
+        /* Pied de page */
         .copyright-footer {
             margin-top: auto;
             padding: 12px 6px calc(12px + env(safe-area-inset-bottom, 0px));
@@ -345,136 +496,108 @@
             color: var(--text-muted);
             line-height: 1.45;
         }
+        .legal-link-footer {
+            display: inline-block;
+            margin-top: 4px;
+            color: var(--accent-blue);
+            text-decoration: underline;
+            font-weight: 600;
+            cursor: default;
+        }
     </style>
 </head>
 <body>
 
+<!-- Icônes SVG réutilisables -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
-        <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
         <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7M5.5 9.8V20h13V9.8M10 20v-5.5h4V20"/></symbol>
+        <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/></symbol>
         <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
         <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+        <symbol id="i-calendar-plus" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M12 13v6M9 16h6"/></symbol>
+        <symbol id="i-plus-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></symbol>
     </defs>
 </svg>
 
 <div class="mobile-container">
 
+    <!-- En-tête -->
     <header class="top-header">
         <div class="brand-left">
             <img src="logoce.png" alt="Logo Pôle Performance Cesta Punta" class="logo-img" onerror="this.style.display='none'">
             <div>
                 <div class="brand-title">Pôle Jeunes</div>
-                <div class="brand-subtitle">Nouvel entraînement</div>
+                <div class="brand-subtitle">Cesta Punta • SJDL</div>
             </div>
         </div>
 
         <div class="header-actions">
-            <a class="icon-btn" href="jeunes-entrainements.html" aria-label="Retour aux entraînements" title="Retour aux entraînements">
-                <svg class="ico"><use href="#i-arrow-left"/></svg>
+            <a class="icon-btn" href="jeunes-accueil.html" aria-label="Accueil Jeunes" title="Accueil Jeunes">
+                <svg class="ico"><use href="#i-home"/></svg>
             </a>
             <button class="icon-btn" id="themeToggleBtn" type="button" onclick="toggleTheme()" aria-label="Passer au thème clair" title="Changer de thème">
                 <svg class="ico"><use id="themeIconUse" href="#i-moon"/></svg>
             </button>
-            <a class="icon-btn" href="jeunes-accueil.html" aria-label="Accueil Jeunes" title="Accueil Jeunes">
-                <svg class="ico"><use href="#i-home"/></svg>
-            </a>
+            <span class="icon-btn disabled-link" aria-disabled="true" title="Mon compte (lien désactivé)">
+                <svg class="ico"><use href="#i-user"/></svg>
+            </span>
         </div>
     </header>
 
+    <!-- Contenu -->
     <main class="content-body">
-        <h1 class="section-title">Programmer un entraînement</h1>
 
-        <form id="formNouvelEntrainement" class="form-card" onsubmit="enregistrerEntrainement(event)">
+        <div class="page-header-row">
+            <h1 class="section-title">Entraînements — Pôle Jeunes</h1>
+            <span class="count-badge" id="sessionsCountBadge">0 session</span>
+        </div>
 
-            <!-- Type Technique / Physique -->
-            <div class="form-group">
-                <span class="form-label">Type d'entraînement *</span>
-                <div class="type-selector" role="radiogroup" aria-label="Type d'entraînement">
-                    <label class="type-option">
-                        <input type="radio" name="entType" value="technique" checked>
-                        <span class="type-pill">
-                            <span class="type-dot technique"></span>
-                            <span>Technique</span>
-                        </span>
-                    </label>
-                    <label class="type-option">
-                        <input type="radio" name="entType" value="physique">
-                        <span class="type-pill">
-                            <span class="type-dot physique"></span>
-                            <span>Physique</span>
-                        </span>
-                    </label>
-                </div>
+        <!-- Actions réservées aux admins / entraîneurs -->
+        <div id="adminActionSection" style="display: none;">
+            <a href="jeunes-nouveau-entrainement.html" class="program-btn" title="Programmer un entraînement">
+                <svg class="ico"><use href="#i-calendar-plus"/></svg>
+                <span>Programmer un entraînement</span>
+            </a>
+
+            <span class="btn-toggle-form" aria-disabled="true" title="Lien désactivé pour l'instant">
+                <svg class="ico"><use href="#i-plus-circle"/></svg>
+                <span>Ajouter un événement / partie</span>
+            </span>
+        </div>
+
+        <!-- Calendrier -->
+        <section class="calendar-container" aria-label="Calendrier des entraînements jeunes">
+            <div class="calendar-header">
+                <button type="button" class="cal-nav-btn" onclick="changerMois(-1)">◀</button>
+                <span id="calendarMonthYearTitle">Mois Année</span>
+                <button type="button" class="cal-nav-btn" onclick="changerMois(1)">▶</button>
             </div>
 
-            <div class="form-group">
-                <label class="form-label" for="entTitre">Titre de la séance *</label>
-                <input id="entTitre" type="text" class="form-control" placeholder="Ex : Entraînement Cesta U15" required>
-            </div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+        </section>
 
-            <div class="form-row-2">
-                <div class="form-group">
-                    <label class="form-label" for="entDate">Date *</label>
-                    <input id="entDate" type="date" class="form-control" required>
-                </div>
-                <div class="form-group">
-                    <label class="form-label" for="entHeure">Heure début</label>
-                    <input id="entHeure" type="time" class="form-control" value="17:30">
-                </div>
-            </div>
+        <!-- Sessions du jour -->
+        <section id="matchPreviewBox" class="match-preview-box" aria-label="Détails des sessions jeunes">
+            <h2 class="section-title" id="selectedDateTitle" style="margin-bottom: 10px;">Sessions du jour</h2>
+            <div id="matchPreviewContent">Sélectionnez un jour.</div>
+        </section>
 
-            <div class="form-group">
-                <label class="form-label" for="entLieu">Lieu</label>
-                <input id="entLieu" type="text" class="form-control" placeholder="Ex : Jaï Alaï SJDL">
-            </div>
-
-            <div class="form-group">
-                <label class="form-label" for="entDesc">Consignes / Programme</label>
-                <textarea id="entDesc" rows="3" class="form-control" placeholder="Contenu de la séance, matériel à prévoir..."></textarea>
-            </div>
-
-            <!-- Liste des jeunes joueurs à convoquer -->
-            <div class="form-group">
-                <div class="convoc-header">
-                    <label class="form-label" for="filtreJoueurs">Convoquer les jeunes joueurs</label>
-                    <span class="convoc-badge" id="convocCountBadge">0 sélectionné</span>
-                </div>
-
-                <input id="filtreJoueurs" type="search" class="form-control" placeholder="Filtrer par nom..." oninput="filtrerJoueurs()">
-
-                <div class="convoc-toolbar">
-                    <button type="button" class="btn-mini" onclick="basculerToutJoueurs(true)">Tout cocher</button>
-                    <button type="button" class="btn-mini" onclick="basculerToutJoueurs(false)">Tout décocher</button>
-                </div>
-
-                <div id="listeJoueursConvoc" class="convoc-list"></div>
-
-                <input id="joueursManuels" type="text" class="form-control" placeholder="Ajout manuel (noms séparés par une virgule)" oninput="majCompteurConvoc()">
-            </div>
-
-            <label class="form-check">
-                <input id="entNotif" type="checkbox" checked>
-                <span>Envoyer une notification aux joueurs et au staff</span>
-            </label>
-
-            <div class="actions-row">
-                <a href="jeunes-entrainements.html" class="btn-cancel">Annuler</a>
-                <button type="submit" id="btnSubmit" class="btn-submit">Enregistrer l'entraînement</button>
-            </div>
-        </form>
-
+        <!-- Mentions légales (lien neutralisé pour l'instant) -->
         <footer class="copyright-footer">
             <div>Copyright (c) 2026 Corinne Elissalde — Pôle Performance (PPCPLUZ).</div>
             <div>Tous droits réservés. Reproduction, copie ou diffusion interdites sans autorisation écrite.</div>
+            <div><span class="legal-link-footer" aria-disabled="true">Conditions d'utilisation &amp; Mentions légales</span></div>
         </footer>
     </main>
 
 </div>
 
+<script src="joueurs-data.js"></script>
+
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, collection, addDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getFirestore, collection, getDocs, addDoc, doc, getDoc, updateDoc, deleteDoc, deleteField } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
     const firebaseConfig = {
@@ -493,11 +616,36 @@
     const authPret = new Promise(resolve => {
         const stop = onAuthStateChanged(auth, user => { stop(); resolve(user); });
     });
+    window.authCloud = auth;
+    window.authPret = authPret;
 
+    // Collections Firestore dédiées aux entraînements et notifications Jeunes
     const COLLECTION_JEUNES_ENTRAINEMENTS = "jeunes_entrainements";
     const COLLECTION_JEUNES_NOTIFS = "jeunes_notifications_log";
-    const COLLECTIONS_JOUEURS = ["utilisateurs", "joueurs", "users", "membres"];
-    const VALEURS_POLE_JEUNES = ["jeune", "jeunes"];
+
+    async function effacerBadgeEntrainements() {
+        const maintenant = String(Date.now());
+        localStorage.setItem('dernier_clic_jeunes_entrainements', maintenant);
+        localStorage.setItem('cesta_jeunes_last_seen_entrainements', maintenant);
+
+        if ('clearAppBadge' in navigator) {
+            try {
+                await navigator.clearAppBadge();
+            } catch (e) {
+                console.error("Erreur effacement badge :", e);
+            }
+        }
+
+        try {
+            const req = indexedDB.open('BadgeStore', 1);
+            req.onupgradeneeded = () => req.result.createObjectStore('badge');
+            req.onsuccess = () => {
+                const badgeDb = req.result;
+                const tx = badgeDb.transaction('badge', 'readwrite');
+                tx.objectStore('badge').put(0, 'count');
+            };
+        } catch (e) {}
+    }
 
     /* ----- Thème clair / sombre ----- */
     const htmlElement = document.documentElement;
@@ -526,245 +674,589 @@
         updateButtonIcon(newTheme);
     };
 
-    /* ----- Vérification des droits ----- */
-    function normaliserTexte(val) {
-        return String(val || '')
+    function normaliserRole(role) {
+        return String(role || '')
             .toLowerCase()
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '')
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/\+/g, 'plus')
+            .replace(/[\s_-]+/g, "")
             .trim();
     }
 
-    function normaliserRole(role) {
-        return normaliserTexte(role)
-            .replace(/\+/g, 'plus')
-            .replace(/[\s_-]+/g, '');
+    function estAdminOuEntraineur() {
+        const roleNorm = normaliserRole(localStorage.getItem('cesta_user_role'));
+        return ['admin', 'administrateur', 'entraineur', 'entraineurplus'].includes(roleNorm);
     }
 
-    function estAutoriseCreation() {
-        const roleNorm = normaliserRole(localStorage.getItem('cesta_user_role'));
-        return ['admin', 'administrateur', 'entraineur', 'entraineurplus', 'entraineurjeunes'].includes(roleNorm);
+    function estEntrainementPhysiqueOuTechnique(event) {
+        const typeEvent = getTypeOfEvent(event);
+        return ['physique', 'physique-co', 'technique'].includes(typeEvent);
+    }
+
+    function mettreAJourVisibiliteActionsAdmin() {
+        const adminSection = document.getElementById('adminActionSection');
+        if (adminSection) {
+            adminSection.style.display = estAdminOuEntraineur() ? 'block' : 'none';
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        effacerBadgeEntrainements();
+        mettreAJourVisibiliteActionsAdmin();
+        chargerCalendrierFirebase();
+    });
+
+    let currentDate = new Date();
+    let selectedDateStr = new Date().toISOString().split('T')[0];
+    let calendrierCloudEvents = [];
+
+    async function chargerCalendrierFirebase() {
+        try {
+            await authPret;
+            const entrainementsSnap = await getDocs(collection(db, COLLECTION_JEUNES_ENTRAINEMENTS));
+            calendrierCloudEvents = [];
+            entrainementsSnap.forEach((docSnap) => {
+                calendrierCloudEvents.push({ id: docSnap.id, ...docSnap.data() });
+            });
+
+            const badge = document.getElementById('sessionsCountBadge');
+            if (badge) {
+                const total = calendrierCloudEvents.length;
+                badge.textContent = `${total} ${total > 1 ? 'sessions' : 'session'}`;
+            }
+
+            renderCalendar();
+            selectCalendarDate(selectedDateStr);
+        } catch (error) {
+            console.error("Erreur chargement Firebase :", error);
+        }
     }
 
     function getNomUtilisateurActuel() {
-        const userEmail = (localStorage.getItem('cesta_user_email') || "").trim();
-        const userName = (localStorage.getItem('cesta_username') || localStorage.getItem('cesta_user_name') || "").trim();
-        return userName || userEmail || "entraineurjeunes";
+        let userEmail = (localStorage.getItem('cesta_user_email') || "").trim();
+        let userName = (localStorage.getItem('cesta_username') || localStorage.getItem('cesta_user_name') || "").trim();
+
+        let nomFinal = userName || userEmail;
+        if (typeof joueursData !== 'undefined') {
+            const jTrouve = joueursData.find(j =>
+                (j.email && userEmail && j.email.toLowerCase() === userEmail.toLowerCase()) ||
+                (j.email && userName && j.email.toLowerCase() === userName.toLowerCase()) ||
+                (userName && `${j.prenom} ${j.nom}`.toLowerCase() === userName.toLowerCase())
+            );
+            if (jTrouve) {
+                nomFinal = `${jTrouve.prenom} ${jTrouve.nom}`;
+            }
+        }
+        return nomFinal;
     }
 
-    /* ----- Chargement strict des joueurs pole: "jeune" ou "jeunes" ----- */
-    const selectionJoueurs = new Set();
-    let joueursPoleJeune = [];
-    let chargementJoueursEnCours = false;
+    function estMonNom(cNom) {
+        if (!cNom) return false;
+        cNom = cNom.trim().toLowerCase();
+        let userEmail = (localStorage.getItem('cesta_user_email') || "").trim().toLowerCase();
+        let userName = (localStorage.getItem('cesta_username') || localStorage.getItem('cesta_user_name') || "").trim().toLowerCase();
+        let emailPrefix = userEmail.includes('@') ? userEmail.split('@')[0] : userEmail;
+        let monNomCanonique = getNomUtilisateurActuel().trim().toLowerCase();
 
-    async function chargerJoueursPoleJeune() {
-        chargementJoueursEnCours = true;
-        filtrerJoueurs();
+        return cNom === monNomCanonique ||
+               (userName && cNom === userName) ||
+               (userEmail && cNom === userEmail) ||
+               (emailPrefix && cNom === emailPrefix);
+    }
+
+    async function envoyerNotificationEntrainement(titreNotif, corpsNotif) {
+        await authPret;
+        await addDoc(collection(db, COLLECTION_JEUNES_NOTIFS), {
+            pole: "jeunes",
+            cible: "jeunes_et_staff",
+            titre: titreNotif,
+            corps: corpsNotif,
+            timestamp: new Date().toISOString(),
+            url: "./jeunes-entrainements.html"
+        });
+    }
+
+    window.modifierMotifAnnulation = async function(entrainementId, motifActuel = "") {
+        if (!estAdminOuEntraineur()) {
+            alert("Action réservée à l'administrateur, aux entraîneurs et aux entraîneurs+.");
+            return;
+        }
+
+        if (!entrainementId) {
+            alert("Erreur : ID de l'entraînement manquant.");
+            return;
+        }
+
+        const eventCible = calendrierCloudEvents.find(e => e.id === entrainementId);
+        if (eventCible && !estEntrainementPhysiqueOuTechnique(eventCible)) {
+            alert("La modification du motif est réservée aux entraînements physiques et techniques.");
+            return;
+        }
+
+        const nouveauMotif = prompt(
+            "Modifier la raison de l'annulation (ex: météo, blessure, manque de présents...) :",
+            motifActuel || ""
+        );
+        if (nouveauMotif === null) return;
+
+        try {
+            const docRef = doc(db, COLLECTION_JEUNES_ENTRAINEMENTS, entrainementId);
+            const motifNettoye = nouveauMotif.trim();
+
+            await authPret;
+            await updateDoc(docRef, {
+                annule: true,
+                motifAnnulation: motifNettoye ? motifNettoye : deleteField()
+            });
+
+            alert("Raison de l'annulation mise à jour.");
+            await chargerCalendrierFirebase();
+        } catch (error) {
+            console.error("Erreur lors de la modification du motif :", error);
+            alert("Erreur lors de l'enregistrement : " + error.message);
+        }
+    };
+
+    window.basculerAnnulationEntrainement = async function(entrainementId, annuleActuel) {
+        if (!estAdminOuEntraineur()) {
+            alert("Action réservée à l'administrateur, aux entraîneurs et aux entraîneurs+.");
+            return;
+        }
+
+        if (!entrainementId) {
+            alert("Erreur : ID de l'entraînement manquant.");
+            return;
+        }
+
+        const eventCible = calendrierCloudEvents.find(e => e.id === entrainementId);
+        if (eventCible && !estEntrainementPhysiqueOuTechnique(eventCible)) {
+            alert("L'annulation est réservée aux entraînements physiques et techniques.");
+            return;
+        }
+
+        const titreEvt = eventCible?.titre || eventCible?.title || "Entraînement";
+        const dateEvt = String(eventCible?.startDate || eventCible?.date || selectedDateStr || "").substring(0, 10);
+        const lieuEvt = eventCible?.lieu ? ` (${eventCible.lieu})` : "";
+
+        try {
+            const docRef = doc(db, COLLECTION_JEUNES_ENTRAINEMENTS, entrainementId);
+
+            if (!annuleActuel) {
+                const motifSaisi = prompt(
+                    "Raison de l'annulation (optionnel — ex: météo, blessure, manque de présents) :",
+                    ""
+                );
+                if (motifSaisi === null) return;
+
+                const motifNettoye = motifSaisi.trim();
+                const payload = {
+                    annule: true,
+                    annuleLe: new Date().toISOString()
+                };
+                if (motifNettoye) {
+                    payload.motifAnnulation = motifNettoye;
+                } else {
+                    payload.motifAnnulation = deleteField();
+                }
+
+                await authPret;
+                await updateDoc(docRef, payload);
+
+                const motifPourNotif = motifNettoye ? ` — Motif : ${motifNettoye}` : "";
+                await envoyerNotificationEntrainement(
+                    `Entraînement annulé : ${titreEvt}`,
+                    `Prévu le ${dateEvt}${lieuEvt}${motifPourNotif}`
+                );
+
+                alert("L'entraînement a été marqué comme ANNULÉ et la notification a été envoyée.");
+            } else {
+                const confirmer = confirm("Voulez-vous rétablir cet entraînement ?");
+                if (!confirmer) return;
+
+                await authPret;
+                await updateDoc(docRef, {
+                    annule: false,
+                    motifAnnulation: deleteField(),
+                    annuleLe: deleteField()
+                });
+
+                await envoyerNotificationEntrainement(
+                    `Entraînement rétabli : ${titreEvt}`,
+                    `Prévu le ${dateEvt}${lieuEvt}`
+                );
+
+                alert("L'entraînement a été rétabli et la notification a été envoyée.");
+            }
+
+            await chargerCalendrierFirebase();
+        } catch (error) {
+            console.error("Erreur lors de la mise à jour de l'annulation :", error);
+            alert("Erreur lors de l'enregistrement : " + error.message);
+        }
+    };
+
+    window.supprimerItemCalendrier = async function(itemId) {
+        if (!estAdminOuEntraineur()) {
+            alert("Action réservée à l'administrateur, aux entraîneurs et aux entraîneurs+.");
+            return;
+        }
+
+        const ev = calendrierCloudEvents.find(e => e.id === itemId);
+        const titreEvt = ev?.titre || ev?.title || "cet élément";
+        const isInfo = ev ? getTypeOfEvent(ev) === 'info' : false;
+        const labelType = isInfo ? "cet événement" : "cet entraînement";
+
+        const confirme = confirm(`Voulez-vous vraiment supprimer définitivement ${labelType} (« ${titreEvt} ») ?`);
+        if (!confirme) return;
 
         try {
             await authPret;
-            const uniques = new Map();
+            await deleteDoc(doc(db, COLLECTION_JEUNES_ENTRAINEMENTS, itemId));
 
-            for (const nomCol of COLLECTIONS_JOUEURS) {
-                try {
-                    const snap = await getDocs(
-                        query(collection(db, nomCol), where("pole", "in", VALEURS_POLE_JEUNES))
-                    );
+            const dateEvt = String(ev?.startDate || ev?.date || selectedDateStr || "").substring(0, 10);
+            await envoyerNotificationEntrainement(
+                `${isInfo ? "Événement supprimé" : "Entraînement supprimé"} : ${titreEvt}`,
+                dateEvt ? `Prévu le ${dateEvt}` : "Supprimé du calendrier"
+            );
 
-                    snap.forEach(docSnap => {
-                        const data = docSnap.data() || {};
-                        const poleNorm = normaliserTexte(data.pole);
-                        const roleNorm = normaliserTexte(data.role);
+            alert("Suppression effectuée avec succès.");
+            await chargerCalendrierFirebase();
+        } catch (error) {
+            console.error("Erreur lors de la suppression :", error);
+            alert("Erreur lors de la suppression : " + error.message);
+        }
+    };
 
-                        if (!VALEURS_POLE_JEUNES.includes(poleNorm)) return;
-                        if (/senior|veteran|adulte|pro|elite|master/.test(`${poleNorm} ${roleNorm}`)) return;
+    window.repondreEntrainement = async function(entrainementId, statutChoisi) {
+        let nomFinal = getNomUtilisateurActuel();
 
-                        const nom = `${data.prenom || ''} ${data.nom || ''}`.trim()
-                            || String(data.displayName || data.nomComplet || data.email || '').trim();
-                        if (!nom) return;
+        if (!nomFinal || nomFinal === "Membre" || nomFinal === "") {
+            nomFinal = prompt("Veuillez entrer votre Prénom et Nom pour enregistrer votre réponse :");
+            if (!nomFinal || nomFinal.trim() === "") {
+                alert("Action annulée : nom requis.");
+                return;
+            }
+            nomFinal = nomFinal.trim();
+        }
 
-                        const cle = normaliserTexte(nom);
-                        if (!uniques.has(cle)) {
-                            uniques.set(cle, { nom });
-                        }
-                    });
+        if (!entrainementId) {
+            alert("Erreur : ID de l'événement manquant.");
+            return;
+        }
 
-                    if (uniques.size > 0) break;
-                } catch (_) {
-                    // Collection absente ou non autorisée : on essaie la suivante
+        let motifAbsence = "";
+        if (statutChoisi === 'absent') {
+            while (true) {
+                motifAbsence = prompt("Veuillez indiquer le motif de votre absence (obligatoire) :");
+                if (motifAbsence === null) {
+                    return;
+                }
+                if (motifAbsence.trim() !== "") {
+                    motifAbsence = motifAbsence.trim();
+                    break;
+                }
+                alert("Le motif est obligatoire pour signaler une absence.");
+            }
+        }
+
+        try {
+            await authPret;
+            const docRef = doc(db, COLLECTION_JEUNES_ENTRAINEMENTS, entrainementId);
+            const docSnap = await getDoc(docRef);
+
+            if (!docSnap.exists()) {
+                alert("Entraînement introuvable dans la base de données.");
+                return;
+            }
+
+            const data = docSnap.data();
+            let convoques = data.convoques || [];
+
+            convoques = convoques.filter(c => !estMonNom(c.nom));
+            convoques.push({
+                nom: nomFinal,
+                statut: statutChoisi,
+                motif: motifAbsence
+            });
+
+            await authPret;
+            await updateDoc(docRef, {
+                convoques: convoques
+            });
+
+            alert("Votre réponse a bien été enregistrée !");
+            chargerCalendrierFirebase();
+        } catch (error) {
+            console.error("Erreur lors de la mise à jour de la convocation :", error);
+            alert("Erreur lors de l'enregistrement : " + error.message);
+        }
+    };
+
+    function estDansLaPlage(dateStr, event) {
+        const rawStart = event.startDate || event.date || "";
+        const rawEnd = event.endDate || rawStart;
+        if (!rawStart) return false;
+
+        const start = String(rawStart).substring(0, 10);
+        const end = String(rawEnd).substring(0, 10);
+
+        return dateStr >= start && dateStr <= end;
+    }
+
+    function getTypeOfEvent(event) {
+        const typeStr = (event.type || "").toLowerCase();
+        const titleStr = (event.titre || event.title || "").toLowerCase();
+
+        if (typeStr === 'info' || typeStr === 'perso' || titleStr.includes('partie') || titleStr.includes('championnat')) {
+            return 'info';
+        }
+        if (typeStr.includes('physique') && (typeStr.includes('co') || typeStr.includes('collectif'))) {
+            return 'physique-co';
+        }
+        if (typeStr.includes('physique') || titleStr.includes('physique') || titleStr.includes('muscu')) {
+            return 'physique';
+        }
+        return 'technique';
+    }
+
+    function renderCalendar() {
+        const year = currentDate.getFullYear();
+        const month = currentDate.getMonth();
+        const moisNoms = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+        document.getElementById('calendarMonthYearTitle').innerText = `${moisNoms[month]} ${year}`;
+
+        const firstDayIndex = (new Date(year, month, 1).getDay() + 6) % 7;
+        const totalDays = new Date(year, month + 1, 0).getDate();
+        const grid = document.getElementById('calendarGrid');
+        grid.innerHTML = `
+            <div class="calendar-day-name">Lun</div><div class="calendar-day-name">Mar</div><div class="calendar-day-name">Mer</div><div class="calendar-day-name">Jeu</div><div class="calendar-day-name">Ven</div><div class="calendar-day-name">Sam</div><div class="calendar-day-name">Dim</div>
+        `;
+
+        for (let i = 0; i < firstDayIndex; i++) {
+            grid.innerHTML += `<div class="calendar-day empty"></div>`;
+        }
+
+        for (let day = 1; day <= totalDays; day++) {
+            const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            const matchingEvents = calendrierCloudEvents.filter(e => estDansLaPlage(dateStr, e));
+
+            let matchClass = '';
+            let dotsHtml = '';
+
+            if (matchingEvents.length > 0) {
+                const hasInfo = matchingEvents.some(e => getTypeOfEvent(e) === 'info');
+                const hasPhysique = matchingEvents.some(e => getTypeOfEvent(e).includes('physique'));
+                const hasTechnique = matchingEvents.some(e => getTypeOfEvent(e).includes('technique'));
+
+                if (hasInfo) matchClass = 'has-info';
+                else if (hasPhysique) matchClass = 'has-physique';
+                else if (hasTechnique) matchClass = 'has-technique';
+
+                dotsHtml = `<div class="event-dots-container">`;
+                matchingEvents.forEach(ev => {
+                    const t = getTypeOfEvent(ev);
+                    let dotClass = 'technique';
+                    if (t === 'info') dotClass = 'info';
+                    else if (t.includes('physique')) dotClass = 'physique';
+
+                    dotsHtml += `<div class="multi-dot ${dotClass}"></div>`;
+                });
+                dotsHtml += `</div>`;
+
+                if (matchingEvents.length > 2) {
+                    dotsHtml += `<span class="event-count-badge">${matchingEvents.length}</span>`;
                 }
             }
 
-            joueursPoleJeune = Array.from(uniques.values())
-                .sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
-        } catch (error) {
-            console.error("Erreur chargement joueurs pole jeune/jeunes :", error);
-            joueursPoleJeune = [];
-        } finally {
-            chargementJoueursEnCours = false;
-            filtrerJoueurs();
+            if (dateStr === selectedDateStr) matchClass += ' selected';
+
+            grid.innerHTML += `
+                <div class="calendar-day ${matchClass}" onclick="selectCalendarDate('${dateStr}')">
+                    ${day} ${dotsHtml}
+                </div>
+            `;
         }
     }
 
-    window.majCompteurConvoc = function() {
-        const manuels = (document.getElementById('joueursManuels')?.value || '')
-            .split(',').map(s => s.trim()).filter(Boolean);
-        const total = new Set([...selectionJoueurs, ...manuels]).size;
-        const badge = document.getElementById('convocCountBadge');
-        if (badge) {
-            badge.textContent = `${total} ${total > 1 ? 'sélectionnés' : 'sélectionné'}`;
-        }
+    window.changerMois = function(direction) {
+        currentDate.setMonth(currentDate.getMonth() + direction);
+        renderCalendar();
     };
 
-    window.toggleJoueurSelection = function(checkbox) {
-        if (checkbox.checked) {
-            selectionJoueurs.add(checkbox.value);
-        } else {
-            selectionJoueurs.delete(checkbox.value);
-        }
-        majCompteurConvoc();
-    };
+    window.selectCalendarDate = function(dateStr) {
+        selectedDateStr = dateStr;
+        const parts = dateStr.split('-');
 
-    window.filtrerJoueurs = function() {
-        const container = document.getElementById('listeJoueursConvoc');
-        if (!container) return;
+        const matchingEvents = calendrierCloudEvents.filter(e => estDansLaPlage(dateStr, e));
 
-        if (chargementJoueursEnCours) {
-            container.innerHTML = `<div class="convoc-empty">Chargement des joueurs jeunes...</div>`;
-            majCompteurConvoc();
-            return;
-        }
-
-        const terme = (document.getElementById('filtreJoueurs')?.value || '').trim().toLowerCase();
-        const joueurs = joueursPoleJeune.filter(j =>
-            !terme || j.nom.toLowerCase().includes(terme)
-        );
-
-        if (!joueurs.length) {
-            container.innerHTML = `<div class="convoc-empty">Aucun joueur trouvé avec pole: "jeune" ou "jeunes". Utilisez l'ajout manuel ci-dessous.</div>`;
-            majCompteurConvoc();
-            return;
-        }
-
-        container.innerHTML = joueurs.map(j => {
-            const safeNom = j.nom.replace(/"/g, '&quot;');
-            const checkedAttr = selectionJoueurs.has(j.nom) ? 'checked' : '';
-            return `
-                <label class="convoc-item" title="${safeNom}">
-                    <input type="checkbox" value="${safeNom}" ${checkedAttr} onchange="toggleJoueurSelection(this)">
-                    <span>${j.nom}</span>
-                </label>
-            `;
-        }).join('');
-        majCompteurConvoc();
-    };
-
-    window.basculerToutJoueurs = function(cocher) {
-        document.querySelectorAll('#listeJoueursConvoc input[type="checkbox"]').forEach(cb => {
-            cb.checked = Boolean(cocher);
-            if (cocher) selectionJoueurs.add(cb.value);
-            else selectionJoueurs.delete(cb.value);
-        });
-        majCompteurConvoc();
-    };
-
-    /* ----- Enregistrement Firestore ----- */
-    window.enregistrerEntrainement = async function(event) {
-        event.preventDefault();
-
-        if (!estAutoriseCreation()) {
-            alert("Action réservée aux entraîneurs jeunes, entraîneurs et administrateurs.");
-            return;
-        }
-
-        const typeChoisi = document.querySelector('input[name="entType"]:checked')?.value || 'technique';
-        const titre = document.getElementById('entTitre').value.trim();
-        const startDate = document.getElementById('entDate').value;
-        const heureDebut = document.getElementById('entHeure').value.trim();
-        const lieu = document.getElementById('entLieu').value.trim();
-        const description = document.getElementById('entDesc').value.trim();
-        const envoyerNotif = document.getElementById('entNotif').checked;
-
-        if (!titre || !startDate) return;
-
-        const manuels = (document.getElementById('joueursManuels').value || '')
-            .split(',').map(s => s.trim()).filter(Boolean);
-        const nomsUniques = Array.from(new Set([...selectionJoueurs, ...manuels]));
-        const convoques = nomsUniques.map(nom => ({
-            nom,
-            statut: "en_attente",
-            motif: ""
-        }));
-
-        const btnSubmit = document.getElementById('btnSubmit');
-        btnSubmit.disabled = true;
-
-        try {
-            await authPret;
-            const user = auth.currentUser;
-
-            await addDoc(collection(db, COLLECTION_JEUNES_ENTRAINEMENTS), {
-                type: typeChoisi,
-                titre,
-                startDate,
-                endDate: startDate,
-                heureDebut,
-                lieu,
-                description,
-                pole: "jeunes",
-                annule: false,
-                convoques,
-                creePar: getNomUtilisateurActuel() || user?.email || "entraineurjeunes",
-                creeLe: new Date().toISOString()
-            });
-
-            if (envoyerNotif) {
-                const libelleType = typeChoisi === 'physique' ? 'Physique' : 'Technique';
-                const details = [heureDebut, lieu].filter(Boolean).join(" • ");
-                const nbConvoc = convoques.length ? ` — ${convoques.length} convoqué(s)` : "";
-                await addDoc(collection(db, COLLECTION_JEUNES_NOTIFS), {
-                    pole: "jeunes",
-                    cible: "jeunes_et_staff",
-                    titre: `Nouvel entraînement (${libelleType}) : ${titre}`,
-                    corps: `Le ${startDate}${details ? ` (${details})` : ""}${nbConvoc}`,
-                    timestamp: new Date().toISOString(),
-                    url: "./jeunes-entrainements.html"
-                });
+        matchingEvents.sort((a, b) => {
+            const dateA = a.startDate || a.date || "";
+            const dateB = b.startDate || b.date || "";
+            if (dateA !== dateB) {
+                return dateB.localeCompare(dateA);
             }
+            const heureA = a.heureDebut || "00:00";
+            const heureB = b.heureDebut || "00:00";
+            return heureB.localeCompare(heureA);
+        });
 
-            alert(`Entraînement ${typeChoisi} enregistré (${convoques.length} joueur(s) convoqué(s)).`);
-            window.location.href = "jeunes-entrainements.html";
-        } catch (error) {
-            console.error("Erreur enregistrement entraînement :", error);
-            alert("Erreur lors de l'enregistrement : " + error.message);
-        } finally {
-            btnSubmit.disabled = false;
+        document.getElementById('selectedDateTitle').innerText = `Sessions du ${parts[2]}/${parts[1]}/${parts[0]}`;
+
+        renderCalendar();
+
+        const previewBox = document.getElementById('matchPreviewBox');
+        const previewContent = document.getElementById('matchPreviewContent');
+
+        if (matchingEvents.length > 0) {
+            let htmlText = "";
+            matchingEvents.forEach(ev => {
+                const isInfo = ev.type === 'info' || getTypeOfEvent(ev) === 'info';
+                const estPhysOuTech = estEntrainementPhysiqueOuTechnique(ev);
+                const titreTexte = ev.titre || ev.title || "";
+                const lieuTxt = ev.lieu ? ` • ${ev.lieu}` : '';
+                const heureTxt = ev.heureDebut ? `${ev.heureDebut}` : '';
+
+                let infoBasTxt = "";
+                if (heureTxt && lieuTxt) {
+                    infoBasTxt = `${heureTxt}${lieuTxt}`;
+                } else {
+                    infoBasTxt = `${heureTxt}${ev.lieu ? ev.lieu : ''}`;
+                }
+
+                const descTxt = ev.description ? `<div style="font-size: 0.78rem; font-weight: 700; color: var(--text-main); margin-top: 4px; margin-bottom: 4px;">${ev.description}</div>` : '';
+
+                let convoquesHtml = "";
+                if (ev.convoques && Array.isArray(ev.convoques) && ev.convoques.length > 0) {
+                    let convoquesNettoyees = [];
+                    let myEntry = null;
+
+                    ev.convoques.forEach(c => {
+                        if (estMonNom(c.nom)) {
+                            if (!myEntry || (c.statut && c.statut !== 'en_attente')) {
+                                myEntry = {
+                                    nom: getNomUtilisateurActuel(),
+                                    statut: c.statut || 'en_attente',
+                                    motif: c.motif || ''
+                                };
+                            }
+                        } else {
+                            if (!convoquesNettoyees.some(existing => existing.nom.toLowerCase() === (c.nom || "").trim().toLowerCase())) {
+                                convoquesNettoyees.push(c);
+                            }
+                        }
+                    });
+
+                    if (myEntry) {
+                        convoquesNettoyees.unshift(myEntry);
+                    }
+
+                    convoquesHtml += `
+                        <div class="convoques-box">
+                            <div class="convoques-title">Convocations &amp; Statuts</div>
+                    `;
+
+                    convoquesNettoyees.forEach(c => {
+                        const isMe = estMonNom(c.nom);
+                        const statut = c.statut ? c.statut.toLowerCase().trim() : "en_attente";
+                        let statutBadge = "";
+
+                        if (isMe && !isInfo) {
+                            let badgeActuel = `<span class="badge-attente">En attente</span>`;
+                            if (statut === 'present') badgeActuel = `<span class="badge-present">Présent</span>`;
+                            else if (statut === 'absent') {
+                                const motifTxt = c.motif ? ` (${c.motif})` : '';
+                                badgeActuel = `<span class="badge-absent">Absent${motifTxt}</span>`;
+                            }
+
+                            statutBadge = `
+                                <div style="display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: flex-end;">
+                                    ${badgeActuel}
+                                    <button type="button" onclick="repondreEntrainement('${ev.id}', 'present')" style="background: rgba(47,158,91,0.16); border: 1px solid var(--accent-green); color: var(--accent-green); padding: 2px 7px; border-radius: 6px; font-size: 0.65rem; font-weight: 700; cursor: pointer;">Présent</button>
+                                    <button type="button" onclick="repondreEntrainement('${ev.id}', 'absent')" style="background: rgba(239,68,68,0.16); border: 1px solid #ef4444; color: #ef4444; padding: 2px 7px; border-radius: 6px; font-size: 0.65rem; font-weight: 700; cursor: pointer;">Absent</button>
+                                </div>
+                            `;
+                        } else {
+                            statutBadge = `<span class="badge-attente">En attente</span>`;
+                            if (statut === 'present') {
+                                statutBadge = `<span class="badge-present">Présent</span>`;
+                            } else if (statut === 'absent') {
+                                const motifTxt = c.motif ? ` (${c.motif})` : '';
+                                statutBadge = `<span class="badge-absent">Absent${motifTxt}</span>`;
+                            }
+                        }
+
+                        convoquesHtml += `
+                            <div class="convoque-row">
+                                <span>${c.nom || "Joueur"}</span>
+                                <span>${statutBadge}</span>
+                            </div>
+                        `;
+                    });
+                    convoquesHtml += `</div>`;
+                }
+
+                const estAnnule = estPhysOuTech && Boolean(ev.annule);
+                const motifAnnulationTxt = (ev.motifAnnulation || "").trim();
+                const motifEchappe = motifAnnulationTxt.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+
+                const bannerAnnuleHtml = estAnnule
+                    ? `<div class="cancelled-banner-large">Entraînement annulé${motifAnnulationTxt ? `<span class="cancelled-motif-sub">Motif : ${motifAnnulationTxt}</span>` : ""}</div>`
+                    : "";
+
+                let boutonStaffHtml = "";
+                if (estAdminOuEntraineur()) {
+                    if (estPhysOuTech) {
+                        if (estAnnule) {
+                            boutonStaffHtml += `
+                                <div class="cancelled-actions-row">
+                                    <button type="button" class="btn-edit-reason" onclick="modifierMotifAnnulation('${ev.id}', '${motifEchappe}')">Modifier le motif</button>
+                                    <button type="button" class="btn-cancel-event-inline" onclick="basculerAnnulationEntrainement('${ev.id}', true)">Rétablir</button>
+                                </div>
+                            `;
+                        } else {
+                            boutonStaffHtml += `
+                                <button type="button" class="btn-cancel-event" onclick="basculerAnnulationEntrainement('${ev.id}', false)">Annuler l'entraînement</button>
+                            `;
+                        }
+                    }
+
+                    const libelleSuppr = isInfo ? "Supprimer l'événement" : "Supprimer l'entraînement";
+                    boutonStaffHtml += `
+                        <div class="staff-manage-row">
+                            <button type="button" class="btn-delete-item" onclick="supprimerItemCalendrier('${ev.id}')">${libelleSuppr}</button>
+                        </div>
+                    `;
+                }
+
+                const classesCarte = [
+                    "card-item",
+                    isInfo ? "card-info" : "",
+                    estAnnule ? "card-annule" : ""
+                ].filter(Boolean).join(" ");
+
+                htmlText += `
+                    <div class="${classesCarte}">
+                        ${bannerAnnuleHtml}
+                        <div class="item-title">${isInfo ? 'Événement : ' : ''}${titreTexte}</div>
+                        ${descTxt}
+                        ${infoBasTxt ? `<div class="item-sub">${infoBasTxt}</div>` : ''}
+                        ${convoquesHtml}
+                        ${boutonStaffHtml}
+                    </div>
+                `;
+            });
+            previewContent.innerHTML = htmlText;
+            previewBox.classList.add('active');
+        } else {
+            previewContent.innerHTML = `<div style="font-size: 0.78rem; color: var(--text-muted);">Aucun événement prévu ce jour-là.</div>`;
+            previewBox.classList.add('active');
         }
     };
 
-    document.addEventListener("DOMContentLoaded", () => {
-        if (!estAutoriseCreation()) {
-            alert("Accès réservé aux entraîneurs jeunes et au staff.");
-            window.location.href = "jeunes-entrainements.html";
-            return;
-        }
-
-        const params = new URLSearchParams(window.location.search);
-        const dateParam = params.get('date');
-        document.getElementById('entDate').value = dateParam || new Date().toISOString().split('T')[0];
-
-        chargerJoueursPoleJeune();
-    });
+    chargerCalendrierFirebase();
 </script>
 
 </body>
 </html>
-
-
-
-
-
-
-
-
 
