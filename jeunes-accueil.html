@@ -459,8 +459,8 @@
                 <div class="tile-label">Classement</div>
             </a>
 
-            <!-- Pôle Performance Seniors (staff uniquement) -->
-            <a href="accueil.html" onclick="localStorage.setItem('cesta_pole', 'seniors')" id="seniorsAccessCard" class="seniors-switch-card" aria-label="Aller au Pôle Performance Seniors">
+            <!-- Pôle Performance Seniors (staff seniors uniquement — masqué pour Zugaitz et entraineurjeunes) -->
+            <a href="accueil.html" onclick="return ouvrirPoleSeniors(event)" id="seniorsAccessCard" class="seniors-switch-card" aria-label="Aller au Pôle Performance Seniors">
                 <svg class="ico"><use href="#i-swap"/></svg>
                 <span class="seniors-label">Pôle Performance Seniors</span>
                 <svg class="ico chev"><use href="#i-chevron"/></svg>
@@ -572,6 +572,8 @@
         'coachsjeune'
     ];
 
+    let profilUtilisateurActuel = {};
+
     function normaliserTexte(val) {
         return String(val || '')
             .toLowerCase()
@@ -596,6 +598,31 @@
 
     function estRoleJeuneAutorise(role) {
         return ROLES_JEUNES_NORMALISES.includes(normaliserTexte(role));
+    }
+
+    function estUtilisateurZugaitz(userData = profilUtilisateurActuel) {
+        const user = auth?.currentUser;
+        const candidats = [
+            user?.email,
+            user?.displayName,
+            userData?.email,
+            userData?.displayName,
+            userData?.nom,
+            userData?.prenom,
+            userData?.nomComplet,
+            localStorage.getItem('cesta_user_email'),
+            localStorage.getItem('cesta_username'),
+            localStorage.getItem('cesta_user_name')
+        ];
+
+        return candidats.some(v => normaliserTexte(v).includes('zugaitz'));
+    }
+
+    function peutAccederPoleSeniors(role, userData = profilUtilisateurActuel) {
+        if (estUtilisateurZugaitz(userData)) return false;
+        const r = normaliserTexte(role);
+        if (r.includes('jeun')) return false;
+        return estRoleStaff(role);
     }
 
     /* ----- Notifications Push Jeunes (FCM) & Pastilles rouges dynamiques ----- */
@@ -904,10 +931,30 @@
         }
     }
 
-    function appliquerVisibiliteSeniors(role) {
+    function appliquerVisibiliteSeniors(role, userData = profilUtilisateurActuel) {
         const seniorsCard = document.getElementById('seniorsAccessCard');
         if (!seniorsCard) return;
-        seniorsCard.style.display = estRoleStaff(role) ? 'flex' : 'none';
+
+        const autorise = peutAccederPoleSeniors(role, userData);
+        if (!autorise) {
+            seniorsCard.style.display = 'none';
+            seniorsCard.setAttribute('aria-hidden', 'true');
+        } else {
+            seniorsCard.style.display = 'flex';
+            seniorsCard.removeAttribute('aria-hidden');
+        }
+    }
+
+    function ouvrirPoleSeniors(event) {
+        const roleActuel = profilUtilisateurActuel.role || localStorage.getItem('cesta_user_role') || '';
+        if (!peutAccederPoleSeniors(roleActuel, profilUtilisateurActuel)) {
+            if (event) event.preventDefault();
+            appliquerVisibiliteSeniors(roleActuel, profilUtilisateurActuel);
+            afficherToastNotif('Accès réservé au Pôle Seniors');
+            return false;
+        }
+        localStorage.setItem('cesta_pole', 'seniors');
+        return true;
     }
 
     function estCategorieJeune(userData = {}) {
@@ -935,7 +982,8 @@
 
     function verifierAccesJeunes(userData = {}) {
         const role = userData.role || localStorage.getItem('cesta_user_role') || '';
-        appliquerVisibiliteSeniors(role);
+        appliquerVisibiliteSeniors(role, userData);
+        if (estUtilisateurZugaitz(userData)) return true;
         if (estRoleStaff(role)) return true;
         if (estRoleJeuneAutorise(role) || estCategorieJeune(userData)) return true;
         window.location.href = 'accueil.html';
@@ -943,7 +991,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-        appliquerVisibiliteSeniors(localStorage.getItem('cesta_user_role') || '');
+        appliquerVisibiliteSeniors(localStorage.getItem('cesta_user_role') || '', profilUtilisateurActuel);
     });
 
     auth.onAuthStateChanged(async (user) => {
@@ -955,6 +1003,8 @@
         try {
             const snap = await db.collection('users').doc(user.uid).get();
             const data = snap.exists ? (snap.data() || {}) : {};
+            profilUtilisateurActuel = data;
+
             const notifsActives = typeof data.notifJeunes === 'boolean'
                 ? data.notifJeunes
                 : (localStorage.getItem(NOTIF_JEUNES_KEY) === 'true');
@@ -1014,3 +1064,4 @@
 
 </body>
 </html>
+
