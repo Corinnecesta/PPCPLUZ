@@ -462,11 +462,9 @@
 
 </div>
 
-<script src="joueurs-data.js"></script>
-
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
     const firebaseConfig = {
@@ -488,6 +486,7 @@
 
     const COLLECTION_JEUNES_ENTRAINEMENTS = "jeunes_entrainements";
     const COLLECTION_JEUNES_NOTIFS = "jeunes_notifications_log";
+    const COLLECTIONS_UTILISATEURS = ["utilisateurs", "users", "joueurs", "membres"];
 
     /* ----- Thème clair / sombre ----- */
     const htmlElement = document.documentElement;
@@ -517,14 +516,18 @@
     };
 
     /* ----- Vérification des droits ----- */
-    function normaliserRole(role) {
-        return String(role || '')
+    function normaliserTexte(val) {
+        return String(val || '')
             .toLowerCase()
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .replace(/\+/g, 'plus')
-            .replace(/[\s_-]+/g, "")
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
             .trim();
+    }
+
+    function normaliserRole(role) {
+        return normaliserTexte(role)
+            .replace(/\+/g, 'plus')
+            .replace(/[\s_-]+/g, '');
     }
 
     function estAutoriseCreation() {
@@ -538,27 +541,85 @@
         return userName || userEmail || "entraineurjeunes";
     }
 
-    /* ----- Liste des jeunes joueurs ----- */
+    /* ----- Chargement des jeunes joueurs depuis Firestore ----- */
     const selectionJoueurs = new Set();
+    let joueursJeunesCharges = [];
+    let chargementJoueursEnCours = false;
 
-    function getListeJeunesJoueurs() {
-        if (typeof joueursData === 'undefined' || !Array.isArray(joueursData)) return [];
+    function estJeuneRoleOuPole(data) {
+        const role = normaliserTexte(data.role);
+        const pole = normaliserTexte(data.pole);
+        const categorie = normaliserTexte(data.categorie || data.groupe || data.niveau || '');
 
-        const tous = joueursData
-            .map(j => ({
-                nom: `${j.prenom || ''} ${j.nom || ''}`.trim() || j.email || '',
-                categorie: String(j.categorie || j.groupe || j.pole || '').trim(),
-                pole: String(j.pole || '').toLowerCase()
-            }))
-            .filter(j => j.nom);
+        const estSenior =
+            /\b(senior|veteran|adulte|pro|elite|master)\b/.test(role) ||
+            /\b(senior|veteran|adulte|pro|elite|master)\b/.test(pole) ||
+            /\b(senior|veteran|adulte|pro|elite|master)\b/.test(categorie);
 
-        const jeunesFiltres = tous.filter(j =>
-            j.pole.includes('jeune') ||
-            /u\d{2}|junior|cadet|minime|benjamin|jeune/i.test(j.categorie)
-        );
+        if (estSenior) return false;
 
-        const source = jeunesFiltres.length > 0 ? jeunesFiltres : tous;
-        return source.sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+        const matchRoleJeunes = role === 'jeunes' || role === 'jeune' || role.includes('jeune');
+        const matchPoleJeunes = pole === 'jeunes' || pole === 'jeune' || pole.includes('jeune');
+
+        return matchRoleJeunes || matchPoleJeunes;
+    }
+
+    async function chargerJeunesDepuisFirestore() {
+        chargementJoueursEnCours = true;
+        filtrerJoueurs();
+
+        try {
+            await authPret;
+            const uniques = new Map();
+
+            for (const nomCol of COLLECTIONS_UTILISATEURS) {
+                try {
+                    const colRef = collection(db, nomCol);
+                    const snaps = await Promise.allSettled([
+                        getDocs(query(colRef, where("role", "==", "jeunes"))),
+                        getDocs(query(colRef, where("pole", "==", "jeunes"))),
+                        getDocs(query(colRef, where("role", "==", "jeune"))),
+                        getDocs(query(colRef, where("pole", "==", "jeune")))
+                    ]);
+
+                    let trouvesDansCol = 0;
+
+                    for (const res of snaps) {
+                        if (res.status !== 'fulfilled') continue;
+                        for (const docSnap of res.value.docs) {
+                            const data = docSnap.data() || {};
+                            if (!estJeuneRoleOuPole(data)) continue;
+
+                            const nom = `${data.prenom || ''} ${data.nom || ''}`.trim()
+                                || String(data.displayName || data.nomComplet || data.email || '').trim();
+                            if (!nom) continue;
+
+                            const categorie = String(data.categorie || data.groupe || data.niveau || '').trim();
+                            const cle = normaliserTexte(nom);
+                            if (!uniques.has(cle)) {
+                                uniques.set(cle, { nom, categorie });
+                                trouvesDansCol++;
+                            }
+                        }
+                    }
+
+                    if (trouvesDansCol > 0 && nomCol === "utilisateurs") {
+                        break;
+                    }
+                } catch (_) {
+                    // Collection absente ou non autorisée : on passe à la suivante
+                }
+            }
+
+            joueursJeunesCharges = Array.from(uniques.values())
+                .sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+        } catch (error) {
+            console.error("Erreur chargement jeunes Firestore :", error);
+            joueursJeunesCharges = [];
+        } finally {
+            chargementJoueursEnCours = false;
+            filtrerJoueurs();
+        }
     }
 
     window.majCompteurConvoc = function() {
@@ -584,13 +645,19 @@
         const container = document.getElementById('listeJoueursConvoc');
         if (!container) return;
 
+        if (chargementJoueursEnCours) {
+            container.innerHTML = `<div style="font-size:0.75rem; color:var(--text-muted); padding:6px;">Chargement des jeunes joueurs...</div>`;
+            majCompteurConvoc();
+            return;
+        }
+
         const terme = (document.getElementById('filtreJoueurs')?.value || '').trim().toLowerCase();
-        const joueurs = getListeJeunesJoueurs().filter(j =>
+        const joueurs = joueursJeunesCharges.filter(j =>
             !terme || j.nom.toLowerCase().includes(terme) || j.categorie.toLowerCase().includes(terme)
         );
 
         if (!joueurs.length) {
-            container.innerHTML = `<div style="font-size:0.75rem; color:var(--text-muted); padding:6px;">Aucun joueur trouvé. Utilisez le champ d'ajout manuel ci-dessous.</div>`;
+            container.innerHTML = `<div style="font-size:0.75rem; color:var(--text-muted); padding:6px;">Aucun jeune joueur trouvé (role/pole "jeunes"). Utilisez l'ajout manuel ci-dessous.</div>`;
             majCompteurConvoc();
             return;
         }
@@ -703,12 +770,14 @@
         const dateParam = params.get('date');
         document.getElementById('entDate').value = dateParam || new Date().toISOString().split('T')[0];
 
-        filtrerJoueurs();
+        chargerJeunesDepuisFirestore();
     });
 </script>
 
 </body>
 </html>
+
+
 
 
 
